@@ -1,0 +1,18 @@
+{"seq":1,"at":1796650755985,"type":"run.start"}
+{"seq":2,"at":1796650759985,"type":"tool.start","tool":"packet-tracer_pt_bridge_status"}
+{"seq":3,"at":1796650763985,"type":"tool.ok","tool":"packet-tracer_pt_bridge_status","text":"CONNECTED over both channels:\n  ΓÇó HTTP (window open) ΓÇö http://127.0.0.1:54321\n  ΓÇó file-bridge (Script Engine, keeps working if you close the window)"}
+{"seq":4,"at":1796650767985,"type":"tool.start","tool":"packet-tracer_pt_list_devices"}
+{"seq":5,"at":1796650771985,"type":"tool.ok","tool":"packet-tracer_pt_list_devices","text":"Real device catalog returned."}
+{"seq":6,"at":1796650775985,"type":"tool.start","tool":"packet-tracer_pt_plan_topology"}
+{"seq":7,"at":1796650779985,"type":"tool.ok","tool":"packet-tracer_pt_plan_topology","text":"Plan JSON returned (2 PCs)."}
+{"seq":8,"at":1796650783985,"type":"tool.start","tool":"packet-tracer_pt_validate_plan"}
+{"seq":9,"at":1796650787985,"type":"tool.ok","tool":"packet-tracer_pt_validate_plan","text":"{\"valid\":true,\"error_count\":0,\"warning_count\":0,\"errors\":[],\"warnings\":[],\"summary\":\"Γ£à Valid plan. No errors.\"}"}
+{"seq":10,"at":1796650791985,"type":"tool.start","tool":"packet-tracer_pt_live_deploy"}
+{"seq":11,"at":1796650795985,"type":"tool.ok","tool":"packet-tracer_pt_live_deploy","text":"Topology deployed to Packet Tracer!\n  Commands sent: 11\n  Devices: 4/4 verified\n  Links: 3/3 verified"}
+{"seq":12,"at":1796650799985,"type":"tool.start","tool":"packet-tracer_pt_verify_connectivity"}
+{"seq":13,"at":1796650803985,"type":"tool.ok","tool":"packet-tracer_pt_verify_connectivity","text":"PC1 ΓåÆ 192.168.1.11: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),"}
+{"seq":14,"at":1796650807985,"type":"tool.start","tool":"packet-tracer_pt_health_check"}
+{"seq":15,"at":1796650811985,"type":"tool.ok","tool":"packet-tracer_pt_health_check","text":"{\"healthy\":true,\"down_links\":[],\"cabled_without_ip\":[],\"duplicate_ips\":{},\"summary\":\"Γ£à Healthy topology.\"}"}
+{"seq":16,"at":1796650815985,"type":"tool.start","tool":"packet-tracer_pt_screenshot"}
+{"seq":17,"at":1796650819985,"type":"tool.ok","tool":"packet-tracer_pt_screenshot","text":"demo-topology.png"}
+{"seq":18,"at":1796650823985,"type":"run.ok"}

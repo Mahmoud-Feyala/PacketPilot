@@ -1,0 +1,19 @@
+﻿{
+  "elapsed_ms": 8,
+  "result": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "CONNECTED over both channels:\n  ΓÇó HTTP (window open) ΓÇö http://127.0.0.1:54321\n  ΓÇó file-bridge (Script Engine, keeps working if you close the window)\nPT client headers: {'Origin': 'pt-sm:', 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'cors', 'User-Agent': 'Mozilla/5.0 (Windows NT 6.2; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/6.8.3 Chrome/122.0.0.0 Safari/537.36'}"
+        }
+      ],
+      "structuredContent": {
+        "result": "CONNECTED over both channels:\n  ΓÇó HTTP (window open) ΓÇö http://127.0.0.1:54321\n  ΓÇó file-bridge (Script Engine, keeps working if you close the window)\nPT client headers: {'Origin': 'pt-sm:', 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'cors', 'User-Agent': 'Mozilla/5.0 (Windows NT 6.2; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/6.8.3 Chrome/122.0.0.0 Safari/537.36'}"
+      },
+      "isError": false
+    }
+  }
+}

@@ -1,0 +1,19 @@
+﻿{
+  "elapsed_ms": 29,
+  "result": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "DEVICES:0|LINKS:0\n"
+        }
+      ],
+      "structuredContent": {
+        "result": "DEVICES:0|LINKS:0\n"
+      },
+      "isError": false
+    }
+  }
+}

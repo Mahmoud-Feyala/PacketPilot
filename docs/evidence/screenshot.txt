@@ -1,0 +1,19 @@
+﻿{
+  "elapsed_ms": 34,
+  "result": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"C:\\\\Users\\\\kage404\\\\PacketTracerMCP\\\\D__Tech_JavaScript_PacketPilot_data_spike\\\\spike_topology.png\",\"format\":\"PNG\",\"bytes\":8937,\"summary\":\"Γ£à Capture saved to C:\\\\Users\\\\kage404\\\\PacketTracerMCP\\\\D__Tech_JavaScript_PacketPilot_data_spike\\\\spike_topology.png (8,937 bytes).\"}"
+        }
+      ],
+      "structuredContent": {
+        "result": "{\"path\":\"C:\\\\Users\\\\kage404\\\\PacketTracerMCP\\\\D__Tech_JavaScript_PacketPilot_data_spike\\\\spike_topology.png\",\"format\":\"PNG\",\"bytes\":8937,\"summary\":\"Γ£à Capture saved to C:\\\\Users\\\\kage404\\\\PacketTracerMCP\\\\D__Tech_JavaScript_PacketPilot_data_spike\\\\spike_topology.png (8,937 bytes).\"}"
+      },
+      "isError": false
+    }
+  }
+}

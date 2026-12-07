@@ -1,0 +1,1400 @@
+[
+ {
+  "name": "pt_list_devices",
+  "description": "Lists every device available in Packet Tracer with its ports.",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_list_templates",
+  "description": "Lists every available topology template with its description.",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_get_device_details",
+  "description": "Shows the details of a specific device model.",
+  "args": [
+   "model_name"
+  ],
+  "required": [
+   "model_name"
+  ]
+ },
+ {
+  "name": "pt_estimate_plan",
+  "description": "Quick estimate (dry-run) without generating a full plan.",
+  "args": [
+   "routers",
+   "pcs_per_lan",
+   "laptops_per_lan",
+   "switches_per_router",
+   "servers",
+   "access_points",
+   "has_wan",
+   "dhcp",
+   "routing"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_plan_topology",
+  "description": "Generates a complete network topology plan for Packet Tracer.",
+  "args": [
+   "routers",
+   "pcs_per_lan",
+   "laptops_per_lan",
+   "switches_per_router",
+   "servers",
+   "access_points",
+   "has_wan",
+   "dhcp",
+   "routing",
+   "router_model",
+   "switch_model",
+   "template",
+   "floating_routes",
+   "ospf_process_id",
+   "eigrp_as",
+   "vlans",
+   "dual_stack",
+   "ipv6_base",
+   "wireless_laptops"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_validate_plan",
+  "description": "Validates a topology plan. Returns typed errors and warnings.",
+  "args": [
+   "plan_json",
+   "plan_path"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_fix_plan",
+  "description": "Tries to fix the plan's errors automatically.",
+  "args": [
+   "plan_json"
+  ],
+  "required": [
+   "plan_json"
+  ]
+ },
+ {
+  "name": "pt_explain_plan",
+  "description": "Explains the plan's decisions in natural language.",
+  "args": [
+   "plan_json"
+  ],
+  "required": [
+   "plan_json"
+  ]
+ },
+ {
+  "name": "pt_generate_script",
+  "description": "Generates the PTBuilder JavaScript script.",
+  "args": [
+   "plan_json",
+   "include_configs"
+  ],
+  "required": [
+   "plan_json"
+  ]
+ },
+ {
+  "name": "pt_generate_configs",
+  "description": "Generates the CLI (IOS) configurations for every router and switch.",
+  "args": [
+   "plan_json"
+  ],
+  "required": [
+   "plan_json"
+  ]
+ },
+ {
+  "name": "pt_export",
+  "description": "Exports the plan to files: JS script, CLI configs and JSON.",
+  "args": [
+   "plan_json",
+   "project_name",
+   "output_dir"
+  ],
+  "required": [
+   "plan_json"
+  ]
+ },
+ {
+  "name": "pt_deploy",
+  "description": "Deploys a plan to Packet Tracer: copies the script to the Windows",
+  "args": [
+   "plan_json",
+   "project_name",
+   "output_dir"
+  ],
+  "required": [
+   "plan_json"
+  ]
+ },
+ {
+  "name": "pt_list_projects",
+  "description": "Lists the saved projects.",
+  "args": [
+   "output_dir"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_load_project",
+  "description": "Loads a saved project.",
+  "args": [
+   "project_name",
+   "output_dir"
+  ],
+  "required": [
+   "project_name"
+  ]
+ },
+ {
+  "name": "pt_full_build",
+  "description": "Full pipeline: plans, validates, generates, explains, estimates and deploys.",
+  "args": [
+   "routers",
+   "pcs_per_lan",
+   "laptops_per_lan",
+   "switches_per_router",
+   "servers",
+   "access_points",
+   "has_wan",
+   "dhcp",
+   "routing",
+   "router_model",
+   "switch_model",
+   "template",
+   "deploy",
+   "floating_routes",
+   "ospf_process_id",
+   "eigrp_as",
+   "vlans",
+   "dual_stack",
+   "ipv6_base",
+   "wireless_laptops"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_live_deploy",
+  "description": "Sends commands directly to Packet Tracer in real time.",
+  "args": [
+   "plan_json",
+   "command_delay",
+   "plan_path"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_bridge_status",
+  "description": "Checks which channel Packet Tracer is connected through.",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_verify_connectivity",
+  "description": "Runs a REAL ping from a device in PT and returns the result.",
+  "args": [
+   "from_device",
+   "to_ip",
+   "count",
+   "timeout_s"
+  ],
+  "required": [
+   "from_device",
+   "to_ip"
+  ]
+ },
+ {
+  "name": "pt_save_project",
+  "description": "Saves Packet Tracer's active topology as a .pkt file.",
+  "args": [
+   "filename",
+   "directory",
+   "overwrite"
+  ],
+  "required": [
+   "filename"
+  ]
+ },
+ {
+  "name": "pt_open_project",
+  "description": "Opens a .pkt file in Packet Tracer.",
+  "args": [
+   "path"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ {
+  "name": "pt_query_topology",
+  "description": "Query current devices in Packet Tracer.",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_export_topology",
+  "description": "Export a detailed snapshot of the full topology currently in Packet Tracer.",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_delete_device",
+  "description": "Delete a device from the active topology in Packet Tracer.",
+  "args": [
+   "device_name"
+  ],
+  "required": [
+   "device_name"
+  ]
+ },
+ {
+  "name": "pt_rename_device",
+  "description": "Rename a device in the active Packet Tracer topology.",
+  "args": [
+   "old_name",
+   "new_name"
+  ],
+  "required": [
+   "old_name",
+   "new_name"
+  ]
+ },
+ {
+  "name": "pt_move_device",
+  "description": "Move a device to new coordinates on the Packet Tracer canvas.",
+  "args": [
+   "device_name",
+   "x",
+   "y"
+  ],
+  "required": [
+   "device_name",
+   "x",
+   "y"
+  ]
+ },
+ {
+  "name": "pt_delete_link",
+  "description": "Delete the link connected to a specific interface on a device in PT.",
+  "args": [
+   "device_name",
+   "interface_name"
+  ],
+  "required": [
+   "device_name",
+   "interface_name"
+  ]
+ },
+ {
+  "name": "pt_add_device",
+  "description": "Add a single device to Packet Tracer with validation.",
+  "args": [
+   "name",
+   "model",
+   "x",
+   "y"
+  ],
+  "required": [
+   "name",
+   "model"
+  ]
+ },
+ {
+  "name": "pt_add_link",
+  "description": "Create a link between two devices in Packet Tracer with full validation.",
+  "args": [
+   "device1",
+   "port1",
+   "device2",
+   "port2",
+   "cable_type"
+  ],
+  "required": [
+   "device1",
+   "port1",
+   "device2",
+   "port2"
+  ]
+ },
+ {
+  "name": "pt_set_port",
+  "description": "Sets low-level attributes of a port on a live device in PT.",
+  "args": [
+   "device",
+   "interface",
+   "bandwidth",
+   "bandwidth_auto",
+   "full_duplex",
+   "duplex_auto",
+   "description",
+   "mac_address",
+   "power",
+   "zone_member",
+   "proxy_arp",
+   "ike"
+  ],
+  "required": [
+   "device",
+   "interface"
+  ]
+ },
+ {
+  "name": "pt_send_raw",
+  "description": "Send arbitrary JavaScript to Packet Tracer via bridge.",
+  "args": [
+   "js_code",
+   "wait_result"
+  ],
+  "required": [
+   "js_code"
+  ]
+ },
+ {
+  "name": "pt_list_modules",
+  "description": "Lists the expansion modules available in the PT catalog.",
+  "args": [
+   "router_model",
+   "category"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_add_module",
+  "description": "Installs an expansion module on a device in the active topology.",
+  "args": [
+   "device_name",
+   "slot",
+   "module_name",
+   "dry_run"
+  ],
+  "required": [
+   "device_name",
+   "slot",
+   "module_name"
+  ]
+ },
+ {
+  "name": "pt_install_modules_batch",
+  "description": "Installs N modules in a single runCode JS ΓÇö save ΓåÆ power-off ΓåÆ addModule├ùN ΓåÆ power-on.",
+  "args": [
+   "modules",
+   "dry_run"
+  ],
+  "required": [
+   "modules"
+  ]
+ },
+ {
+  "name": "pt_apply_acl",
+  "description": "Applies an ACL to a router in PT's active topology: validates (ranges, types,",
+  "args": [
+   "router",
+   "name_or_number",
+   "acl_type",
+   "entries",
+   "binding_interface",
+   "binding_direction",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "name_or_number",
+   "acl_type",
+   "entries"
+  ]
+ },
+ {
+  "name": "pt_apply_acl_object",
+  "description": "Applies an ACL using PT's object API (AclProcess.addAcl/addStatement)",
+  "args": [
+   "router",
+   "name_or_number",
+   "acl_type",
+   "entries",
+   "binding_interface",
+   "binding_direction",
+   "replace_existing",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "name_or_number",
+   "acl_type",
+   "entries"
+  ]
+ },
+ {
+  "name": "pt_remove_acl_object",
+  "description": "Removes an ACL using the object API (AclProcess.removeAcl + Port.setAclInID=\"\").",
+  "args": [
+   "router",
+   "name_or_number",
+   "binding_interface",
+   "binding_direction",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "name_or_number"
+  ]
+ },
+ {
+  "name": "pt_remove_acl",
+  "description": "Removes an ACL applied on a router.",
+  "args": [
+   "router",
+   "name_or_number",
+   "binding_interface",
+   "binding_direction",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "name_or_number"
+  ]
+ },
+ {
+  "name": "pt_apply_nat",
+  "description": "Applies NAT or PAT to a router in PT's active topology (IOS CLI through the bridge).",
+  "args": [
+   "router",
+   "mode",
+   "inside_interface",
+   "outside_interface",
+   "static_mappings",
+   "inside_networks",
+   "acl_number",
+   "pool_name",
+   "pool_start",
+   "pool_end",
+   "pool_netmask",
+   "use_interface_overload",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "mode",
+   "inside_interface",
+   "outside_interface"
+  ]
+ },
+ {
+  "name": "pt_remove_nat",
+  "description": "Removes the NAT/PAT configuration from a router.",
+  "args": [
+   "router",
+   "mode",
+   "inside_interface",
+   "outside_interface",
+   "acl_number",
+   "pool_name",
+   "static_mappings",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "mode",
+   "inside_interface",
+   "outside_interface"
+  ]
+ },
+ {
+  "name": "pt_apply_vlan",
+  "description": "Applies VLANs / trunks / inter-VLAN routing to the active PT topology through IOS CLI:",
+  "args": [
+   "switch",
+   "router",
+   "vlans",
+   "access_ports",
+   "trunks",
+   "subinterfaces",
+   "dry_run"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_apply_stp",
+  "description": "Configures Spanning-Tree on a switch in the active topology.",
+  "args": [
+   "switch",
+   "mode",
+   "root_primary_vlans",
+   "priority",
+   "portfast_ports",
+   "bpduguard_ports",
+   "dry_run"
+  ],
+  "required": [
+   "switch"
+  ]
+ },
+ {
+  "name": "pt_apply_port_security",
+  "description": "Configures port-security on a switch's access port.",
+  "args": [
+   "switch",
+   "port",
+   "max_mac",
+   "violation",
+   "sticky",
+   "static_macs",
+   "dry_run"
+  ],
+  "required": [
+   "switch",
+   "port"
+  ]
+ },
+ {
+  "name": "pt_apply_hardening",
+  "description": "Hardens a router/switch in the active topology.",
+  "args": [
+   "device",
+   "hostname",
+   "banner_motd",
+   "enable_secret",
+   "users",
+   "ssh",
+   "service_password_encryption",
+   "dry_run"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_apply_interface_tuning",
+  "description": "Tunes the parameters of a router interface in the active topology.",
+  "args": [
+   "router",
+   "interface",
+   "clock_rate",
+   "bandwidth",
+   "ospf_cost",
+   "ospf_priority",
+   "ospf_hello_interval",
+   "ospf_dead_interval",
+   "ospf_auth_key",
+   "ospf_md5_key_id",
+   "ospf_md5_key",
+   "delay",
+   "ospf_network",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "interface"
+  ]
+ },
+ {
+  "name": "pt_apply_etherchannel",
+  "description": "Bundles switch ports into an EtherChannel (Port-channel<group>) through IOS CLI,",
+  "args": [
+   "switch",
+   "ports",
+   "group",
+   "mode",
+   "trunk",
+   "allowed_vlans",
+   "dry_run"
+  ],
+  "required": [
+   "switch",
+   "ports"
+  ]
+ },
+ {
+  "name": "pt_read_vlans",
+  "description": "Reads a switch's REAL VLAN database in PT.",
+  "args": [
+   "switch"
+  ],
+  "required": [
+   "switch"
+  ]
+ },
+ {
+  "name": "pt_apply_hsrp",
+  "description": "Configures one HSRP group on a router interface through IOS CLI, each line verified",
+  "args": [
+   "router",
+   "interface",
+   "group",
+   "virtual_ip",
+   "priority",
+   "preempt",
+   "version",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "interface",
+   "group",
+   "virtual_ip"
+  ]
+ },
+ {
+  "name": "pt_apply_bgp",
+  "description": "Configures BGP on a router through IOS CLI, each line verified (`router bgp`,",
+  "args": [
+   "router",
+   "asn",
+   "neighbors",
+   "networks",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "asn"
+  ]
+ },
+ {
+  "name": "pt_apply_qos",
+  "description": "Configures QoS (MQC) on a router through IOS CLI, each line verified: one",
+  "args": [
+   "router",
+   "interface",
+   "policy_name",
+   "classes",
+   "direction",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "interface",
+   "policy_name",
+   "classes"
+  ]
+ },
+ {
+  "name": "pt_apply_voice",
+  "description": "Cisco CME voice (IP phones) through IOS CLI, each line verified. The router MUST be",
+  "args": [
+   "router",
+   "source_ip",
+   "extensions",
+   "max_ephones",
+   "max_dn",
+   "auto_assign",
+   "voice_vlan",
+   "switch",
+   "access_ports",
+   "dhcp_pool",
+   "dhcp_network",
+   "restart_phones",
+   "dry_run"
+  ],
+  "required": [
+   "router",
+   "source_ip",
+   "extensions"
+  ]
+ },
+ {
+  "name": "pt_audit_security",
+  "description": "Audits the REAL security posture of the live devices in PT.",
+  "args": [
+   "device"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_diff",
+  "description": "Compares a plan (JSON from pt_plan_topology) against PT's LIVE topology.",
+  "args": [
+   "plan_json"
+  ],
+  "required": [
+   "plan_json"
+  ]
+ },
+ {
+  "name": "pt_health_check",
+  "description": "Health sweep of PT's LIVE topology.",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_inspect_ports",
+  "description": "Real state of each port of a live device in PT.",
+  "args": [
+   "device",
+   "only_linked"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_device_power",
+  "description": "Powers a device in PT on or off, with a verification read.",
+  "args": [
+   "device",
+   "on"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_read_routes",
+  "description": "Reads the REAL routing table of a live device (or of every router).",
+  "args": [
+   "device"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_read_ospf",
+  "description": "Reads OSPF's REAL state: router-id, areas and neighbours per process.",
+  "args": [
+   "device"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_read_arp",
+  "description": "Reads the REAL ARP table (IP -> MAC -> port) of a device, router or host.",
+  "args": [
+   "device"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_read_cdp",
+  "description": "Reads the REAL CDP neighbour table: who is cabled to which port.",
+  "args": [
+   "device"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_read_stp",
+  "description": "Reads Spanning Tree's REAL state per VLAN: who the root bridge is.",
+  "args": [
+   "switch",
+   "vlans"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_read_acl",
+  "description": "Reads the REAL ACLs of a router: each ACL with its commands, and which",
+  "args": [
+   "device"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_read_nat",
+  "description": "Reads a router's REAL NAT state: the translation table, NAT counters",
+  "args": [
+   "device"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_read_mac_table",
+  "description": "Reads a switch's REAL MAC address table, per VLAN: MAC, port, dynamic or static.",
+  "args": [
+   "switch",
+   "vlan"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_read_dhcp_leases",
+  "description": "Reads the REAL DHCP leases a server handed out: per pool, each lease's",
+  "args": [
+   "device"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_simulation_mode",
+  "description": "Switches PT between Realtime and Simulation mode.",
+  "args": [
+   "on"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_simulation_step",
+  "description": "Steps the simulation forward, back, or resets it.",
+  "args": [
+   "action",
+   "times"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_read_packet_trace",
+  "description": "Reads the simulation's event list: what each packet did and WHY.",
+  "args": [
+   "limit",
+   "device",
+   "include_decisions"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_screenshot",
+  "description": "Captures PT's logical canvas and saves it as an image.",
+  "args": [
+   "filename",
+   "fmt",
+   "output_dir"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_add_note",
+  "description": "Writes a text note on PT's canvas.",
+  "args": [
+   "x",
+   "y",
+   "text"
+  ],
+  "required": [
+   "x",
+   "y",
+   "text"
+  ]
+ },
+ {
+  "name": "pt_clear_annotations",
+  "description": "Removes the canvas annotations: text notes and drawings.",
+  "args": [
+   "kind"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_canvas_info",
+  "description": "Size of PT's visible logical view and where the devices are, so you know which",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_auto_layout",
+  "description": "Rearrange the devices on the canvas by topology and fit them to the visible view.",
+  "args": [
+   "apply"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_backup_config",
+  "description": "Backs up a PT device's startup configuration.",
+  "args": [
+   "device",
+   "include_xml"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_project_metadata",
+  "description": "Reads (and optionally writes) the metadata of the project open in PT.",
+  "args": [
+   "description"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_workspace_options",
+  "description": "Reads and adjusts PT workspace options that affect how it behaves.",
+  "args": [
+   "auto_cabling",
+   "external_network_access",
+   "show_port_labels",
+   "show_link_lights",
+   "show_device_labels"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_apply_netflow",
+  "description": "Configures a NetFlow exporter on a PT device.",
+  "args": [
+   "device",
+   "name",
+   "destination_ip",
+   "udp_port",
+   "version",
+   "source_port",
+   "monitors",
+   "remove",
+   "dry_run"
+  ],
+  "required": [
+   "device",
+   "name"
+  ]
+ },
+ {
+  "name": "pt_configure_dhcp_server",
+  "description": "Creates or edits a DHCP pool on a Server-PT (GUI: Services > DHCP), validated against",
+  "args": [
+   "device",
+   "network",
+   "mask",
+   "gateway",
+   "dns",
+   "start_ip",
+   "max_users",
+   "pool_name",
+   "port",
+   "enabled",
+   "drop_factory_pool",
+   "remove",
+   "dry_run"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_read_qos",
+  "description": "Reads a device's REAL QoS configuration: class-maps and policy-maps.",
+  "args": [
+   "device"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_send_pdu",
+  "description": "The GUI's \"Add Simple PDU\": an ICMP echo from one device to another.",
+  "args": [
+   "source",
+   "destination",
+   "simulation",
+   "steps"
+  ],
+  "required": [
+   "source",
+   "destination"
+  ]
+ },
+ {
+  "name": "pt_fast_forward",
+  "description": "Realtime's \"Fast Forward Time\" button: moves PT's clock ahead at once.",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_wireless_ap",
+  "description": "An access point's wireless settings (AccessPoint-PT Config > Port 1),",
+  "args": [
+   "device",
+   "ssid",
+   "broadcast",
+   "mac_filter",
+   "allow_listed",
+   "mac_list",
+   "reset_associations",
+   "dry_run"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_activity_open",
+  "description": "Opens a .pka activity in Packet Tracer; it replaces what is open.",
+  "args": [
+   "path",
+   "password"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ {
+  "name": "pt_activity_status",
+  "description": "State of the open activity: whether it is one, password confirmed, items,",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_activity_check",
+  "description": "Grades the open activity item by item: each leaf of the assessed tree with its",
+  "args": [
+   "only_incorrect",
+   "refresh"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_activity_create",
+  "description": "Starts a new activity: a new file with the Activity Wizard open. The canvas is",
+  "args": [
+   "force"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_activity_set_instructions",
+  "description": "Writes the HTML of the first instruction page, with the Wizard open.",
+  "args": [
+   "html"
+  ],
+  "required": [
+   "html"
+  ]
+ },
+ {
+  "name": "pt_activity_tree",
+  "description": "Children of a node of the assessment tree, to find what pt_activity_mark takes.",
+  "args": [
+   "path"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_activity_mark",
+  "description": "Marks assessment items: setCheck(true) on the whole chain from the root.",
+  "args": [
+   "items",
+   "clear_others"
+  ],
+  "required": [
+   "items"
+  ]
+ },
+ {
+  "name": "pt_activity_build_initial",
+  "description": "Copies the answer network to the initial network (confirming \"Replace Initial",
+  "args": [
+   "reset_config"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_activity_save",
+  "description": "Saves the activity as a .pka, with the Wizard open or not, and verifies the",
+  "args": [
+   "path",
+   "overwrite"
+  ],
+  "required": [
+   "path"
+  ]
+ },
+ {
+  "name": "pt_activity_exit_wizard",
+  "description": "Closes the Activity Wizard, answering its two dialogs (New: No, Exit?: Yes) one",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_activity_reset",
+  "description": "Resets the open activity to its initial network, as a student's Reset does.",
+  "args": [],
+  "required": []
+ },
+ {
+  "name": "pt_activity_points",
+  "description": "Sets how many points checked items are worth, with the Activity Wizard open.",
+  "args": [
+   "points"
+  ],
+  "required": [
+   "points"
+  ]
+ },
+ {
+  "name": "pt_activity_create_exam",
+  "description": "Builds a whole exam: create, build_answer, set_instructions, mark, points, connectivity,",
+  "args": [
+   "spec",
+   "start_at",
+   "force",
+   "dry_run"
+  ],
+  "required": [
+   "spec"
+  ]
+ },
+ {
+  "name": "pt_ui_mode",
+  "description": "Headless vs UI: decides whether the device-panel tools also SHOW what",
+  "args": [
+   "mode"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_cli",
+  "description": "Types commands into a router/switch console (CLI tab) and returns each",
+  "args": [
+   "device",
+   "commands",
+   "timeout",
+   "auto_confirm",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device",
+   "commands"
+  ]
+ },
+ {
+  "name": "pt_host_command",
+  "description": "Runs a command in a PC/Laptop/Server's Desktop > Command Prompt",
+  "args": [
+   "device",
+   "command",
+   "inputs",
+   "timeout",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device",
+   "command"
+  ]
+ },
+ {
+  "name": "pt_ui_open",
+  "description": "Opens a device's window in PT on a tab/app/section, without moving the",
+  "args": [
+   "device",
+   "tab",
+   "app",
+   "section",
+   "scroll_to_end"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_ui_close",
+  "description": "Closes a device's window in PT, or all of them if device is empty.",
+  "args": [
+   "device"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_ui_capture",
+  "description": "Saves a PNG of a device's window as it looks in PT (or of the main",
+  "args": [
+   "device",
+   "filename",
+   "output_dir"
+  ],
+  "required": []
+ },
+ {
+  "name": "pt_host_ip_config",
+  "description": "Desktop > IP Configuration (and Config > Global) of a PC/Laptop/Server:",
+  "args": [
+   "device",
+   "mode",
+   "ip",
+   "mask",
+   "gateway",
+   "dns",
+   "interface",
+   "ipv6_mode",
+   "ipv6_gateway",
+   "ipv6_dns",
+   "ipv6_address",
+   "wait_dhcp_s",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_read_device_panel",
+  "description": "Reads what a device's tabs show, in one go (read-only): model, power,",
+  "args": [
+   "device"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_remove_module",
+  "description": "Removes the module installed in a slot (Physical tab). Powers the device",
+  "args": [
+   "device",
+   "slot",
+   "dry_run"
+  ],
+  "required": [
+   "device",
+   "slot"
+  ]
+ },
+ {
+  "name": "pt_web_browser",
+  "description": "A host's Desktop > Web Browser: opens a URL (http://IP, http://name",
+  "args": [
+   "device",
+   "url",
+   "timeout",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device",
+   "url"
+  ]
+ },
+ {
+  "name": "pt_server_dhcp",
+  "description": "A Server-PT's Services > DHCP: creates or edits a pool and switches it on.",
+  "args": [
+   "device",
+   "pool",
+   "gateway",
+   "dns",
+   "start_ip",
+   "mask",
+   "max_users",
+   "tftp",
+   "wlc",
+   "enable",
+   "remove_pool",
+   "exclude",
+   "interface",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_server_dns",
+  "description": "A Server-PT's Services > DNS: adds/removes records and switches the service on.",
+  "args": [
+   "device",
+   "records",
+   "remove",
+   "enable",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_server_http",
+  "description": "A Server-PT's Services > HTTP: switches HTTP/HTTPS and edits pages.",
+  "args": [
+   "device",
+   "pages",
+   "enable",
+   "https_enable",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_server_service",
+  "description": "A Server-PT's Services > TFTP / FTP / SYSLOG / EMAIL.",
+  "args": [
+   "device",
+   "service",
+   "enable",
+   "users",
+   "domain",
+   "smtp",
+   "pop3",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device",
+   "service"
+  ]
+ },
+ {
+  "name": "pt_email_client",
+  "description": "A host's Desktop > Email.",
+  "args": [
+   "device",
+   "action",
+   "name",
+   "address",
+   "username",
+   "password",
+   "smtp_server",
+   "pop3_server",
+   "to",
+   "subject",
+   "body",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_host_firewall",
+  "description": "A host's Desktop > Firewall / IPv6 Firewall: switches the inbound",
+  "args": [
+   "device",
+   "ipv4",
+   "ipv6",
+   "interface",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device"
+  ]
+ },
+ {
+  "name": "pt_terminal",
+  "description": "Desktop > Terminal of a PC connected by a CONSOLE cable (RS 232) to a",
+  "args": [
+   "device",
+   "commands",
+   "timeout",
+   "auto_confirm",
+   "show",
+   "capture",
+   "output_dir"
+  ],
+  "required": [
+   "device",
+   "commands"
+  ]
+ }
+]

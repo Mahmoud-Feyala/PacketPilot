@@ -1,0 +1,73 @@
+{
+  "devices": [
+    {
+      "name": "R1",
+      "type": "2911",
+      "role": "router",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "ip": "192.168.1.1",
+          "mask": "255.255.255.0",
+          "description": "LAN to SW1"
+        }
+      ]
+    },
+    {
+      "name": "SW1",
+      "type": "2960-24TT",
+      "role": "switch"
+    },
+    {
+      "name": "PC1",
+      "type": "PC-PT",
+      "role": "pc",
+      "ip": "192.168.1.10",
+      "mask": "255.255.255.0",
+      "gateway": "192.168.1.1"
+    },
+    {
+      "name": "PC2",
+      "type": "PC-PT",
+      "role": "pc",
+      "ip": "192.168.1.11",
+      "mask": "255.255.255.0",
+      "gateway": "192.168.1.1"
+    }
+  ],
+  "links": [
+    {
+      "from": {
+        "device": "R1",
+        "port": "GigabitEthernet0/0"
+      },
+      "to": {
+        "device": "SW1",
+        "port": "GigabitEthernet0/1"
+      },
+      "type": "straight"
+    },
+    {
+      "from": {
+        "device": "PC1",
+        "port": "FastEthernet0"
+      },
+      "to": {
+        "device": "SW1",
+        "port": "FastEthernet0/1"
+      },
+      "type": "straight"
+    },
+    {
+      "from": {
+        "device": "PC2",
+        "port": "FastEthernet0"
+      },
+      "to": {
+        "device": "SW1",
+        "port": "FastEthernet0/2"
+      },
+      "type": "straight"
+    }
+  ]
+}

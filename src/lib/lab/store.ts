@@ -1,0 +1,158 @@
+import { randomBytes } from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { LABS_DIR, ARTIFACTS_DIR, DEMO_DIR } from "../env";
+import { LabSchema, LAB_ID, type Lab, type UiEvent } from "./schema";
+
+export function newLabId(): string {
+  return `lab_${randomBytes(4).toString("hex")}`;
+}
+
+export function assertLabId(id: string): string {
+  if (!LAB_ID.test(id)) throw new Error("Invalid lab id.");
+  return id;
+}
+
+export function labDir(id: string): string {
+  return path.join(LABS_DIR, assertLabId(id));
+}
+
+export async function ensureDataDirs(): Promise<void> {
+  await Promise.all([
+    fs.mkdir(LABS_DIR, { recursive: true }),
+    fs.mkdir(ARTIFACTS_DIR, { recursive: true }),
+    fs.mkdir(DEMO_DIR, { recursive: true }),
+  ]);
+}
+
+export async function readLab(id: string): Promise<Lab | null> {
+  try {
+    const raw = await fs.readFile(path.join(labDir(id), "lab.json"), "utf8");
+    const parsed = LabSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function writeLab(lab: Lab): Promise<void> {
+  const dir = labDir(lab.id);
+  await fs.mkdir(dir, { recursive: true });
+  const next = { ...lab, updatedAt: Date.now() };
+  await fs.writeFile(
+    path.join(dir, "lab.json"),
+    JSON.stringify(next, null, 2),
+    "utf8",
+  );
+}
+
+export async function listLabs(): Promise<Lab[]> {
+  await ensureDataDirs();
+  const entries = await fs.readdir(LABS_DIR, { withFileTypes: true });
+  const labs: Lab[] = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !LAB_ID.test(entry.name)) continue;
+    const lab = await readLab(entry.name);
+    if (lab) labs.push(lab);
+  }
+  return labs.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+export async function createLab(input: {
+  title: string;
+  prompt: string;
+  mode: "plan" | "deploy";
+  demo?: boolean;
+}): Promise<Lab> {
+  await ensureDataDirs();
+  const now = Date.now();
+  const lab: Lab = {
+    id: newLabId(),
+    title: input.title,
+    prompt: input.prompt,
+    mode: input.mode,
+    status: "draft",
+    demo: input.demo ?? false,
+    createdAt: now,
+    updatedAt: now,
+    plan: null,
+    checks: {},
+    artifacts: [],
+    notes: [],
+    cancelRequested: false,
+  };
+  await writeLab(lab);
+  return lab;
+}
+
+export async function appendEvent(id: string, event: UiEvent): Promise<void> {
+  const dir = labDir(id);
+  await fs.mkdir(dir, { recursive: true });
+  await fs.appendFile(
+    path.join(dir, "events.jsonl"),
+    `${JSON.stringify(event)}\n`,
+    "utf8",
+  );
+}
+
+export async function readEvents(id: string): Promise<UiEvent[]> {
+  try {
+    const raw = await fs.readFile(path.join(labDir(id), "events.jsonl"), "utf8");
+    const events: UiEvent[] = [];
+    for (const line of raw.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      try {
+        events.push(JSON.parse(line));
+      } catch {
+        // ignore a torn last line
+      }
+    }
+    return events;
+  } catch {
+    return [];
+  }
+}
+
+export async function savePlanFile(id: string, plan: unknown): Promise<void> {
+  await fs.writeFile(
+    path.join(labDir(id), "plan.json"),
+    JSON.stringify(plan, null, 2),
+    "utf8",
+  );
+}
+
+export async function saveReportFile(id: string, markdown: string): Promise<void> {
+  await fs.writeFile(path.join(labDir(id), "report.md"), markdown, "utf8");
+}
+
+/** Resolve an artifact returned by the MCP inside this lab's artifact root. */
+export async function importArtifact(
+  id: string,
+  absolutePath: string,
+): Promise<{ name: string; file: string; bytes: number; at: number } | null> {
+  const safeId = assertLabId(id);
+  const root = path.resolve(ARTIFACTS_DIR, "labs", safeId);
+  const source = path.resolve(absolutePath);
+  if (!source.startsWith(root + path.sep)) return null;
+  const stat = await fs.stat(source).catch(() => null);
+  if (!stat?.isFile()) return null;
+  const dir = labDir(safeId);
+  const targetDir = path.join(dir, "artifacts");
+  await fs.mkdir(targetDir, { recursive: true });
+  const name = path.basename(source);
+  const target = path.join(targetDir, name);
+  await fs.copyFile(source, target);
+  return { name, file: name, bytes: stat.size, at: Date.now() };
+}
+
+export function resolveArtifactPath(id: string, file: string): string | null {
+  const safeId = assertLabId(id);
+  const base = path.resolve(labDir(safeId), "artifacts");
+  const target = path.resolve(base, file);
+  if (!target.startsWith(base + path.sep)) return null;
+  return target;
+}
+
+export function artifactSrc(id: string, file: string): string {
+  return `/api/labs/${id}/artifacts/${encodeURIComponent(file)}`;
+}

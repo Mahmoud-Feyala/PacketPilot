@@ -1,0 +1,121 @@
+{
+  "id": "lab_d00d0001",
+  "title": "Recorded demo — one router, one switch, two PCs",
+  "prompt": "Build a small lab with one router, one switch and two PCs, then verify that the first PC can reach the second.",
+  "mode": "deploy",
+  "status": "deployed",
+  "demo": true,
+  "createdAt": 1796650827985,
+  "updatedAt": 1796650827985,
+  "plan": {
+    "devices": [
+      {
+        "name": "R1",
+        "type": "2911",
+        "role": "router",
+        "interfaces": [
+          {
+            "name": "GigabitEthernet0/0",
+            "ip": "192.168.1.1",
+            "mask": "255.255.255.0",
+            "description": "LAN to SW1"
+          }
+        ]
+      },
+      {
+        "name": "SW1",
+        "type": "2960-24TT",
+        "role": "switch"
+      },
+      {
+        "name": "PC1",
+        "type": "PC-PT",
+        "role": "pc",
+        "ip": "192.168.1.10",
+        "mask": "255.255.255.0",
+        "gateway": "192.168.1.1"
+      },
+      {
+        "name": "PC2",
+        "type": "PC-PT",
+        "role": "pc",
+        "ip": "192.168.1.11",
+        "mask": "255.255.255.0",
+        "gateway": "192.168.1.1"
+      }
+    ],
+    "links": [
+      {
+        "from": {
+          "device": "R1",
+          "port": "GigabitEthernet0/0"
+        },
+        "to": {
+          "device": "SW1",
+          "port": "GigabitEthernet0/1"
+        },
+        "type": "straight"
+      },
+      {
+        "from": {
+          "device": "PC1",
+          "port": "FastEthernet0"
+        },
+        "to": {
+          "device": "SW1",
+          "port": "FastEthernet0/1"
+        },
+        "type": "straight"
+      },
+      {
+        "from": {
+          "device": "PC2",
+          "port": "FastEthernet0"
+        },
+        "to": {
+          "device": "SW1",
+          "port": "FastEthernet0/2"
+        },
+        "type": "straight"
+      }
+    ]
+  },
+  "checks": {
+    "bridge": {
+      "ok": true,
+      "text": "CONNECTED over both channels:\n  ΓÇó HTTP (window open) ΓÇö http://127.0.0.1:54321\n  ΓÇó file-bridge (Script Engine, keeps working if you close the window)",
+      "at": 1796650827985
+    },
+    "validation": {
+      "ok": true,
+      "text": "{\"valid\":true,\"error_count\":0,\"warning_count\":0,\"errors\":[],\"warnings\":[],\"summary\":\"Γ£à Valid plan. No errors.\"}",
+      "at": 1796650827985
+    },
+    "deploy": {
+      "ok": true,
+      "text": "Topology deployed to Packet Tracer!\n  Commands sent: 11\n  Devices: 4/4 verified\n  Links: 3/3 verified",
+      "at": 1796650827985
+    },
+    "connectivity": {
+      "ok": true,
+      "text": "PC1 ΓåÆ 192.168.1.11: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+      "at": 1796650827985
+    },
+    "health": {
+      "ok": true,
+      "text": "{\"healthy\":true,\"down_links\":[],\"cabled_without_ip\":[],\"duplicate_ips\":{},\"summary\":\"Γ£à Healthy topology.\"}",
+      "at": 1796650827985
+    }
+  },
+  "artifacts": [
+    {
+      "name": "demo-topology.png",
+      "file": "demo-topology.png",
+      "bytes": 8975,
+      "at": 1796650827985
+    }
+  ],
+  "notes": [],
+  "summary": "Lab deployed and verified. Connectivity from PC1 to 192.168.1.11 succeeded with 0% loss, and the health check reported a healthy topology.",
+  "cancelRequested": false
+}
