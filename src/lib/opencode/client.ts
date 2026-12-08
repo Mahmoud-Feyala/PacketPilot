@@ -2,9 +2,8 @@ import { OpenCode } from "@opencode/client";
 import { Service } from "@opencode/client/service";
 import {
   AGENT_ID,
-  MODEL_ID,
-  MODEL_PROVIDER_ID,
   OPENCODE_VERSION_PREFIX,
+  PRIMARY_MODEL,
 } from "../env";
 
 export type OpenCodeClient = ReturnType<typeof OpenCode.make>;
@@ -67,12 +66,21 @@ export async function createLabSession(input: {
     title: input.title,
     agent: input.agent ?? AGENT_ID,
     model: input.model ?? {
-      providerID: MODEL_PROVIDER_ID,
-      id: MODEL_ID,
+      providerID: PRIMARY_MODEL.providerID,
+      id: PRIMARY_MODEL.modelID,
     },
     location: { directory: input.directory },
   });
   return { id: session.id, agent: session.agent };
+}
+
+/** Move a live session to another model (keeps its history). */
+export async function switchSessionModel(
+  sessionID: string,
+  model: { providerID: string; id: string },
+): Promise<void> {
+  const { client } = await getService();
+  await client.session.switchModel({ sessionID, model });
 }
 
 export async function sendPrompt(

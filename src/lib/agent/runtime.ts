@@ -1,4 +1,4 @@
-import { AGENT_ID, RUN_TIMEOUT_MS } from "../env";
+import { AGENT_ID, PRIMARY_MODEL, RUN_TIMEOUT_MS } from "../env";
 import {
   appendEvent,
   importArtifact,
@@ -9,7 +9,6 @@ import {
 } from "../lab/store";
 import type { Lab, RunMode, UiEvent } from "../lab/schema";
 import {
-  createLabSession,
   getService,
   interruptSession,
   listMessages,
@@ -17,6 +16,15 @@ import {
   subscribeEvents,
   type RawEvent,
 } from "../opencode/client";
+import {
+  createSessionTryingModels,
+  formatModel,
+  isUsageLimitError,
+  messageUsageLimit,
+  ModelFallbackRouter,
+  switchToNextModel,
+  type ModelRef,
+} from "../opencode/fallback";
 import { buildStatusPrompt, buildRunPrompt } from "./prompt";
 import {
   buildChecks,
@@ -43,6 +51,11 @@ type RunState = {
   timedOut: boolean;
   names: Map<string, string>;
   failure?: string;
+  router: ModelFallbackRouter;
+  promptText: string;
+  /** True between a limit-triggered switch and the next execution start, so
+   * the duplicate failure signals of the old execution are not re-handled. */
+  recoveryPending: boolean;
 };
 
 const runs = new Map<string, RunState>();
@@ -105,6 +118,36 @@ function toolNameLookup(state: RunState, callId: string): string {
 function excerpt(text: string, limit = 800): string {
   const clean = text.replace(/\s+/g, " ").trim();
   return clean.length > limit ? `${clean.slice(0, limit)}…` : clean;
+}
+
+function switchedMessage(from: ModelRef, to: ModelRef): string {
+  return en.errors.modelSwitched
+    .replace("{from}", formatModel(from))
+    .replace("{to}", formatModel(to));
+}
+
+function eventErrorText(event: RawEvent): string {
+  const data = event.data ?? {};
+  const error = data.error as { message?: unknown } | string | undefined;
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object" && typeof error.message === "string") {
+    return error.message;
+  }
+  return typeof data.message === "string" ? data.message : "";
+}
+
+/** A step/execution failure that means the model itself is out of usage. */
+function isLimitFailure(
+  event: RawEvent,
+  mapped: Omit<UiEvent, "seq" | "at"> | null,
+): boolean {
+  if (
+    event.type !== "session.execution.failed" &&
+    event.type !== "session.step.failed"
+  ) {
+    return false;
+  }
+  return isUsageLimitError(mapped?.text ?? eventErrorText(event));
 }
 
 function mapEvent(state: RunState, event: RawEvent): Omit<UiEvent, "seq" | "at"> | null {
@@ -242,21 +285,36 @@ export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
   if (runs.has(labId)) throw new Error("This lab is already running.");
 
   await getService();
-  const session =
-    lab.sessionID && lab.demo === false
-      ? { id: lab.sessionID }
-      : await createLabSession({
-          title: `PacketPilot — ${lab.title}`,
-          directory: process.cwd(),
-          agent: AGENT_ID,
-        });
+  const promptText = buildRunPrompt({ labId, mode, request: lab.prompt });
+  const router = new ModelFallbackRouter();
+  let sessionID: string;
+  let createdOnFallback: ModelRef | null = null;
+  if (lab.sessionID && lab.demo === false) {
+    sessionID = lab.sessionID;
+  } else {
+    const created = await createSessionTryingModels(
+      {
+        title: `PacketPilot — ${lab.title}`,
+        directory: process.cwd(),
+        agent: AGENT_ID,
+      },
+      router,
+    );
+    sessionID = created.id;
+    if (formatModel(created.model) !== formatModel(PRIMARY_MODEL)) {
+      createdOnFallback = created.model;
+    }
+  }
 
   const running: RunState = {
-    sessionID: session.id,
+    sessionID,
     startedAt: Date.now(),
     cancelled: false,
     timedOut: false,
     names: new Map(),
+    router,
+    promptText,
+    recoveryPending: false,
   };
   runs.set(labId, running);
 
@@ -264,7 +322,7 @@ export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
     ...lab,
     mode,
     status: "running",
-    sessionID: session.id,
+    sessionID,
     error: undefined,
     summary: undefined,
     cancelRequested: false,
@@ -272,6 +330,12 @@ export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
     checks: {},
   });
   await emit(labId, { type: "log", text: `Run started in ${mode} mode.` });
+  if (createdOnFallback) {
+    await emit(labId, {
+      type: "log",
+      text: switchedMessage(PRIMARY_MODEL, createdOnFallback),
+    });
+  }
 
   let finished = false;
   const finalizeOnce = async (reason: string) => {
@@ -290,12 +354,57 @@ export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
     setTimeout(() => void finalizeOnce("timeout"), 5_000);
   }, RUN_TIMEOUT_MS);
 
+  /**
+   * The current model reported a usage limit: switch the same session to the
+   * next fallback model and re-send the prompt. True means "handled, keep
+   * waiting"; false means the chain is exhausted and the run should fail.
+   */
+  const recoverFromLimit = async (): Promise<boolean> => {
+    if (finished || running.cancelled) return false;
+    if (running.recoveryPending) return true;
+    running.recoveryPending = true;
+    const switched = await switchToNextModel(running.sessionID, router).catch(
+      () => null,
+    );
+    if (!switched) {
+      running.recoveryPending = false;
+      await emit(labId, { type: "log", text: en.errors.modelFallbackUnavailable });
+      return false;
+    }
+    running.failure = undefined;
+    await emit(labId, {
+      type: "log",
+      text: switchedMessage(switched.from, switched.to),
+    });
+    try {
+      await sendPrompt(running.sessionID, promptText);
+    } catch (error) {
+      running.recoveryPending = false;
+      if (isUsageLimitError(error)) return recoverFromLimit();
+      await emit(labId, {
+        type: "run.error",
+        text: error instanceof Error ? error.message : "Prompt failed.",
+      });
+      clearTimeout(timeout);
+      await finalizeOnce("prompt-error");
+      return false;
+    }
+    return true;
+  };
+
   void (async () => {
     try {
       for await (const event of subscribeEvents()) {
         const sessionID = String(event.data?.sessionID ?? "");
         if (sessionID !== running.sessionID) continue;
+        if (event.type === "session.execution.started") {
+          running.recoveryPending = false;
+        }
         const mapped = mapEvent(running, event);
+        if (!running.cancelled && isLimitFailure(event, mapped)) {
+          const recovered = await recoverFromLimit();
+          if (recovered) continue;
+        }
         if (mapped) await emit(labId, mapped);
         if (
           mapped?.type === "tool.ok" &&
@@ -335,18 +444,18 @@ export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
   // Give the subscription a moment to attach before the prompt starts.
   await new Promise((resolve) => setTimeout(resolve, 120));
 
-  void sendPrompt(
-    running.sessionID,
-    buildRunPrompt({ labId, mode, request: lab.prompt }),
-  ).catch(async (error: unknown) => {
-    clearTimeout(timeout);
-    if (finished) return;
-    await emit(labId, {
-      type: "run.error",
-      text: error instanceof Error ? error.message : "Prompt failed.",
-    });
-    await finalizeOnce("prompt-error");
-  });
+  void sendPrompt(running.sessionID, promptText).catch(
+    async (error: unknown) => {
+      if (finished) return;
+      if (isUsageLimitError(error) && (await recoverFromLimit())) return;
+      clearTimeout(timeout);
+      await emit(labId, {
+        type: "run.error",
+        text: error instanceof Error ? error.message : "Prompt failed.",
+      });
+      await finalizeOnce("prompt-error");
+    },
+  );
 
   return (await readLab(labId)) ?? lab;
 }
@@ -499,6 +608,15 @@ async function finalize(labId: string, state: RunState, reason: string): Promise
     error = "The run exceeded its time limit and was stopped.";
   }
 
+  if (status === "failed" && !state.timedOut) {
+    const limitText = [error, state.failure, summary].find(
+      (text) => text && isUsageLimitError(text),
+    );
+    if (limitText) {
+      error = `${en.errors.usageLimitNoFallback}: ${excerpt(limitText, 300)}`;
+    }
+  }
+
   if (plan) await savePlanFile(labId, plan).catch(() => undefined);
 
   await writeLab({
@@ -616,17 +734,30 @@ export async function probeBridge(force = false): Promise<BridgeProbe> {
   }
 
   const service = await getService();
-  const session = await createLabSession({
-    title: "PacketPilot status probe",
-    directory: process.cwd(),
-    agent: AGENT_ID,
-  });
+  const router = new ModelFallbackRouter();
+  const session = await createSessionTryingModels(
+    {
+      title: "PacketPilot status probe",
+      directory: process.cwd(),
+      agent: AGENT_ID,
+    },
+    router,
+  );
+  const promptText = buildStatusPrompt();
   let final: BridgeProbe;
   try {
-    await sendPrompt(session.id, buildStatusPrompt());
-    const deadline = Date.now() + 45_000;
+    await sendPrompt(session.id, promptText).catch(async (error: unknown) => {
+      if (!isUsageLimitError(error)) throw error;
+      const switched = await switchToNextModel(session.id, router).catch(
+        () => null,
+      );
+      if (!switched) throw error;
+      await sendPrompt(session.id, promptText);
+    });
+    let deadline = Date.now() + 45_000;
     let result: BridgeProbe | undefined;
     let messages: Awaited<ReturnType<typeof listMessages>> = [];
+    let handledThrough = 0;
 
     while (Date.now() < deadline) {
       messages = await listMessages(session.id);
@@ -640,17 +771,34 @@ export async function probeBridge(force = false): Promise<BridgeProbe> {
         };
         break;
       }
+      const fresh = messages.slice(handledThrough);
+      if (
+        messageUsageLimit(fresh) ||
+        isUsageLimitError(lastAssistantText(fresh))
+      ) {
+        handledThrough = messages.length;
+        const switched = await switchToNextModel(session.id, router).catch(
+          () => null,
+        );
+        if (switched) {
+          await sendPrompt(session.id, promptText).catch(() => undefined);
+          deadline = Date.now() + 45_000;
+          continue;
+        }
+      }
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
 
     const assistantText = lastAssistantText(messages);
     final = result ?? {
       ok: false,
-      text: assistantText.startsWith(`${en.errors.openCodeExecutionPrefix}:`)
-        ? excerpt(assistantText, 500)
-        : assistantText
-          ? `${en.errors.bridgeNoToolResult} ${en.errors.bridgeUnverifiedResponse} ${excerpt(assistantText, 500)}`
-          : en.errors.bridgeNoStatus,
+      text: isUsageLimitError(assistantText)
+        ? en.errors.modelFallbackUnavailable
+        : assistantText.startsWith(`${en.errors.openCodeExecutionPrefix}:`)
+          ? excerpt(assistantText, 500)
+          : assistantText
+            ? `${en.errors.bridgeNoToolResult} ${en.errors.bridgeUnverifiedResponse} ${excerpt(assistantText, 500)}`
+            : en.errors.bridgeNoStatus,
       checkedAt: Date.now(),
     };
   } finally {

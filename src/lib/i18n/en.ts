@@ -710,6 +710,12 @@ export const en = {
     bridgeNoStatus: "No bridge status was returned by the agent before the probe timed out.",
     duplicateNames:
       "Packet Tracer already has devices with these names. Use File > New in Packet Tracer, then deploy again.",
+    usageLimitNoFallback:
+      "The model hit its usage limit and no fallback model was available to continue with. Connect a provider or configure a fallback model (PACKETPILOT_FALLBACK_MODELS), then run again.",
+    modelFallbackUnavailable:
+      "The model hit its usage limit and no fallback model was available. Connect a provider or configure a fallback model, then try again.",
+    modelSwitched:
+      "Usage limit reached on {from}; switched to {to} and continuing.",
   },
 } as const;
 

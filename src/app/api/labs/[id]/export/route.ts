@@ -2,8 +2,16 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { LAB_ID } from "@/lib/lab/schema";
 import { readLab, writeLab, ensureDataDirs, labDir, importArtifact } from "@/lib/lab/store";
-import { createLabSession, getService, sendPrompt, listMessages } from "@/lib/opencode/client";
-import { collectTools, findTool, isBridgeConnected } from "@/lib/agent/extract";
+import { getService, sendPrompt, listMessages } from "@/lib/opencode/client";
+import {
+  createSessionTryingModels,
+  isUsageLimitError,
+  messageUsageLimit,
+  ModelFallbackRouter,
+  switchToNextModel,
+} from "@/lib/opencode/fallback";
+import { collectTools, findTool, isBridgeConnected, lastAssistantText } from "@/lib/agent/extract";
+import { en } from "@/lib/i18n/en";
 import { ARTIFACTS_DIR } from "@/lib/env";
 import { fail, ok } from "@/lib/http";
 
@@ -38,34 +46,77 @@ export async function POST(_request: Request, { params }: Params) {
   try {
     await ensureDataDirs();
     service = await getService();
-    const session = await createLabSession({
-      title: `PacketPilot export — ${lab.title}`,
-      directory: process.cwd(),
-      agent: "network-architect",
-    });
+    const router = new ModelFallbackRouter();
+    const session = await createSessionTryingModels(
+      {
+        title: `PacketPilot export — ${lab.title}`,
+        directory: process.cwd(),
+        agent: "network-architect",
+      },
+      router,
+    );
     sessionID = session.id;
 
     const filename = `${id}.pkt`;
     const directory = path.join(ARTIFACTS_DIR, "labs", id);
     await fs.mkdir(directory, { recursive: true });
-    await sendPrompt(
-      session.id,
-      `EXPORT REAL PACKET TRACER PROJECT\nLAB: ${id}\n1. Call pt_bridge_status. Stop if the bridge is not CONNECTED.\n2. Call pt_save_project with filename "${filename}", directory "${directory}", overwrite false.\n3. Report only the real tool result and the absolute saved path. Do not claim success unless pt_save_project succeeds.`,
-    );
+    const exportPrompt = `EXPORT REAL PACKET TRACER PROJECT\nLAB: ${id}\n1. Call pt_bridge_status. Stop if the bridge is not CONNECTED.\n2. Call pt_save_project with filename "${filename}", directory "${directory}", overwrite false.\n3. Report only the real tool result and the absolute saved path. Do not claim success unless pt_save_project succeeds.`;
+
+    // Send the export prompt, switching models when the current one is out
+    // of usage. False = every fallback is exhausted.
+    const sendExportPrompt = async (): Promise<boolean> => {
+      for (;;) {
+        try {
+          await sendPrompt(session.id, exportPrompt);
+          return true;
+        } catch (error) {
+          if (!isUsageLimitError(error)) throw error;
+          const switched = await switchToNextModel(session.id, router).catch(
+            () => null,
+          );
+          if (!switched) return false;
+        }
+      }
+    };
+    const promptAfterSwitch = async (): Promise<boolean> => {
+      const switched = await switchToNextModel(session.id, router).catch(
+        () => null,
+      );
+      if (!switched) return false;
+      return sendExportPrompt();
+    };
+
+    if (!(await sendExportPrompt())) {
+      return fail(502, en.errors.modelFallbackUnavailable);
+    }
 
     const deadline = Date.now() + EXPORT_TIMEOUT_MS;
     let tools: ReturnType<typeof collectTools> = [];
     let bridge: ReturnType<typeof findTool>;
     let save: ReturnType<typeof findTool>;
 
+    let handledThrough = 0;
     while (Date.now() < deadline) {
-      tools = collectTools(await listMessages(session.id));
+      const messages = await listMessages(session.id);
+      tools = collectTools(messages);
       bridge = findTool(tools, "pt_bridge_status");
       save = findTool(tools, "pt_save_project");
 
       if (bridge?.status === "error" || save?.status === "error") break;
       if (bridge?.status === "completed" && !isBridgeConnected(bridge.text)) break;
       if (save?.status === "completed") break;
+
+      const fresh = messages.slice(handledThrough);
+      if (
+        messageUsageLimit(fresh) ||
+        isUsageLimitError(lastAssistantText(fresh))
+      ) {
+        handledThrough = messages.length;
+        if (!(await promptAfterSwitch())) {
+          return fail(502, en.errors.modelFallbackUnavailable);
+        }
+        continue;
+      }
       await wait(POLL_INTERVAL_MS);
     }
 

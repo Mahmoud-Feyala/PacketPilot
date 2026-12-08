@@ -1,5 +1,7 @@
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/config/product";
 import { resolveModel } from "@/lib/opencode/model";
+import { formatModel, parseFallbackModels } from "@/lib/opencode/fallback";
+import { FALLBACK_AUTO } from "@/lib/env";
 import { ok } from "@/lib/http";
 
 export const runtime = "nodejs";
@@ -14,5 +16,7 @@ export async function GET() {
   return ok({
     product: { name: PRODUCT_NAME, tagline: PRODUCT_TAGLINE },
     model,
+    fallbacks: parseFallbackModels().map(formatModel),
+    fallbackAuto: FALLBACK_AUTO,
   });
 }

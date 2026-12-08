@@ -116,6 +116,30 @@ as a live Packet Tracer project.
 Plan-only mode works with Packet Tracer closed and the MCP disconnected. The
 bridge step will show as failed and the rest of the design still completes.
 
+## Model fallback (usage limits)
+
+If the current model reports a free/usage limit (for example "Free usage limit
+reached. Connect a provider or subscribe to OpenCode Go to keep going"), the
+run does not fail. PacketPilot switches the same lab session to another model
+(`session.switchModel`, so the conversation history is kept), re-sends the
+same prompt, and records the switch in the Activity log. The bridge probe and
+the .pkt export use the same fallback. At most
+`PACKETPILOT_MAX_MODEL_FALLBACKS` switches happen per prompt (default 3), and
+a session keeps its fallback model for later runs of the same lab.
+
+Fallback order:
+
+1. `PACKETPILOT_FALLBACK_MODELS` — pin your own models, comma-separated
+   `provider/modelID` (a bare modelID means the `opencode` provider), for
+   example `PACKETPILOT_FALLBACK_MODELS=opencode/<model>,anthropic/<model>`.
+2. Auto-discovery (`PACKETPILOT_FALLBACK_AUTO=1`, the default) — other
+   enabled, active, free ($0) models that support tools, preferring the
+   current provider. Set it to `0` to use only the pinned list.
+
+Set `PACKETPILOT_MAX_MODEL_FALLBACKS=0` to turn automatic switching off. When
+every fallback is exhausted the run fails with a message saying so, instead
+of the raw provider error.
+
 The **Demo** button replays a recorded run from `data/demo`, so you can show the
 interface without Packet Tracer at all.
 
