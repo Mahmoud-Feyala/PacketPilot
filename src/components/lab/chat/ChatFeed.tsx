@@ -1,12 +1,15 @@
 "use client";
 
 import { useChatScroll } from "./use-chat-scroll";
-import { ChatMessage } from "./ChatMessage";
+import { RunSummary } from "./RunSummary";
 import { ToolCallCard } from "./ToolCallCard";
+import { ConfigCard } from "./ConfigCard";
+import { ProjectCard } from "./ProjectCard";
 import { RunStepper } from "../overview/RunStepper";
 import { en } from "@/lib/i18n/en";
 import type { Lab, UiEvent } from "@/lib/lab/schema";
 import { currentStage, runStages } from "@/lib/lab/stages";
+import { preferredConfigurations } from "@/lib/lab/requirements";
 import { latestRunCalls } from "@/lib/workspace/tools";
 import { splitRequest } from "@/lib/workspace/change";
 import { cleanTitle } from "@/lib/lab/format";
@@ -24,6 +27,7 @@ export function ChatFeed({
 }) {
   const { original, changes } = splitRequest(lab.prompt);
   const calls = latestRunCalls(events);
+  const configurations = preferredConfigurations(lab);
   const stages = runStages({
     mode: lab.mode,
     status: lab.status,
@@ -37,6 +41,8 @@ export function ChatFeed({
     events.length,
     running,
     lab.summary,
+    configurations.length,
+    lab.artifacts.length,
   ]);
 
   return (
@@ -87,11 +93,22 @@ export function ChatFeed({
         ) : null}
 
         {lab.summary ? (
-          <ChatMessage text={lab.summary} />
+          <article className="ws-turn">
+            <span className="ws-turn-label">{en.workspace.chat.agent}</span>
+            <RunSummary lab={lab} />
+          </article>
         ) : !running && calls.length === 0 && lab.status === "draft" ? (
           <article className="ws-turn">
             <span className="ws-turn-label">{en.workspace.chat.agent}</span>
             <p className="ws-chat-empty">{en.workspace.chat.empty}</p>
+          </article>
+        ) : null}
+
+        {!running && configurations.length > 0 ? (
+          <article className="ws-turn">
+            <span className="ws-turn-label">{en.workspace.chat.deliverables}</span>
+            <ConfigCard configurations={configurations} />
+            <ProjectCard />
           </article>
         ) : null}
 
