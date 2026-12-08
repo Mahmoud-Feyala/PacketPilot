@@ -510,6 +510,30 @@ export const en = {
       viewReport: "View report",
       steps: "Run steps",
     },
+    stages: {
+      title: "Run steps",
+      connect: "Connect",
+      plan: "Plan",
+      validate: "Validate",
+      deploy: "Deploy",
+      verify: "Verify",
+      cancel: "Cancel run",
+      cancelling: "Stopping…",
+      progress: {
+        connect: "Checking the Packet Tracer connection.",
+        plan: "Designing the topology and addressing.",
+        validate: "Validating the plan before anything is built.",
+        deploy: "Building the lab in Packet Tracer.",
+        verify: "Testing connectivity on the built lab.",
+      },
+      states: {
+        done: "Done",
+        active: "In progress",
+        failed: "Failed",
+        pending: "Pending",
+        skipped: "Skipped",
+      },
+    },
     newLab: {
       title: "What network should PacketPilot build?",
       subtitle:
@@ -521,6 +545,8 @@ export const en = {
       deploy: "Deploy",
       model: "Model",
       demo: "Open a recorded demo",
+      openingDemo: "Opening the recorded demo…",
+      hint: "Ctrl/⌘ + Enter to generate. Plan only keeps Packet Tracer closed.",
       empty: "Write a request or pick a template to begin.",
     },
     connection: {

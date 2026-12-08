@@ -129,6 +129,17 @@ async function main(): Promise<void> {
       await page.keyboard.press("Escape");
     }
 
+    // Collapse the sidebar, then reopen it with the same control.
+    const railToggle = page.locator(".ws-brand .ws-icon-btn").first();
+    if (await railToggle.count()) {
+      await railToggle.click();
+      await settle(page);
+      await capture(page, "sidebar-collapsed", 1280, theme);
+      await railToggle.click();
+      await settle(page);
+      await capture(page, "sidebar-expanded", 1280, theme);
+    }
+
     await context.close();
   }
 
