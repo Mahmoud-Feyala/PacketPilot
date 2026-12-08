@@ -1,0 +1,201 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "packet-tracer": {
+        "type": "local",
+        "command": [
+          "C:\\Users\\kage404\\.local\\bin\\packet-tracer-mcp.exe",
+          "--stdio"
+        ],
+        "codemode": false,
+        "environment": {
+          "PT_MCP_WORKDIR": "D:\\Tech\\JavaScript\\PacketPilot\\data\\artifacts",
+          "PT_MCP_UI_MODE": "headless"
+        },
+        "timeout": {
+          "startup": 45000,
+          "catalog": 60000,
+          "execution": 900000
+        }
+      }
+    },
+    "timeout": {
+      "startup": 45000,
+      "catalog": 60000,
+      "execution": 900000
+    }
+  },
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "packet-tracer_pt_bridge_status",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_list_devices",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_get_device_details",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_plan_topology",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_validate_plan",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_explain_plan",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_full_build",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_live_deploy",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_query_topology",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_export_topology",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_verify_connectivity",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_health_check",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_read_routes",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_read_vlans",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_read_dhcp_leases",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_read_device_panel",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_screenshot",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_generate_configs",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_host_command",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_save_project",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_fast_forward",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_cli",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_add_link",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_list_modules",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_add_device",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_add_module",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_wireless_ap",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_apply_vlan",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_server_dhcp",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_server_dns",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_server_http",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "packet-tracer_pt_inspect_ports",
+      "resource": "*",
+      "effect": "allow"
+    }
+  ]
+}

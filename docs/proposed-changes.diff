@@ -13,6 +13,20 @@ Only the tools needed for printer, wireless, VLAN and server services.
 `pt_list_modules` is added because `pt_add_module` requires a real `module_name`
 and `AGENTS.md` forbids inventing module names; it is read-only.
 
+**Prepared, not active.** The extended allowlist now exists as
+`opencode.extended.json`. It is identical to `opencode.json` plus the nine
+`allow` entries below. Nothing changes until you either `npm run probe` on the
+Windows machine or explicitly replace the default:
+
+```powershell
+# Only after you approve the extended allowlist:
+Copy-Item opencode.extended.json opencode.json
+```
+
+`capabilities.json` keeps the seven write capabilities at
+`blocked_by_allowlist` until a real probe result exists, regardless of which
+file is active.
+
 ```diff
 --- a/opencode.json
 +++ b/opencode.json
@@ -33,7 +47,8 @@ and `AGENTS.md` forbids inventing module names; it is read-only.
  }
 ```
 
-Optional, read-only, not included in the diff above — tell me if you want them:
+The prepared `opencode.extended.json` also includes the read-only verification
+tools, so a probe can read back what it just changed:
 
 ```json
 { "action": "packet-tracer_pt_read_vlans", "resource": "*", "effect": "allow" },

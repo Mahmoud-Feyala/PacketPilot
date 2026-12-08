@@ -310,8 +310,16 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
+// Keep the timestamp stable when nothing changed, so running the tests does not
+// dirty the working tree.
+const previous = fs.existsSync(OUT_JSON)
+  ? JSON.parse(fs.readFileSync(OUT_JSON, "utf8"))
+  : null;
+const unchanged =
+  previous && JSON.stringify(previous.capabilities) === JSON.stringify(capabilities);
+
 const output = {
-  updatedAt: new Date().toISOString(),
+  updatedAt: unchanged ? previous.updatedAt : new Date().toISOString(),
   sources: [
     "docs/evidence/tools-summary.json (real MCP schemas)",
     "docs/evidence/tools-list.txt (real MCP catalog)",
