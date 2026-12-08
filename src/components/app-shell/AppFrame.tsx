@@ -6,13 +6,16 @@ import { X } from "lucide-react";
 import type { Lab } from "@/lib/lab/schema";
 import { en } from "@/lib/i18n/en";
 import { TOAST_EVENT, type ToastDetail } from "@/lib/workspace/toast";
+import { shortcutFor } from "@/lib/workspace/shortcuts";
 import { Sidebar } from "./Sidebar";
+import { CommandPalette } from "./CommandPalette";
 
 export function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [labs, setLabs] = useState<Lab[]>([]);
   const [loading, setLoading] = useState(true);
   const [rail, setRail] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastDetail | null>(null);
 
   const load = useCallback(async () => {
@@ -62,6 +65,18 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const action = shortcutFor(event, document.activeElement as HTMLElement);
+      if (action?.type === "palette") {
+        event.preventDefault();
+        setPaletteOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
     if (!toastMessage) return;
     const timer = window.setTimeout(() => setToastMessage(null), 5_000);
     return () => window.clearTimeout(timer);
@@ -77,6 +92,8 @@ export function AppFrame({ children }: { children: ReactNode }) {
         onChanged={load}
       />
       <main className="ws-main">{children}</main>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} labs={labs} />
 
       {toastMessage ? (
         <div className="ws-toast" role="status" data-tone={toastMessage.tone ?? "info"}>

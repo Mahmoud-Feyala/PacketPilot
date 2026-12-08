@@ -45,88 +45,47 @@ export const DeviceNode = memo(function DeviceNode({
 
   return (
     <div
-      className="device-node"
+      className="ws-node"
       data-selected={selected ? "true" : "false"}
       data-category={device.category}
     >
-      <Handle
-        id="target-top"
-        type="target"
-        position={Position.Top}
-        style={{ opacity: 0 }}
-      />
-      <Handle
-        id="target-right"
-        type="target"
-        position={Position.Right}
-        style={{ opacity: 0 }}
-      />
-      <Handle
-        id="target-bottom"
-        type="target"
-        position={Position.Bottom}
-        style={{ opacity: 0 }}
-      />
-      <Handle
-        id="target-left"
-        type="target"
-        position={Position.Left}
-        style={{ opacity: 0 }}
-      />
-      <div className="device-node-head">
-        <span className="icon">
+      <Handle id="target-top" type="target" position={Position.Top} style={{ opacity: 0 }} />
+      <Handle id="target-right" type="target" position={Position.Right} style={{ opacity: 0 }} />
+      <Handle id="target-bottom" type="target" position={Position.Bottom} style={{ opacity: 0 }} />
+      <Handle id="target-left" type="target" position={Position.Left} style={{ opacity: 0 }} />
+
+      <div className="ws-node-head">
+        <span className="ws-node-icon">
           <Icon size={13} strokeWidth={1.8} />
         </span>
-        <div style={{ minWidth: 0 }}>
-          <div className="device-node-name">{device.name}</div>
-          <div className="device-node-model">{device.model}</div>
+        <div className="ws-node-title">
+          <div className="ws-node-name">{device.name}</div>
+          <div className="ws-node-model">{device.model}</div>
         </div>
       </div>
-      <div className="device-node-body">
+
+      <div className="ws-node-body">
         {data.addresses.length === 0 ? (
-          <span className="device-node-ip" style={{ color: "var(--muted)" }}>
+          <span className="ws-node-ip" data-muted="true">
             {role}
           </span>
         ) : (
           data.addresses.slice(0, 2).map((address) => (
-            <span key={address} className="device-node-ip" title={address}>
+            <span key={address} className="ws-node-ip" title={address}>
               {address}
             </span>
           ))
         )}
-        <div className="device-node-meta">
-          {device.vlan > 0 ? (
-            <span className="tag" data-accent="true">
-              VLAN {device.vlan}
-            </span>
-          ) : null}
-          {device.wireless ? <span className="tag">wireless</span> : null}
+        <div className="ws-node-meta">
+          {device.vlan > 0 ? <span className="ws-node-tag">{`VLAN ${device.vlan}`}</span> : null}
+          {device.wireless ? <span className="ws-node-tag">wireless</span> : null}
         </div>
       </div>
-      <Handle
-        id="source-top"
-        type="source"
-        position={Position.Top}
-        style={{ opacity: 0 }}
-      />
-      <Handle
-        id="source-right"
-        type="source"
-        position={Position.Right}
-        style={{ opacity: 0 }}
-      />
-      <Handle
-        id="source-bottom"
-        type="source"
-        position={Position.Bottom}
-        style={{ opacity: 0 }}
-      />
-      <Handle
-        id="source-left"
-        type="source"
-        position={Position.Left}
-        style={{ opacity: 0 }}
-      />
+
+      <Handle id="source-top" type="source" position={Position.Top} style={{ opacity: 0 }} />
+      <Handle id="source-right" type="source" position={Position.Right} style={{ opacity: 0 }} />
+      <Handle id="source-bottom" type="source" position={Position.Bottom} style={{ opacity: 0 }} />
+      <Handle id="source-left" type="source" position={Position.Left} style={{ opacity: 0 }} />
     </div>
   );
 });

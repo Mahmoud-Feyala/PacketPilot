@@ -5,6 +5,7 @@ import {
   type Plan,
   type PlanDevice,
 } from "../plan/schema";
+import { isTrunkLink } from "./inspect";
 
 const NODE_WIDTH = 172;
 const COLUMN_GAP = 28;
@@ -119,27 +120,12 @@ export function buildGraph(plan: Plan): {
     },
   }));
 
-  const trunkPorts = new Set(
-    (
-      plan.trunks as Array<{
-        switch?: string;
-        port?: string;
-        interface?: string;
-      }>
-    )
-      .map((trunk) => trunk.port ?? trunk.interface)
-      .filter((value): value is string => Boolean(value)),
-  );
-
   const edges: Edge[] = plan.links.flatMap((link, index): Edge[] => {
     const source = positions.get(link.device_a);
     const target = positions.get(link.device_b);
     if (!source || !target) return [];
 
-    const trunk =
-      link.cable === "trunk" ||
-      trunkPorts.has(link.port_a) ||
-      trunkPorts.has(link.port_b);
+    const trunk = isTrunkLink(plan, link);
     const deviceA = devices.find((device) => device.name === link.device_a);
     const deviceB = devices.find((device) => device.name === link.device_b);
     const infrastructure =

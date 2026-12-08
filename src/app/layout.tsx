@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { PRODUCT_DESCRIPTION, PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/config/product";
 import "./globals.css";
 import "./landing-polish.css";
-import "./workspace-polish.css";
 
 export const metadata: Metadata = {
   title: {

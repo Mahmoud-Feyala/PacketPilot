@@ -36,10 +36,12 @@ describe("UTF-8 hygiene", () => {
   });
 
   it("does not use text glyphs as close buttons", () => {
-    const workspace = fs.readFileSync(
-      path.join(ROOT, "src/components/workspace/Workspace.tsx"),
-      "utf8",
-    );
-    expect(workspace).not.toMatch(/>\s*[×✕✖]\s*</);
+    const offenders: string[] = [];
+    for (const file of walk(path.join(ROOT, "src"))) {
+      if (!file.endsWith(".tsx")) continue;
+      const text = fs.readFileSync(file, "utf8");
+      if (/>\s*[×✕✖]\s*</.test(text)) offenders.push(path.relative(ROOT, file));
+    }
+    expect(offenders).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -8,145 +8,122 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from "@xyflow/react";
-import { Maximize2 } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { buildGraph } from "@/lib/topology/graph";
-import { planCounts, type Plan } from "@/lib/plan/schema";
+import type { Plan } from "@/lib/plan/schema";
 import { DeviceNode } from "./DeviceNode";
+import { TopologyToolbar } from "@/components/lab/topology/TopologyToolbar";
 
 type Props = {
-  plan: Plan | null;
-  templates: ReadonlyArray<{ id: string; name: string; text: string }>;
-  onPickTemplate: (text: string) => void;
+  plan: Plan;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  showLabels: boolean;
+  onToggleLabels: () => void;
 };
 
 const NODE_TYPES = { device: DeviceNode };
 
-function Inner({ plan, templates, onPickTemplate }: Props) {
-  const { fitView } = useReactFlow();
-  const graph = useMemo(() => (plan ? buildGraph(plan) : null), [plan]);
-  const counts = plan && graph?.nodes.length
-    ? { ...planCounts(plan), links: graph.edges.length }
-    : null;
+function Stage({ plan, selectedId, onSelect, showLabels, onToggleLabels }: Props) {
+  const { fitView, zoomIn, zoomOut } = useReactFlow();
+  const graph = useMemo(() => buildGraph(plan), [plan]);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  const nodes = useMemo(
+    () => graph.nodes.map((node) => ({ ...node, selected: node.id === selectedId })),
+    [graph.nodes, selectedId],
+  );
+
+  const edges = useMemo(() => {
+    if (showLabels) return graph.edges;
+    return graph.edges.map((edge) => ({ ...edge, label: undefined }));
+  }, [graph.edges, showLabels]);
+
+  const fit = useCallback(() => {
+    void fitView({ padding: 0.18, duration: 250 });
+  }, [fitView]);
 
   useEffect(() => {
     const node = wrapRef.current;
-    if (!node || !graph?.nodes.length) return;
-    const fit = () => {
+    if (!node) return;
+    const fitNow = () => {
       void fitView({ padding: 0.18, duration: 0 });
     };
-    // Custom node sizes and surrounding layout settle after the first paint,
-    // so fit again once measurements and webfonts are ready.
-    const timers = [120, 400].map((delay) => window.setTimeout(fit, delay));
+    // Custom node sizes and the surrounding layout settle after the first
+    // paint, so fit again once measurements and webfonts are ready.
+    const timers = [120, 400].map((delay) => window.setTimeout(fitNow, delay));
     const observer = new ResizeObserver(() => {
-      requestAnimationFrame(fit);
+      requestAnimationFrame(fitNow);
     });
     observer.observe(node);
     let cancelled = false;
     void document.fonts?.ready.then(() => {
-      if (!cancelled) fit();
+      if (!cancelled) fitNow();
     });
     return () => {
       cancelled = true;
       for (const timer of timers) window.clearTimeout(timer);
       observer.disconnect();
     };
-  }, [graph, fitView]);
+  }, [graph.nodes, fitView]);
+
+  useEffect(() => {
+    const onChange = () => setFullscreen(document.fullscreenElement === wrapRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    const node = wrapRef.current;
+    if (!node) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      void node.requestFullscreen?.();
+    }
+  }, []);
 
   return (
-    <section className="panel topology">
-      <div className="panel-head">
-        <h2>{en.canvas.title}</h2>
-        {counts ? (
-          <span className="hint mono">
-            {counts.devices} {en.canvas.devices} · {counts.links} {en.canvas.links}
-            {counts.vlans > 0 ? ` · ${counts.vlans} ${en.canvas.vlans}` : ""}
-          </span>
-        ) : null}
-        <span className="spacer" />
-        {graph?.nodes.length ? (
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => void fitView({ padding: 0.2, duration: 300 })}
-          >
-            <Maximize2 size={12} />
-            {en.canvas.fit}
-          </button>
-        ) : null}
+    <>
+      <TopologyToolbar
+        onFit={fit}
+        onZoomIn={() => void zoomIn({ duration: 180 })}
+        onZoomOut={() => void zoomOut({ duration: 180 })}
+        showLabels={showLabels}
+        onToggleLabels={onToggleLabels}
+        fullscreen={fullscreen}
+        onToggleFullscreen={toggleFullscreen}
+        disabled={graph.nodes.length === 0}
+      />
+      <div className="ws-topology-canvas" ref={wrapRef}>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={NODE_TYPES}
+          fitView
+          fitViewOptions={{ padding: 0.18 }}
+          minZoom={0.1}
+          maxZoom={1.8}
+          nodeOrigin={[0.5, 0.5]}
+          nodesConnectable={false}
+          nodesDraggable={false}
+          elementsSelectable
+          onNodeClick={(_, node) => onSelect(node.id)}
+          onPaneClick={() => onSelect(null)}
+          aria-label={en.canvas.title}
+        >
+          <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--grid-dot)" />
+        </ReactFlow>
       </div>
-
-      <div className="canvas-wrap" ref={wrapRef}>
-        {graph?.nodes.length ? (
-          <ReactFlow
-            nodes={graph.nodes}
-            edges={graph.edges}
-            nodeTypes={NODE_TYPES}
-            fitView
-            fitViewOptions={{ padding: 0.2 }}
-            minZoom={0.1}
-            maxZoom={1.6}
-            nodeOrigin={[0.5, 0.5]}
-            nodesConnectable={false}
-          >
-            <Background
-              variant={BackgroundVariant.Dots}
-              gap={18}
-              size={1}
-              color="var(--grid-dot)"
-            />
-          </ReactFlow>
-        ) : (
-          <div className="canvas-empty">
-            <div className="canvas-empty-inner">
-              <h3>{en.canvas.emptyTitle}</h3>
-              <p>{en.canvas.emptyBody}</p>
-              <div className="templates" style={{ justifyContent: "center" }}>
-                {templates.map((template) => (
-                  <button
-                    key={template.id}
-                    type="button"
-                    className="chip"
-                    onClick={() => onPickTemplate(template.text)}
-                  >
-                    {template.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {graph?.nodes.length ? (
-        <div className="canvas-legend">
-          <span className="legend-item">
-            <span className="legend-swatch" style={{ borderColor: "var(--accent)" }} />
-            {en.canvas.router}
-          </span>
-          <span className="legend-item">
-            <span className="legend-swatch" />
-            {en.canvas.switch}
-          </span>
-          <span className="legend-item">
-            <span className="legend-line" />
-            {en.canvas.access}
-          </span>
-          <span className="legend-item">
-            <span className="legend-line" data-trunk="true" />
-            {en.canvas.trunk}
-          </span>
-        </div>
-      ) : null}
-    </section>
+    </>
   );
 }
 
 export function TopologyCanvas(props: Props) {
   return (
     <ReactFlowProvider>
-      <Inner {...props} />
+      <Stage {...props} />
     </ReactFlowProvider>
   );
 }

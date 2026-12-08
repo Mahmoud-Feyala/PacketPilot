@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Network, Server, ShieldCheck, Sparkles } from "lucide-react";
+import "../../settings.css";
 import { en } from "@/lib/i18n/en";
 import { PRODUCT_NAME } from "@/lib/config/product";
 import { resolveModel } from "@/lib/opencode/model";

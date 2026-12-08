@@ -633,17 +633,371 @@
   padding: 0;
 }
 
-.ws-page-wide .panel.topology {
+/* Topology -----------------------------------------------------------------
+   React Flow needs a sized parent: without this block the canvas collapses
+   to zero height and the legend/inspector render as stray bare text. */
+
+.ws-topology-page {
   display: flex;
-  flex-direction: column;
-  height: 100%;
-  border: 0;
-  border-radius: 0;
+  overflow: hidden;
 }
 
-.ws-page-wide .canvas-wrap {
+.ws-topology-stage {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ws-topology-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ws-icon-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.ws-btn[data-active="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.ws-topology-canvas {
+  position: relative;
   flex: 1;
   min-height: 0;
+  background: var(--bg);
+}
+
+.ws-topology-canvas:fullscreen {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+}
+
+.ws-topology-canvas .react-flow__edge-path {
+  stroke: var(--border-strong);
+  stroke-width: 1.8;
+}
+
+.ws-topology-canvas .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--accent);
+}
+
+.ws-topology-canvas .react-flow__edge-text {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  paint-order: stroke;
+  stroke: #0d1016;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.ws-topology-canvas .react-flow__edge-textbg {
+  fill: var(--bg);
+}
+
+.ws-topology-canvas .react-flow__attribution {
+  border-top-left-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.ws-topology-canvas .react-flow__attribution a {
+  color: var(--text-2);
+}
+
+[data-theme="light"] .ws-topology-canvas .react-flow__edge-text {
+  stroke: #f8f9fb;
+}
+
+.ws-topology-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ws-topology-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ws-topology-legend-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.ws-topology-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ws-topology-legend-line {
+  width: 16px;
+  height: 0;
+  border-top: 1px solid var(--text-2);
+}
+
+.ws-topology-legend-line[data-trunk="true"] {
+  border-top-style: dashed;
+}
+
+.ws-topology-hint {
+  margin-left: auto;
+}
+
+/* Device cards on the canvas. Width must stay in step with NODE_WIDTH in
+   src/lib/topology/graph.ts so handles and edges land on the card edges. */
+
+.ws-node {
+  width: 172px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.ws-node[data-selected="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.ws-node-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.ws-node-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  background: var(--surface);
+  flex: none;
+}
+
+.ws-node[data-category="router"] .ws-node-icon {
+  color: #e79554;
+}
+
+.ws-node[data-category="switch"] .ws-node-icon {
+  color: #63b5db;
+}
+
+.ws-node[data-category="server"] .ws-node-icon {
+  color: #a68ae8;
+}
+
+.ws-node-title {
+  min-width: 0;
+}
+
+.ws-node-name {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-node-model {
+  font-size: 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-node-body {
+  padding: 6px 9px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ws-node-ip {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-node-ip[data-muted="true"] {
+  color: var(--muted);
+}
+
+.ws-node-meta {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.ws-node-tag {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+}
+
+/* Inspector beside the canvas -------------------------------------------- */
+
+.ws-inspector {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 300px;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ws-inspector-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: none;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ws-inspector-head > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-inspector-head strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ws-inspector-head span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ws-inspector-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.ws-inspector-body h3 {
+  margin: 18px 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ws-inspector-body h3:first-child {
+  margin-top: 0;
+}
+
+.ws-inspector-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ws-inspector-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.ws-inspector-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-inspector-list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+}
+
+.ws-inspector-list code {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+}
+
+.mono-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .ws-topology-page {
+    flex-direction: column;
+  }
+
+  .ws-inspector {
+    width: 100%;
+    max-height: 45%;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .ws-topology-hint {
+    margin-left: 0;
+  }
 }
 
 .ws-page-heading {
