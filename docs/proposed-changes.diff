@@ -1,0 +1,112 @@
+# Proposed changes — NOT APPLIED (awaiting approval)
+
+Two changes need your sign-off before I touch them. Everything else in
+`docs/fix-plan.md` is UI/report work that does not change what the agent may do.
+
+Path context: repo root (`opencode.json`, `src/lib/agent/prompt.ts`).
+
+---
+
+## 1. `opencode.json` — allowlist additions
+
+Only the tools needed for printer, wireless, VLAN and server services.
+`pt_list_modules` is added because `pt_add_module` requires a real `module_name`
+and `AGENTS.md` forbids inventing module names; it is read-only.
+
+```diff
+--- a/opencode.json
++++ b/opencode.json
+@@ -84,6 +84,14 @@
+     { "action": "packet-tracer_pt_fast_forward", "resource": "*", "effect": "allow" },
+     { "action": "packet-tracer_pt_cli", "resource": "*", "effect": "allow" },
+-    { "action": "packet-tracer_pt_add_link", "resource": "*", "effect": "allow" }
++    { "action": "packet-tracer_pt_add_link", "resource": "*", "effect": "allow" },
++    { "action": "packet-tracer_pt_list_modules", "resource": "*", "effect": "allow" },
++    { "action": "packet-tracer_pt_add_device", "resource": "*", "effect": "allow" },
++    { "action": "packet-tracer_pt_add_module", "resource": "*", "effect": "allow" },
++    { "action": "packet-tracer_pt_wireless_ap", "resource": "*", "effect": "allow" },
++    { "action": "packet-tracer_pt_apply_vlan", "resource": "*", "effect": "allow" },
++    { "action": "packet-tracer_pt_server_dhcp", "resource": "*", "effect": "allow" },
++    { "action": "packet-tracer_pt_server_dns", "resource": "*", "effect": "allow" },
++    { "action": "packet-tracer_pt_server_http", "resource": "*", "effect": "allow" }
+   ]
+ }
+```
+
+Optional, read-only, not included in the diff above — tell me if you want them:
+
+```json
+{ "action": "packet-tracer_pt_read_vlans", "resource": "*", "effect": "allow" },
+{ "action": "packet-tracer_pt_read_dhcp_leases", "resource": "*", "effect": "allow" },
+{ "action": "packet-tracer_pt_inspect_ports", "resource": "*", "effect": "allow" }
+```
+
+`pt_read_vlans` / `pt_read_dhcp_leases` are what a VLAN/DHCP verification step
+would read back (report "Plan vs Device"). `pt_inspect_ports` reports free ports
+before `pt_add_device` + `pt_add_link`, so the printer does not collide with an
+occupied port.
+
+Effect on `capabilities.json`: with this applied, the seven blocked capabilities
+stay `blocked_by_allowlist` until your Windows `npm run probe` run returns a real
+tool result. Nothing is promoted to `verified` on the strength of the diff alone.
+
+---
+
+## 2. `src/lib/agent/prompt.ts` — step 3 keys and a printer step
+
+**There is no `printer` key.** `pt_plan_topology` really accepts:
+`routers, pcs_per_lan, laptops_per_lan, switches_per_router, servers,
+access_points, has_wan, dhcp, routing, router_model, switch_model, template,
+floating_routes, ospf_process_id, eigrp_as, vlans, dual_stack, ipv6_base,
+wireless_laptops` (verified in `docs/evidence/tools-summary.json`).
+Adding a `printer` argument would be inventing a tool argument, so the printer is
+created with `pt_add_device` (a real tool, `name` + `model`) instead.
+
+The prompt already *forbids* `wireless_laptops`, which is a real argument — that
+is the cheapest fix for "the laptops are cabled".
+
+```diff
+--- a/src/lib/agent/prompt.ts
++++ b/src/lib/agent/prompt.ts
+@@ -31,15 +31,30 @@
+ 3. Call packet-tracer_pt_plan_topology with these keys only:
+    routers, pcs_per_lan, laptops_per_lan, switches_per_router, servers,
+-   access_points, has_wan, dhcp, routing, router_model, switch_model.
++   access_points, has_wan, dhcp, routing, router_model, switch_model,
++   wireless_laptops.
+    Counts come from the REQUEST. Defaults: routers 1, pcs_per_lan 2,
+    switches_per_router 1, servers 0, access_points 0, has_wan false,
+    dhcp true, routing "static", router_model "2911",
+    switch_model "2960-24TT".
++   If the REQUEST asks for wireless laptops, set wireless_laptops to that
++   count. Do not cable laptops that the plan marks wireless.
+    Do not pass any other key. Unknown keys are ignored silently.
+    Check the returned device counts against the REQUEST before continuing.
+ 
++3b. If the REQUEST asks for a device the planner cannot produce (a printer, a
++    device of a named department, an extra server), do not invent a model, a
++    module or a port:
++    - Choose a real model from step 2 whose name matches the requested device
++      type (for a printer, a model reported as a printer).
++    - Call packet-tracer_pt_add_device with a short name taken from the REQUEST
++      (for example "PRN1") and that model.
++    - Connect it to the switch that serves its department with
++      packet-tracer_pt_add_link, using a free port already listed for that
++      switch in the plan. Do not reuse a port that a link already uses.
++    - Add the device and the link to the plan JSON before step 4, so validation,
++      deployment and the report see the same topology.
++    If the required device cannot be created with an allowed tool, say exactly
++    which tool is missing, mark the requirement as not met, and continue. Never
++    substitute a device silently.
++
+ 4. If the REQUEST names a subnet (for example 192.168.50.0/24), the planner
+```
+
+Why not renumber: steps 4–13 and `finalStep` are computed in `buildRunPrompt`,
+so a `3b` label keeps the existing numbering (and its tests) intact. If you would
+rather have clean sequential numbers, I will insert it as step 4 and shift the
+rest, which touches `finalStep` and `tests/plan.test.ts`.
+
+Same honesty caveat: this diff is a proposal. It changes what the agent is
+*asked* to do; whether the tools behave as documented is exactly what `npm run
+probe` decides on your machine.
