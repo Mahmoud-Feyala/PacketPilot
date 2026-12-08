@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Moon, PanelRight, Sun } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import type { Lab } from "@/lib/lab/schema";
 import { assessLab } from "@/lib/lab/requirements";
@@ -59,10 +59,14 @@ export function TopBar({
   lab,
   onRename,
   onRefresh,
+  contextOpen = false,
+  onToggleContext,
 }: {
   lab?: Lab | null;
   onRename?: (title: string) => Promise<void> | void;
   onRefresh?: () => Promise<void> | void;
+  contextOpen?: boolean;
+  onToggleContext?: () => void;
 }) {
   const { theme, toggle } = useTheme();
   const [title, setTitle] = useState(lab?.title ?? "");
@@ -117,6 +121,20 @@ export function TopBar({
       {lab ? <StatusChip lab={lab} /> : null}
 
       <span className="ws-spacer" />
+
+      {onToggleContext ? (
+        <button
+          type="button"
+          className="ws-icon-btn"
+          aria-pressed={contextOpen}
+          data-active={contextOpen ? "true" : "false"}
+          aria-label={contextOpen ? en.workspace.context.hide : en.workspace.context.show}
+          title={contextOpen ? en.workspace.context.hide : en.workspace.context.show}
+          onClick={onToggleContext}
+        >
+          <PanelRight size={15} />
+        </button>
+      ) : null}
 
       <ConnectionChip />
 

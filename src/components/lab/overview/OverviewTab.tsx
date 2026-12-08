@@ -1,154 +1,32 @@
 "use client";
 
-import Link from "next/link";
-import { AlertTriangle, ArrowRight, ChevronRight } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { useLab } from "../lab-context";
-import { assessLab } from "@/lib/lab/requirements";
-import { cleanTitle } from "@/lib/lab/format";
-import { currentStage, runStages } from "@/lib/lab/stages";
-import { labHref } from "@/lib/workspace/routes";
-import { MarkdownLite } from "@/components/workspace/MarkdownLite";
-import { RunStepper } from "./RunStepper";
+import { appendRequestChange } from "@/lib/workspace/change";
+import { ChatFeed } from "../chat/ChatFeed";
+import { ChatComposer } from "../chat/ChatComposer";
+import type { RunMode } from "@/lib/lab/schema";
 
+/**
+ * The lab opens as a conversation: the request, the agent's work, its notes
+ * and the composer. Everything else (requirements, files, views) lives in the
+ * Lab Context panel, so the transcript stays the primary surface.
+ */
 export function OverviewTab() {
-  const { lab, events, running, cancel } = useLab();
+  const { lab, events, running, cancel, run } = useLab();
   if (!lab) return null;
 
-  const assessment = assessLab(lab);
-  const checks = Object.values(lab.checks);
-  const passed = checks.filter((check) => check.ok).length;
-  const issues = assessment.deviations.slice(0, 3);
-  const stages = runStages({
-    mode: lab.mode,
-    status: lab.status,
-    running,
-    // A plan from an earlier run is not proof for the run in progress.
-    hasPlan: !running && Boolean(lab.plan),
-    checks: lab.checks,
-    events,
-  });
-  const stage = currentStage(stages);
-  const heading =
-    assessment.summary.total === 0
-      ? cleanTitle(lab.prompt || lab.title)
-      : `${assessment.healthLabel}. ${assessment.summary.met} of ${assessment.summary.total} requirements met.`;
+  const send = async (text: string, mode: RunMode) => {
+    // A follow-up is a change on top of the original request, never a rewrite:
+    // the history stays readable and the report can still show one request.
+    const prompt = appendRequestChange(lab.prompt, text);
+    await run(mode, prompt);
+  };
 
   return (
-    <div className="ws-content">
-      <div className="ws-page">
-        <h1 className="ws-visually-hidden">{cleanTitle(lab.prompt || lab.title)}</h1>
-
-        {running ? (
-          <RunStepper
-            variant="detailed"
-            stages={stages}
-            current={stage}
-            running={running}
-            onCancel={cancel}
-          />
-        ) : (
-          <>
-            <p className="ws-summary ws-summary-lead">{heading}</p>
-
-            <div className="ws-stats">
-              <div className="ws-stat">
-                <strong>{assessment.stats.devices}</strong>
-                <span>{en.canvas.devices}</span>
-              </div>
-              <div className="ws-stat">
-                <strong>{assessment.stats.links}</strong>
-                <span>{en.canvas.links}</span>
-              </div>
-              <div className="ws-stat">
-                <strong>
-                  {assessment.summary.met}/{assessment.summary.total}
-                </strong>
-                <span>{en.report.requirementsMet}</span>
-              </div>
-              <div className="ws-stat">
-                <strong>
-                  {passed}/{checks.length}
-                </strong>
-                <span>{en.report.testsPassed}</span>
-              </div>
-            </div>
-
-            <section className="ws-section">
-              <h2 className="ws-section-title">
-                <span>{en.workspace.overview.issues}</span>
-                {assessment.deviations.length > 3 ? (
-                  <Link href={labHref(lab.id, "tests")} className="ws-btn" data-size="sm">
-                    {en.workspace.overview.viewAll}
-                    <ArrowRight size={12} />
-                  </Link>
-                ) : null}
-              </h2>
-              {issues.length === 0 ? (
-                <p style={{ margin: 0, color: "var(--muted)", fontSize: 13 }}>
-                  {en.workspace.overview.noIssues}
-                </p>
-              ) : (
-                <ul className="ws-issues">
-                  {issues.map((deviation) => (
-                    <li key={deviation.title}>
-                      <AlertTriangle size={14} className="ws-issue-icon" />
-                      <div>
-                        <strong>{deviation.title}</strong>
-                        <p>{deviation.detail}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className="ws-section">
-              <h2 className="ws-section-title">
-                <span>{en.workspace.stages.title}</span>
-              </h2>
-              <RunStepper
-                variant="compact"
-                stages={stages}
-                current={stage}
-                running={running}
-              />
-            </section>
-
-            <section className="ws-section">
-              <details className="ws-disclosure">
-                <summary>
-                  <ChevronRight size={14} />
-                  {en.workspace.overview.request}
-                </summary>
-                <div className="ws-disclosure-body">
-                  <MarkdownLite text={lab.prompt} />
-                </div>
-              </details>
-              {lab.summary ? (
-                <details className="ws-disclosure">
-                  <summary>
-                    <ChevronRight size={14} />
-                    {en.workspace.overview.notes}
-                  </summary>
-                  <div className="ws-disclosure-body">
-                    <MarkdownLite text={lab.summary} />
-                  </div>
-                </details>
-              ) : null}
-            </section>
-
-            <div className="ws-actions">
-              <Link className="ws-btn" href={labHref(lab.id, "topology")}>
-                {en.workspace.overview.openTopology}
-              </Link>
-              <Link className="ws-btn" href={labHref(lab.id, "report")}>
-                {en.workspace.overview.viewReport}
-              </Link>
-            </div>
-          </>
-        )}
-      </div>
+    <div className="ws-chat">
+      <ChatFeed lab={lab} events={events} running={running} cancel={cancel} />
+      <ChatComposer lab={lab} running={running} onSend={send} onCancel={cancel} />
     </div>
   );
 }

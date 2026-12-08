@@ -89,6 +89,8 @@ async function main(): Promise<void> {
       return;
     }
     const page = await context.newPage();
+    await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => localStorage.removeItem("packetpilot-context"));
 
     for (const screen of SCREENS) {
       await page.goto(`${BASE}${screen.route}`, { waitUntil: "domcontentloaded" });
@@ -127,6 +129,20 @@ async function main(): Promise<void> {
       await settle(page);
       await capture(page, "lab-menu", 1280, theme);
       await page.keyboard.press("Escape");
+    }
+
+    // Open the Lab Context panel from the top bar, then close it again.
+    const contextToggle = page.getByRole("button", { name: /show lab context/i }).first();
+    if (await contextToggle.count()) {
+      await contextToggle.click();
+      await settle(page);
+      await capture(page, "context-open", 1280, theme);
+      await capture(page, "context-open", 1920, theme);
+      await capture(page, "context-open", 390, theme);
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const contextClose = page.getByRole("button", { name: /hide lab context/i }).first();
+      if (await contextClose.count()) await contextClose.click();
+      await settle(page);
     }
 
     // Collapse the sidebar, then reopen it with the same control.

@@ -17,6 +17,37 @@ tokens. It does not re-derive any of that data.
 
 ---
 
+## 0. Direction change (approved after step 2)
+
+The approved direction is now **chat-first**, modelled on the reference
+screenshots the user supplied. This supersedes the "overview as a summary page"
+wireframe (§5.2), the "no chat" acceptance lines (§11) and the step-3 row in
+§10.
+
+- The lab opens as a **conversation**: the original request, each appended
+  change, the agent's tool calls, its notes, and a composer pinned at the
+  bottom. `OverviewTab` renders `ChatFeed` + `ChatComposer`; the old summary
+  cards are gone from the transcript.
+- The **Lab Context panel** (right side, 336 px) replaces the old always-open
+  Activity panel. It holds Summary (stats, health, issues), Files and Views.
+  It is **collapsible and closed by default**, toggled from the top bar, and
+  remembers the choice in `localStorage["packetpilot-context"]`. Below 1024 px
+  it becomes a drawer over the conversation.
+- The **tab strip is hidden on the conversation** so the chat keeps the full
+  height. Overview / Topology / Configuration / Tests / Report remain the five
+  routes; the four secondary views keep the tab strip and are reachable from
+  the context panel's "Views" tab.
+- The **sidebar** follows the same language: brand, New chat, search, Recent
+  labs, then a user chip with Settings and Sign out. Rail mode keeps only
+  icons and a visible expand control.
+- **Identity stays PacketPilot.** No reference product name, logo or upsell is
+  copied.
+- Follow-ups still append under `## Requested changes` and re-run through the
+  existing `POST /run` (decision 2); the transcript reads that history instead
+  of keeping a second copy.
+
+---
+
 ## 1. What exists today
 
 | File | Lines | Role | Fate |
@@ -485,7 +516,7 @@ changed" note. Conventional commits, one per step.
 |---|---|---|---|
 | 1 | Shell: routes, sidebar, top bar, connection popover, Export menu | `feat(workspace): a lab shell with real routes and one export menu` | `routes.test.ts` (tab parsing, redirects, legacy path), `status` mapping at chip level |
 | 2 | New-lab screen + run stepper + cancel | `feat(workspace): a new-lab screen and a run stepper` | `stages.test.ts` |
-| 3 | Overview: summary, stats, issues, collapsed cards, change bar | `feat(workspace): an overview that answers what was asked and what is missing` | `change-preview.test.ts` (added/removed/changed, apply payload, discard) |
+| 3 | Overview as a conversation: chat feed, tool cards, composer, collapsible Lab Context panel, sidebar restyle | `feat(workspace): a chat-first lab workspace with a context panel` | `change.test.ts` (append/split), `tools.test.ts` (tool-call folding, latest run) |
 | 4 | Topology: full-width canvas, toolbar, labels, inspector, legend | `feat(topology): a full-width canvas with a selection-only inspector` | topology selection/labels |
 | 5 | Configuration → Tests → Report tabs | `feat(workspace): configuration, tests and report as separate tabs` | `config-diff.test.ts`, ping/coverage wiring |
 | 6 | Run log drawer, shortcuts, command palette | `feat(workspace): a run log drawer, shortcuts and a command palette` | shortcut guards (typing in a field) |
@@ -502,15 +533,15 @@ goes to `docs/evidence/screenshots/workspace-<step>/`.
 
 | Check from the brief | Where it is satisfied |
 |---|---|
-| Create → status → topology → export in ≤3 clicks | New lab → Generate → Overview status → Topology tab → Export menu |
-| Overview readable in 5 s | Summary line, 4 stats, 3 issues, stepper |
-| No raw paths / `**` / pasted summary by default | `cleanTitle`, `MarkdownLite`, collapsed cards, `relativePath` |
-| No always-open panel, no nested scrollbars, no overlap | Single content column; log is a drawer |
-| One Export menu, one status place, one Labs list | `ExportMenu`, `StatusChip`, `Sidebar` |
+| Create → status → topology → export in ≤3 clicks | New lab → Generate → conversation status → context panel Views → Topology → Export menu |
+| Conversation readable in 5 s | Request bubble, agent work card, summary bubble, composer |
+| No raw paths / `**` / pasted summary by default | `cleanTitle`, `MarkdownLite`, collapsed tool cards |
+| Lab Context closed by default, opens from the top bar | `ContextPanel` + `data-open`, `localStorage["packetpilot-context"]` |
+| One Export menu, one status place, one Recent labs list | `ExportMenu`, `StatusChip`, `Sidebar` |
 | Topology full width, inspector on selection | `TopologyTab` layout |
 | Run log hidden, drawer, Details collapsed | `RunLogDrawer` |
-| Change shows diff with Apply / Discard, no chat | `ChangeBar` + `ChangeDiff` |
-| `lab_a549afc0` shows "Partially met" with real issues | `assessLab` → `LAB_HEALTH_LABEL` |
+| Changes append to the request and run through `POST /run` | `appendRequestChange` + composer |
+| `lab_a549afc0` shows "Partially met" with real issues | `assessLab` → `LAB_HEALTH_LABEL` in the context panel |
 | Tab routes survive reload and back | App Router file routes + `<Link>` |
 | Build and tests pass, old UI gone | Steps 6–7 |
 

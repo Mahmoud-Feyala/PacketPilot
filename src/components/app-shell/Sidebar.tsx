@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
-  FlaskConical,
   LogOut,
   MoreHorizontal,
   Network,
@@ -280,9 +279,9 @@ export function Sidebar({
       </div>
 
       <div className="ws-sidebar-body">
-        <Link className="ws-new-lab" href="/app" title={en.workspace.nav.newLab}>
+        <Link className="ws-new-lab" href="/app" title={en.workspace.nav.newChat}>
           <Plus size={15} />
-          <span>{en.workspace.nav.newLab}</span>
+          <span>{en.workspace.nav.newChat}</span>
         </Link>
 
         <label className="ws-search">
@@ -296,7 +295,7 @@ export function Sidebar({
         </label>
 
         <div className="ws-sidebar-heading">
-          <span>{en.workspace.nav.labs}</span>
+          <span>{en.workspace.nav.recents}</span>
           <span>{labs.length}</span>
         </div>
 
@@ -335,28 +334,33 @@ export function Sidebar({
       </div>
 
       <div className="ws-sidebar-footer">
-        <button
-          type="button"
-          className="ws-sidebar-action"
-          onClick={() => { router.push("/app/settings"); }}
-          title={en.workspace.nav.settings}
-        >
-          <Settings size={15} />
-          <span className="ws-sidebar-label">{en.workspace.nav.settings}</span>
-        </button>
-        <button type="button" className="ws-sidebar-action" onClick={() => void logout()} title={en.workspace.nav.logout}>
-          <LogOut size={15} />
-          <span className="ws-sidebar-label">{en.workspace.nav.logout}</span>
-        </button>
-        <span className="ws-sidebar-action" style={{ cursor: "default" }} title={en.workspace.nav.administrator}>
-          <FlaskConical size={15} />
-          <span className="ws-sidebar-label">
-            {en.workspace.nav.administrator}
-            <small style={{ display: "block", color: "var(--muted)", fontSize: 10 }}>
-              {en.workspace.nav.localWorkspace}
-            </small>
+        <div className="ws-user" title={en.workspace.nav.administrator}>
+          <span className="ws-user-avatar">A</span>
+          <span className="ws-user-text">
+            <strong>{en.workspace.nav.administrator}</strong>
+            <small>{en.workspace.nav.localWorkspace}</small>
           </span>
-        </span>
+        </div>
+        <div className="ws-user-actions">
+          <button
+            type="button"
+            className="ws-icon-btn"
+            onClick={() => { router.push("/app/settings"); }}
+            aria-label={en.workspace.nav.settings}
+            title={en.workspace.nav.settings}
+          >
+            <Settings size={15} />
+          </button>
+          <button
+            type="button"
+            className="ws-icon-btn"
+            onClick={() => void logout()}
+            aria-label={en.workspace.nav.logout}
+            title={en.workspace.nav.logout}
+          >
+            <LogOut size={15} />
+          </button>
+        </div>
       </div>
     </aside>
   );
