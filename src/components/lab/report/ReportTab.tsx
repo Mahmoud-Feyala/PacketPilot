@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, Printer } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { useLab } from "../lab-context";
 import { toast } from "@/lib/workspace/toast";
+import { markdownToHtml } from "@/lib/workspace/markdown";
+import { cleanTitle } from "@/lib/lab/format";
 
 export function ReportTab() {
   const { lab, refresh } = useLab();
@@ -42,6 +44,24 @@ export function ReportTab() {
     return () => window.clearTimeout(timer);
   }, [markdown]);
 
+  const html = useMemo(
+    () =>
+      lab
+        ? markdownToHtml(markdown, { imageBase: `/api/labs/${lab.id}/artifacts/` })
+        : "",
+    [markdown, lab],
+  );
+
+  // The printed PDF takes its title from the document, not from the app shell.
+  useEffect(() => {
+    if (!lab) return;
+    const previous = document.title;
+    document.title = `${cleanTitle(lab.title)} — ${en.report.title}`;
+    return () => {
+      document.title = previous;
+    };
+  }, [lab]);
+
   const download = () => {
     if (!lab) return;
     const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
@@ -62,7 +82,13 @@ export function ReportTab() {
             <button type="button" className="ws-btn" data-size="sm" onClick={() => void generate()} disabled={busy}>
               {busy ? en.report.generating : en.report.export}
             </button>
-            <button type="button" className="ws-btn" data-size="sm" onClick={() => window.print()}>
+            <button
+              type="button"
+              className="ws-btn"
+              data-size="sm"
+              disabled={!markdown}
+              onClick={() => window.print()}
+            >
               <Printer size={13} />
               {en.report.savePdf}
             </button>
@@ -72,15 +98,22 @@ export function ReportTab() {
             </button>
           </div>
 
-          {markdown ? (
-            <pre className="ws-code" style={{ maxHeight: "none" }}>
-              {markdown}
-            </pre>
-          ) : (
-            <div className="ws-empty">
-              <strong>{busy ? en.report.generating : en.workspace.states.noReport}</strong>
-            </div>
-          )}
+          <article id="report-print-area" className="ws-report-doc">
+            <header className="ws-report-print-head">
+              <span>PacketPilot</span>
+              <span>{lab?.id ?? ""}</span>
+            </header>
+            {markdown ? (
+              <div
+                className="ws-report-body"
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
+            ) : (
+              <div className="ws-empty">
+                <strong>{busy ? en.report.generating : en.workspace.states.noReport}</strong>
+              </div>
+            )}
+          </article>
         </div>
       </div>
     </div>

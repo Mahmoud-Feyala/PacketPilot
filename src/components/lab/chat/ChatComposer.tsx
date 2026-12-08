@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { ArrowUp, Square } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import type { Lab, RunMode } from "@/lib/lab/schema";
@@ -22,6 +22,11 @@ export function ChatComposer({
   const [mode, setMode] = useState<RunMode>(lab.mode);
   const [busy, setBusy] = useState(false);
 
+  // A run can switch the lab between plan and deploy; keep the control honest.
+  useEffect(() => {
+    setMode(lab.mode);
+  }, [lab.mode]);
+
   const send = async () => {
     const value = text.trim();
     if (!value || busy || running) return;
@@ -35,10 +40,11 @@ export function ChatComposer({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      void send();
-    }
+    if (event.key !== "Enter") return;
+    // Enter sends; Shift+Enter breaks the line unless ⌘/Ctrl is held too.
+    if (event.shiftKey && !(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    void send();
   };
 
   return (

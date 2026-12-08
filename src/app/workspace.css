@@ -1300,6 +1300,148 @@
   overflow-x: auto;
 }
 
+.ws-report-doc {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.ws-report-print-head {
+  display: none;
+}
+
+.ws-report-body {
+  padding: 22px 24px 30px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ws-report-body h1 {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.ws-report-body h2 {
+  margin: 26px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.ws-report-body h3 {
+  margin: 18px 0 6px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.ws-report-body p {
+  margin: 0 0 10px;
+}
+
+.ws-report-body ul,
+.ws-report-body ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.ws-report-body ol {
+  list-style: decimal;
+}
+
+.ws-report-body li {
+  margin-bottom: 3px;
+}
+
+.ws-report-body code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.ws-report-body pre {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+
+.ws-report-body pre code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.ws-report-body blockquote {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.ws-report-body blockquote p {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.ws-md-table {
+  margin: 0 0 16px;
+  overflow-x: auto;
+}
+
+.ws-report-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.ws-report-body th,
+.ws-report-body td {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ws-report-body th {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ws-report-body figure {
+  margin: 0 0 14px;
+}
+
+.ws-report-body img {
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ws-report-body hr {
+  margin: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
 .ws-evidence {
   margin: 0;
   padding: 0;
