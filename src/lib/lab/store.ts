@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { LABS_DIR, ARTIFACTS_DIR, DEMO_DIR } from "../env";
 import { LabSchema, LAB_ID, type Artifact, type Lab, type UiEvent } from "./schema";
+import { cleanTitle } from "./format";
 
 export function newLabId(): string {
   return `lab_${randomBytes(4).toString("hex")}`;
@@ -180,4 +181,45 @@ export function resolveArtifactPath(id: string, file: string): string | null {
 
 export function artifactSrc(id: string, file: string): string {
   return `/api/labs/${id}/artifacts/${encodeURIComponent(file)}`;
+}
+
+/**
+ * Delete a lab directory, including its events, artifacts and plan.
+ * Returns false when the lab is not on disk, so the route can answer 404.
+ */
+export async function deleteLab(id: string): Promise<boolean> {
+  const dir = labDir(id);
+  const stat = await fs.stat(dir).catch(() => null);
+  if (!stat?.isDirectory()) return false;
+  await fs.rm(dir, { recursive: true, force: true });
+  return true;
+}
+
+/**
+ * Copy a lab as a new draft. The plan is kept so the copy opens with a
+ * topology; checks, events, configurations, artifacts and the agent summary
+ * are dropped because they describe the original run, not the copy.
+ */
+export async function duplicateLab(id: string): Promise<Lab | null> {
+  const source = await readLab(id);
+  if (!source) return null;
+  const now = Date.now();
+  const copy: Lab = {
+    ...source,
+    id: newLabId(),
+    title: `${cleanTitle(source.prompt || source.title)} (copy)`,
+    status: "draft",
+    createdAt: now,
+    updatedAt: now,
+    checks: {},
+    artifacts: [],
+    configurations: [],
+    notes: [],
+    summary: undefined,
+    error: undefined,
+    cancelRequested: false,
+  };
+  await writeLab(copy);
+  if (copy.plan) await savePlanFile(copy.id, copy.plan);
+  return copy;
 }

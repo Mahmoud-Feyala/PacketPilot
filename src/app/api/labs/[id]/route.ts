@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readEvents, readLab, writeLab } from "@/lib/lab/store";
+import { deleteLab, readEvents, readLab, writeLab } from "@/lib/lab/store";
 import { LAB_ID } from "@/lib/lab/schema";
 import { errorMessage, fail, ok, parseJson } from "@/lib/http";
 
@@ -31,6 +31,19 @@ export async function PATCH(request: Request, { params }: Params) {
   try {
     await writeLab({ ...lab, title: parsed.data.title });
     return ok({ lab: { ...lab, title: parsed.data.title } });
+  } catch (error) {
+    return fail(500, errorMessage(error));
+  }
+}
+
+/** Remove a lab and everything stored under its directory. */
+export async function DELETE(_request: Request, { params }: Params) {
+  const { id } = await params;
+  if (!LAB_ID.test(id)) return fail(400, "Invalid lab id.");
+  try {
+    const removed = await deleteLab(id);
+    if (!removed) return fail(404, "Lab not found.");
+    return ok({ ok: true, id });
   } catch (error) {
     return fail(500, errorMessage(error));
   }

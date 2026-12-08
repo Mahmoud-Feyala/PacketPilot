@@ -5,6 +5,7 @@ import {
   formatDate,
   formatDay,
   relativePath,
+  relativeTime,
   shortInterface,
 } from "../src/lib/lab/format";
 
@@ -72,8 +73,22 @@ describe("formatDate", () => {
   });
 });
 
-describe("shortInterface", () => {
-  it("shortens the common Cisco interface names", () => {
+describe("relativeTime", () => {
+  const now = Date.parse("2026-12-08T12:00:00.000Z");
+
+  it("uses short buckets for a lab list", () => {
+    expect(relativeTime(now - 5_000, now)).toBe("just now");
+    expect(relativeTime(now - 12 * 60_000, now)).toBe("12 min ago");
+    expect(relativeTime(now - 3 * 3_600_000, now)).toBe("3 h ago");
+    expect(relativeTime(now - 4 * 86_400_000, now)).toBe("4 d ago");
+  });
+
+  it("falls back to a date after a month", () => {
+    expect(relativeTime(now - 60 * 86_400_000, now)).toBe("2026-10-09");
+  });
+});
+
+describe("shortInterface", () => {  it("shortens the common Cisco interface names", () => {
     expect(shortInterface("GigabitEthernet0/0")).toBe("Gi0/0");
     expect(shortInterface("FastEthernet0")).toBe("Fa0");
     expect(shortInterface("GigabitEthernet0/0/1")).toBe("Gi0/0/1");

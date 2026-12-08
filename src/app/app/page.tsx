@@ -1,5 +1,13 @@
-import { Workspace } from "@/components/workspace/Workspace";
+import { TopBar } from "@/components/app-shell/TopBar";
+import { NewLabScreen } from "@/components/lab/NewLabScreen";
 
 export default function AppPage() {
-  return <Workspace />;
+  return (
+    <>
+      <TopBar />
+      <div className="ws-content">
+        <NewLabScreen />
+      </div>
+    </>
+  );
 }
