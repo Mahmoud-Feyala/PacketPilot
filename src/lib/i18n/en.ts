@@ -1,5 +1,6 @@
+import { PRODUCT_NAME, PRODUCT_TAGLINE } from "../config/product";
+
 export const en = {
-  appName: "NetAI Studio",
   landing: {
     product: "Platform",
     resources: "Protocols",
@@ -11,12 +12,12 @@ export const en = {
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
     tryFree: "Open the workspace",
-    kicker: "A local workspace for Packet Tracer",
+    kicker: PRODUCT_TAGLINE,
     headline: "From network brief to a Packet Tracer lab.",
     subhead:
       "Describe the network you need. Review a structured topology, then use your local OpenCode connection to build and verify it in Packet Tracer.",
     explore: "See how it works",
-    modelNote: "OpenCode · DeepSeek v4.1 Flash Free",
+    modelNote: "The configured model is read from OpenCode at runtime.",
     previewStatus: "Illustrative topology",
     previewTitle: "Example network",
     previewRequest: "2 LANs · DHCP · OSPF",
@@ -56,15 +57,15 @@ export const en = {
     faqKicker: "Frequently asked questions",
     faqTitle: "Clear answers before you start",
     faqs: [
-      ["Does NetAI Studio connect to Packet Tracer from the browser?", "No. The web app talks to OpenCode locally. OpenCode owns the MCP connection and invokes Packet Tracer tools."],
+      [`Does ${PRODUCT_NAME} connect to Packet Tracer from the browser?`, "No. The web app talks to OpenCode locally. OpenCode owns the MCP connection and invokes Packet Tracer tools."],
       ["Can I download a real .pkt file?", "Yes, after a live lab has been deployed. Export calls pt_save_project and checks that a non-empty .pkt file was written."],
-      ["What model is configured?", "The network agent is configured to use DeepSeek v4.1 Flash Free through OpenCode."],
+      ["What model is configured?", ""],
       ["Can I create a plan without Packet Tracer open?", "Plan-only mode does not require the Packet Tracer bridge. Live deployment and .pkt export do."],
     ],
     finalKicker: "Your next lab starts here",
     finalTitle: "Bring your next network brief into the workspace.",
     finalButton: "Open the workspace",
-    footerNote: "A focused workspace for designing and reviewing Packet Tracer labs.",
+    footerNote: PRODUCT_TAGLINE,
     footerNavigation: "Footer navigation",
   },
   marketing: {
@@ -76,7 +77,7 @@ export const en = {
     mobileNavigation: "Mobile project navigation",
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
-    footerNote: "A local workbench for Cisco Packet Tracer.",
+    footerNote: PRODUCT_TAGLINE,
     footerNavigation: "Project links",
     imageCredit: "Photo via Unsplash",
     about: {
@@ -122,7 +123,7 @@ export const en = {
       noteText:
         "Before deployment, the workspace checks the Packet Tracer bridge. OpenCode performs the requested tool calls and returns their results so you can review what happened.",
       modelTitle: "Configured assistant",
-      modelText: "DeepSeek v4.1 Flash Free through OpenCode.",
+      modelText: "The configured model is read from OpenCode when the workspace loads.",
       credit: "Packet Tracer lab preview",
       aboutLink: "About the project",
       workspaceLink: "Open the workspace",
@@ -141,13 +142,13 @@ export const en = {
     packetTracerBody:
       "Checked from the workspace before live deployments. Plan-only mode does not require the bridge.",
     modelTitle: "Configured model",
-    modelBody: "DeepSeek v4.1 Flash Free through OpenCode.",
+    modelBody: "Read from OpenCode when the workspace loads.",
     managedLabel: "Managed locally",
   },
   studio: {
     newChat: "New Chat",
     search: "Browse labs",
-    agentStudio: "Agent Studio",
+    agentStudio: "Workspace",
     labLibrary: "Lab Library",
     recents: "Recents",
     settings: "Settings",
@@ -158,7 +159,7 @@ export const en = {
     emptySubtitle: "What network are we building today?",
     composerPlaceholder: "Ask anything",
     attach: "Attach file",
-    model: "DeepSeek Flash Free",
+    model: "Configured model",
     files: "Files",
     vm: "VM",
     labs: "Labs",
@@ -182,7 +183,7 @@ export const en = {
   },
   activity: {
     title: "Activity",
-    connectedAgent: "Connected to your agent",
+    connectedAgent: "Connection status",
     agentOffline: "Agent offline",
     agentChecking: "Connecting to your agent",
     ready: "Ready for your next request",
@@ -248,7 +249,7 @@ export const en = {
       cli: "Ran a device CLI command",
     },
   },
-  appTagline: "AI Packet Tracer workbench",
+  appTagline: PRODUCT_TAGLINE,
   nav: {
     requests: "Requests",
     labs: "Labs",
@@ -386,7 +387,7 @@ export const en = {
     pdfHint: "Choose “Save as PDF” in the print dialog.",
     labReport: "Network lab report",
     engineeringBrief: "Network engineering brief",
-    generatedLocally: "Generated locally · NetAI Studio",
+    generatedLocally: `Generated locally · ${PRODUCT_NAME}`,
     recordedDemoDisclaimer: "Recorded demo data — this is a saved example, not a live Packet Tracer deployment from this session.",
     atAGlance: "At a glance",
     executiveSummary: "Executive summary",

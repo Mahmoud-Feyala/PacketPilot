@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Copy, Download, Printer, X } from "lucide-react";
 import { en } from "@/lib/i18n/en";
+import { PRODUCT_NAME } from "@/lib/config/product";
 import { artifactSrc } from "@/lib/lab/url";
 import { buildGraph } from "@/lib/topology/graph";
 import { isNetworkDevice, planCounts, type Plan } from "@/lib/plan/schema";
@@ -245,7 +246,7 @@ export function ReportDialog({
             <article id="report-print-area" className="report-document">
               <header className="report-cover">
                 <div className="report-cover-top">
-                  <span className="report-brand"><span className="report-brand-mark"><span /></span> NetAI <b>Studio</b></span>
+                  <span className="report-brand"><span className="report-brand-mark"><span /></span> {PRODUCT_NAME}</span>
                   <span className="report-cover-label">{en.report.labReport}</span>
                 </div>
                 <div className="report-cover-main">
@@ -457,7 +458,7 @@ export function ReportDialog({
               ) : null}
 
               <footer className="report-document-footer">
-                <span>NetAI Studio</span>
+                <span>{PRODUCT_NAME}</span>
                 <span>{en.report.footerNote}</span>
                 <span>{lab.id}</span>
               </footer>

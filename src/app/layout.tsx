@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
+import { PRODUCT_DESCRIPTION, PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/config/product";
 import "./globals.css";
 import "./landing-polish.css";
 import "./workspace-polish.css";
 
 export const metadata: Metadata = {
-  title: "NetAI Studio — AI Cisco Packet Tracer Workbench",
-  description:
-    "Design, configure, validate and export Cisco Packet Tracer labs with an AI network engineer.",
+  title: {
+    default: `${PRODUCT_NAME} — ${PRODUCT_TAGLINE}`,
+    template: `%s — ${PRODUCT_NAME}`,
+  },
+  description: PRODUCT_DESCRIPTION,
+  applicationName: PRODUCT_NAME,
+  openGraph: {
+    type: "website",
+    siteName: PRODUCT_NAME,
+    title: `${PRODUCT_NAME} — ${PRODUCT_TAGLINE}`,
+    description: PRODUCT_DESCRIPTION,
+  },
 };
 
 const themeScript = `

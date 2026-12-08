@@ -4,9 +4,10 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { MarketingShell } from "@/components/marketing/MarketingShell";
 import { en } from "@/lib/i18n/en";
+import { pageTitle } from "@/lib/config/product";
 
 export const metadata: Metadata = {
-  title: "How it works — NetAI Studio",
+  title: pageTitle("How it works"),
   description:
     "See how to plan, review, deploy, verify, and export a Packet Tracer lab with the local PacketPilot workbench.",
 };

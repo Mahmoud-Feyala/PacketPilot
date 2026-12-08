@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createSession, getCredentials } from "@/lib/auth";
+import { authConfig, createSession } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -15,7 +15,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter both username and password." }, { status: 400 });
   }
 
-  const credentials = getCredentials();
+  const credentials = authConfig();
+  if (!credentials.configured) {
+    return NextResponse.json(
+      { error: "APP_PASSWORD is not set. Add it to your environment, then restart the server." },
+      { status: 503 },
+    );
+  }
   if (parsed.data.username !== credentials.username || parsed.data.password !== credentials.password) {
     return NextResponse.json({ error: "The username or password is incorrect." }, { status: 401 });
   }

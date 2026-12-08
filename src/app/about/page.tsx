@@ -4,9 +4,10 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { MarketingShell } from "@/components/marketing/MarketingShell";
 import { en } from "@/lib/i18n/en";
+import { pageTitle } from "@/lib/config/product";
 
 export const metadata: Metadata = {
-  title: "About the project — NetAI Studio",
+  title: pageTitle("About the project"),
   description:
     "Learn how the local PacketPilot workbench connects your network brief to OpenCode and Cisco Packet Tracer.",
 };

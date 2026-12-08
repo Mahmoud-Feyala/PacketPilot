@@ -1,9 +1,9 @@
-# NetAI Studio
+# PacketPilot
 
-NetAI Studio is a local workbench for Cisco Packet Tracer. You describe a
+PacketPilot is a local workspace for Cisco Packet Tracer labs. You describe a
 network in plain English; a restricted OpenCode agent designs the topology,
 validates it, and — only if you ask for it — deploys it to Packet Tracer and
-verifies connectivity. The repository folder is still named `PacketPilot`.
+verifies connectivity.
 
 The web app never talks to Packet Tracer directly. It talks to OpenCode, and
 OpenCode calls the `packet-tracer` MCP tools. That keeps every claim in the UI
@@ -14,7 +14,7 @@ traceable to a real tool result.
 - Windows with Packet Tracer installed and the `packet-tracer` MCP executable
   available (only needed for deploy mode).
 - Node.js 20 or newer.
-- The OpenCode desktop app running. NetAI Studio attaches to its local service;
+- The OpenCode desktop app running. PacketPilot attaches to its local service;
   it does not start a second server.
 
 ## Setup
@@ -27,6 +27,19 @@ npm install
 
 Edit `.env` if you want a different port or login. `PT_MCP_BIN` is documentation
 only: the app never spawns the MCP process, OpenCode owns it.
+
+### Local login
+
+The app has a single-user login backed by an httpOnly session cookie.
+
+- Development (`npm run dev`): `admin` / `netai123` when `APP_PASSWORD` is unset.
+- Production (`npm run build && npm start`): `APP_PASSWORD` is **required**. If
+  it is missing, the login route refuses to authenticate instead of falling
+  back to a default password. Set `APP_USERNAME` (default `admin`) too if you
+  want a different name.
+
+The login page no longer prints the development credentials; they live here.
+
 
 Register the MCP server and agent once, from this folder:
 

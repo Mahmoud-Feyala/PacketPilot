@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Menu, Network, X } from "lucide-react";
 import { en } from "@/lib/i18n/en";
+import { PRODUCT_NAME } from "@/lib/config/product";
 import { useScrollReveal } from "./useScrollReveal";
 
 export function MarketingShell({ children }: { children: ReactNode }) {
@@ -16,7 +17,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
       <header className="landing-nav">
         <Link className="brand" href="/" aria-label={copy.home}>
           <span className="brand-mark"><Network size={18} /></span>
-          <span><strong>NetAI</strong> Studio</span>
+          <span>{PRODUCT_NAME}</span>
         </Link>
         <nav aria-label={copy.primaryNavigation}>
           <Link href="/">{copy.home}</Link>
@@ -49,7 +50,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
       <footer className="landing-footer">
         <Link className="brand" href="/">
           <span className="brand-mark"><Network size={18} /></span>
-          <span><strong>NetAI</strong> Studio</span>
+          <span>{PRODUCT_NAME}</span>
         </Link>
         <p>{copy.footerNote}</p>
         <nav aria-label={copy.footerNavigation}>

@@ -2,7 +2,8 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Network, ShieldCheck } from "lucide-react";
+import { Network } from "lucide-react";
+import { PRODUCT_NAME } from "@/lib/config/product";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,7 +28,8 @@ export default function LoginPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Login failed.");
-      router.push("/app");
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.push(next && next.startsWith("/") ? next : "/app");
       router.refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Login failed.");
@@ -39,14 +41,14 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <a className="brand" href="/" aria-label="NetAI Studio home">
+        <a className="brand" href="/" aria-label={`${PRODUCT_NAME} home`}>
           <span className="brand-mark"><Network size={18} /></span>
-          <span><strong>NetAI</strong> Studio</span>
+          <span>{PRODUCT_NAME}</span>
         </a>
         <div className="auth-copy">
-          <span className="eyebrow">Local development</span>
+          <span className="eyebrow">Local workspace</span>
           <h1>Sign in to your workspace</h1>
-          <p>Access the AI network engineering studio and your local labs.</p>
+          <p>Access your local labs and Packet Tracer plans.</p>
         </div>
         <form onSubmit={submit} className="auth-form">
           <label>
@@ -62,14 +64,11 @@ export default function LoginPage() {
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
-        {process.env.NODE_ENV !== "production" ? (
-          <div className="dev-credentials"><ShieldCheck size={15} /><span><strong>Development credentials</strong><br />admin / netai123</span></div>
-        ) : null}
       </section>
-      <aside className="auth-visual" aria-label="NetAI Studio preview">
+      <aside className="auth-visual" aria-label={`${PRODUCT_NAME} preview`}>
         <div className="auth-orbit"><span /><span /><span /></div>
         <div className="auth-visual-card">
-          <span className="eyebrow">AI network workspace</span>
+          <span className="eyebrow">Local workspace</span>
           <h2>From requirements to routed topology.</h2>
           <div className="auth-mini-grid"><i /><i /><i /><i /></div>
         </div>

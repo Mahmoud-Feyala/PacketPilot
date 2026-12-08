@@ -245,7 +245,7 @@
 }
 
 .settings-section-title svg {
-  color: #f3a51e;
+  color: var(--accent);
 }
 
 .settings-section-title h2 {

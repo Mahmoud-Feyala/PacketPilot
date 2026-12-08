@@ -25,9 +25,12 @@ import {
   SlidersHorizontal,
   PlayCircle,
   Sun,
+  X,
   Activity as ActivityIcon,
 } from "lucide-react";
 import { en } from "@/lib/i18n/en";
+import { PRODUCT_NAME } from "@/lib/config/product";
+import { useRuntimeConfig } from "@/lib/config/use-config";
 import type { Lab, RunMode, UiEvent } from "@/lib/lab/schema";
 import { RequestPanel } from "./RequestPanel";
 import { TimelinePanel } from "./TimelinePanel";
@@ -43,6 +46,7 @@ import { artifactSrc } from "@/lib/lab/url";
 const TERMINAL = new Set(["run.ok", "run.error", "run.cancelled"]);
 
 export function Workspace() {
+  const { modelLabel, modelTitle } = useRuntimeConfig();
   const [labs, setLabs] = useState<Lab[]>([]);
   const [lab, setLab] = useState<Lab | null>(null);
   const [events, setEvents] = useState<UiEvent[]>([]);
@@ -378,7 +382,7 @@ export function Workspace() {
       <aside className="studio-sidebar">
         <div className="studio-brand">
           <span className="studio-brand-mark"><Network size={17} /></span>
-          <span className="studio-brand-name"><strong>NetAI</strong> Studio</span>
+          <span className="studio-brand-name">{PRODUCT_NAME}</span>
           <button type="button" className="studio-icon-btn sidebar-collapse" title={en.studio.collapseSidebar} onClick={() => setLeftCollapsed((value) => !value)}>
             <ChevronLeft size={15} />
           </button>
@@ -471,7 +475,7 @@ export function Workspace() {
               <div className="studio-composer-actions">
                 <span className="studio-mode-picker"><button type="button" data-active={mode === "plan"} onClick={() => setMode("plan")}>{en.request.planOnly}</button><button type="button" data-active={mode === "deploy"} onClick={() => setMode("deploy")}>{en.request.deploy}</button></span>
                 <button type="button" className="studio-icon-btn" disabled title={en.studio.options}><SlidersHorizontal size={15} /></button>
-                <button type="button" className="studio-model-button" disabled>{en.studio.model}</button>
+                <button type="button" className="studio-model-button" disabled title={modelTitle}>{modelLabel}</button>
                 <button type="button" className="studio-icon-btn" disabled title={en.studio.voiceUnavailable}><Mic size={15} /></button>
                 <button type="submit" className="studio-send-button" disabled={!prompt.trim() || busy || running}><ArrowUp size={16} /></button>
               </div>
@@ -510,7 +514,7 @@ export function Workspace() {
             />
           ) : null}
           {contextTab === "labs" ? (
-            labs.length ? labs.map((item) => <button type="button" className="studio-context-item studio-context-lab" key={item.id} onClick={() => void openLab(item)}><Network size={15} /><span><strong>{item.title}</strong><small>{en.labs.status[item.status]} Â· {item.id}</small></span></button>) : <div className="studio-context-empty"><Network size={26} /><strong>{en.studio.noLabs}</strong><span>{en.studio.noLabsHint}</span></div>
+            labs.length ? labs.map((item) => <button type="button" className="studio-context-item studio-context-lab" key={item.id} onClick={() => void openLab(item)}><Network size={15} /><span><strong>{item.title}</strong><small>{en.labs.status[item.status]} {" · "} {item.id}</small></span></button>) : <div className="studio-context-empty"><Network size={26} /><strong>{en.studio.noLabs}</strong><span>{en.studio.noLabsHint}</span></div>
           ) : null}
           {contextTab === "artifacts" ? (
             lab?.artifacts.length ? lab.artifacts.map((artifact) => <a className="studio-context-item" key={artifact.file} href={artifactSrc(lab.id, artifact.file)} target="_blank"><FileText size={15} /><span><strong>{artifact.name}</strong><small>{Math.max(1, Math.round(artifact.bytes / 1024))} KB</small></span></a>) : <div className="studio-context-empty"><FileText size={26} /><strong>{en.studio.noArtifacts}</strong><span>{en.studio.noArtifactsHint}</span></div>
@@ -554,8 +558,8 @@ export function Workspace() {
           }}
         >
           {notice}
-          <button type="button" className="icon-btn" onClick={() => setNotice(null)}>
-            Ã—
+          <button type="button" className="icon-btn" aria-label={en.report.close} onClick={() => setNotice(null)}>
+            <X size={14} />
           </button>
         </div>
       ) : null}

@@ -16,18 +16,21 @@ import {
   X,
 } from "lucide-react";
 import { en } from "@/lib/i18n/en";
+import { PRODUCT_NAME } from "@/lib/config/product";
+import { useRuntimeConfig } from "@/lib/config/use-config";
 import { useScrollReveal } from "@/components/marketing/useScrollReveal";
 
 export default function LandingPage() {
   const l = en.landing;
+  const { modelLabel } = useRuntimeConfig();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const rootRef = useScrollReveal<HTMLElement>();
   return (
     <main className="landing" ref={rootRef}>
       <header className="landing-nav">
-        <a className="brand" href="#top" aria-label="NetAI Studio home">
+        <a className="brand" href="#top" aria-label={`${PRODUCT_NAME} home`}>
           <span className="brand-mark"><Network size={18} /></span>
-          <span><strong>NetAI</strong> Studio</span>
+          <span>{PRODUCT_NAME}</span>
         </a>
         <nav aria-label="Primary navigation">
           <a href="#product">{l.product}</a><a href="#protocols">{l.resources}</a>
@@ -76,7 +79,7 @@ export default function LandingPage() {
           <div className="topology-preview">
             <div className="topology-preview-bar">
               <span className="preview-dots"><i /><i /><i /></span>
-              <strong>NetAI Studio</strong>
+              <strong>{PRODUCT_NAME}</strong>
               <span className="topology-preview-status"><i />{l.previewStatus}</span>
             </div>
             <div className="topology-preview-heading">
@@ -144,12 +147,22 @@ export default function LandingPage() {
 
       <section className="landing-section faq" id="about" data-scroll-reveal>
         <div className="section-heading"><span className="eyebrow">{l.faqKicker}</span><h2>{l.faqTitle}</h2></div>
-        {l.faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+        {l.faqs.map(([question, answer]) => (
+          <details key={question}>
+            <summary>{question}</summary>
+            <p>
+              {answer ||
+                (modelLabel === "Model unavailable"
+                  ? "OpenCode is offline, so the configured model could not be read."
+                  : `OpenCode is configured with ${modelLabel}.`)}
+            </p>
+          </details>
+        ))}
       </section>
 
       <section className="final-cta" id="contact" data-scroll-reveal><div><span className="eyebrow">{l.finalKicker}</span><h2>{l.finalTitle}</h2></div><Link className="primary-btn hero-primary" href="/login">{l.finalButton} <ArrowRight size={16} /></Link></section>
       <footer className="landing-footer" data-scroll-reveal>
-        <a className="brand" href="#top"><span className="brand-mark"><Network size={18} /></span><span><strong>NetAI</strong> Studio</span></a>
+        <a className="brand" href="#top"><span className="brand-mark"><Network size={18} /></span><span>{PRODUCT_NAME}</span></a>
         <p>{l.footerNote}</p>
         <nav aria-label={l.footerNavigation}>
           <Link href="/about">{l.enterprise}</Link>

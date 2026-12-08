@@ -2,6 +2,7 @@
 
 import { Download, PlayCircle, RefreshCw } from "lucide-react";
 import { en } from "@/lib/i18n/en";
+import { PRODUCT_NAME } from "@/lib/config/product";
 import type { Lab } from "@/lib/lab/schema";
 
 export type ConnectionState =
@@ -47,7 +48,7 @@ export function TopBar({
   return (
     <header className="topbar">
       <div className="topbar-title">
-        <strong>{lab?.title ?? en.appName}</strong>
+        <strong>{lab?.title ?? PRODUCT_NAME}</strong>
         <span>
           {lab
             ? `${lab.mode === "deploy" ? en.request.deploy : en.request.planOnly} · ${lab.id}`

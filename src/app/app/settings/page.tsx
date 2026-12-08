@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft, Network, Server, ShieldCheck, Sparkles } from "lucide-react";
 import { en } from "@/lib/i18n/en";
+import { PRODUCT_NAME } from "@/lib/config/product";
+import { resolveModel } from "@/lib/opencode/model";
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
   const settings = en.settingsPage;
+  const model = await resolveModel();
+  const modelDescription = model.available
+    ? `${model.name} (${model.providerID} / ${model.modelID})`
+    : "Not available — OpenCode is offline.";
   const cards = [
     {
       icon: Server,
@@ -18,7 +24,7 @@ export default function SettingsPage() {
     {
       icon: Sparkles,
       title: settings.modelTitle,
-      description: settings.modelBody,
+      description: modelDescription,
     },
   ];
 
@@ -27,7 +33,7 @@ export default function SettingsPage() {
       <header className="settings-topbar">
         <Link className="settings-brand" href="/app">
           <span><Network size={16} /></span>
-          <strong>NetAI Studio</strong>
+          <strong>{PRODUCT_NAME}</strong>
         </Link>
         <Link className="settings-back" href="/app">
           <ArrowLeft size={14} />
