@@ -5,10 +5,17 @@ import { Copy, Download, Printer, X } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { PRODUCT_NAME } from "@/lib/config/product";
 import { artifactSrc } from "@/lib/lab/url";
+import { formatBytes, formatDay } from "@/lib/lab/format";
+import { COVERAGE_LABEL, LAB_HEALTH_LABEL, type LabHealth } from "@/lib/lab/status";
+import {
+  assessLab,
+  filterConfiguration,
+  preferredConfigurations,
+} from "@/lib/lab/requirements";
 import { buildGraph } from "@/lib/topology/graph";
 import { isNetworkDevice, planCounts, type Plan } from "@/lib/plan/schema";
 import { ipTable } from "@/lib/plan/ip";
-import type { DeviceConfiguration, Lab, LabStatus } from "@/lib/lab/schema";
+import type { Lab } from "@/lib/lab/schema";
 
 function TopologyFigure({ plan }: { plan: Plan }) {
   const devices = plan.devices.filter(isNetworkDevice);
@@ -123,30 +130,12 @@ function TopologyFigure({ plan }: { plan: Plan }) {
   );
 }
 
-function StatusPill({ status }: { status: LabStatus }) {
+function StatusPill({ health }: { health: LabHealth }) {
   return (
-    <span className="report-status-pill" data-status={status}>
-      {en.labs.status[status]}
+    <span className="report-status-pill" data-status={health}>
+      {LAB_HEALTH_LABEL[health]}
     </span>
   );
-}
-
-function preferredConfigurations(configurations: DeviceConfiguration[]) {
-  const runningDevices = new Set(
-    configurations.filter((configuration) => configuration.source === "running")
-      .map((configuration) => configuration.device),
-  );
-  return configurations.filter(
-    (configuration) =>
-      configuration.source === "running" || !runningDevices.has(configuration.device),
-  );
-}
-
-function connectivitySummary(text: string): string {
-  return text.split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => /CONNECTIVITY OK|Packets:\s*Sent\s*=/i.test(line))
-    .join(" · ");
 }
 
 export function ReportDialog({
@@ -200,9 +189,10 @@ export function ReportDialog({
     URL.revokeObjectURL(url);
   };
 
+  const assessment = lab ? assessLab(lab) : null;
   const devices = lab?.plan?.devices.filter(isNetworkDevice) ?? [];
   const addressing = lab?.plan ? ipTable(lab.plan) : [];
-  const configurations = lab ? preferredConfigurations(lab.configurations) : [];
+  const configurations = lab ? preferredConfigurations(lab) : [];
   const screenshots =
     lab?.artifacts.filter((artifact) => /\.(png|jpe?g|webp)$/i.test(artifact.file)) ?? [];
   const topologyScreenshot = screenshots.find((artifact) => artifact.purpose === "topology");
@@ -216,7 +206,7 @@ export function ReportDialog({
             <span className="report-toolbar-mark">N</span>
             <div>
               <h2>{en.report.title}</h2>
-              <span>{lab?.title ?? en.report.empty}</span>
+              <span>{assessment?.title ?? en.report.empty}</span>
             </div>
           </div>
           <span className="spacer" />
@@ -251,12 +241,12 @@ export function ReportDialog({
                 </div>
                 <div className="report-cover-main">
                   <span className="report-kicker">{en.report.engineeringBrief}</span>
-                  <h1>{lab.title}</h1>
-                  <p>{lab.demo ? en.report.recordedDemoDisclaimer : lab.summary || lab.prompt}</p>
+                  <h1>{assessment?.title ?? lab.title}</h1>
+                  <p>{lab.demo ? en.report.recordedDemoDisclaimer : assessment?.solution ?? lab.prompt}</p>
                   <div className="report-cover-meta">
-                    <StatusPill status={lab.status} />
+                    {assessment ? <StatusPill health={assessment.health} /> : null}
                     <span>{lab.mode === "deploy" ? en.report.deployMode : en.report.planMode}</span>
-                    <span>{new Date(lab.updatedAt).toLocaleDateString()}</span>
+                    <span>{formatDay(lab.updatedAt)}</span>
                     {lab.demo ? <span>{en.demo.label}</span> : null}
                   </div>
                 </div>
@@ -275,16 +265,51 @@ export function ReportDialog({
                   <h2>{en.report.executiveSummary}</h2>
                 </div>
                 <div className="report-metrics">
-                  <article><span>{en.report.devices}</span><strong>{lab.plan ? planCounts(lab.plan).devices : 0}</strong></article>
-                  <article><span>{en.report.links}</span><strong>{lab.plan?.links.length ?? 0}</strong></article>
-                  <article><span>{en.report.ipEndpoints}</span><strong>{addressing.length}</strong></article>
-                  <article><span>{en.report.artifacts}</span><strong>{lab.artifacts.length}</strong></article>
+                  <article><span>{en.report.devices}</span><strong>{assessment?.stats.devices ?? 0}</strong></article>
+                  <article><span>{en.report.links}</span><strong>{assessment?.stats.links ?? 0}</strong></article>
+                  <article><span>{en.report.ipEndpoints}</span><strong>{assessment?.stats.endpoints ?? 0}</strong></article>
+                  <article><span>{en.report.evidenceFiles}</span><strong>{assessment?.stats.evidenceFiles ?? 0}</strong></article>
                 </div>
                 <div className="report-request-card">
                   <span className="report-kicker">{en.report.originalRequest}</span>
                   <p>{lab.prompt}</p>
                 </div>
               </section>
+
+              {assessment && assessment.coverage.length ? (
+                <section className="report-section">
+                  <div className="report-section-heading">
+                    <span className="report-kicker">{en.report.result}</span>
+                    <h2>{en.report.coverage}</h2>
+                  </div>
+                  <div className="report-table-wrap">
+                    <table>
+                      <thead><tr><th>{en.report.requirement}</th><th>{en.report.result}</th><th>{en.report.evidence}</th></tr></thead>
+                      <tbody>{assessment.coverage.map((entry) => (
+                        <tr key={entry.id}>
+                          <td>{entry.text}</td>
+                          <td>{COVERAGE_LABEL[entry.state]}</td>
+                          <td>{entry.evidence}</td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                </section>
+              ) : null}
+
+              {assessment && assessment.deviations.length ? (
+                <section className="report-section">
+                  <div className="report-section-heading">
+                    <span className="report-kicker">{en.report.result}</span>
+                    <h2>{en.report.deviations}</h2>
+                  </div>
+                  <ul className="report-notes">
+                    {assessment.deviations.map((deviation) => (
+                      <li key={deviation.title}><strong>{deviation.title}</strong> — {deviation.detail}</li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
 
               {lab.plan ? (
                 <section className="report-section">
@@ -384,7 +409,7 @@ export function ReportDialog({
                             <span className="report-config-notice">{en.report.plannedConfigurationNotice}</span>
                           ) : null}
                         </div>
-                        <pre className="report-device-config"><code>{configuration.text}</code></pre>
+                        <pre className="report-device-config"><code>{configuration.source === "running" ? filterConfiguration(configuration.text) : configuration.text}</code></pre>
                         {configuration.source === "running" ? (
                           screenshot ? (
                             <figure className="report-step-image">
@@ -398,31 +423,30 @@ export function ReportDialog({
                       </li>
                     );
                   })}
-                  {lab.checks.connectivity?.ok ? (
-                    <li>
-                      <div className="report-walkthrough-copy">
-                        <strong>{en.report.pingEvidence}</strong>
-                        <p>{en.report.connectivityStep}</p>
-                        <span className="report-inline-status">{en.report.passed}</span>
-                        {connectivitySummary(lab.checks.connectivity.text) ? (
-                          <p>{connectivitySummary(lab.checks.connectivity.text)}</p>
-                        ) : null}
+                  <li>
+                    <div className="report-walkthrough-copy">
+                      <strong>{en.report.pingMatrix}</strong>
+                      <p>{en.report.connectivityStep}</p>
+                    </div>
+                    {assessment && assessment.pings.length ? (
+                      <div className="report-table-wrap">
+                        <table>
+                          <thead><tr><th>{en.report.from}</th><th>{en.report.to}</th><th>{en.report.expected}</th><th>{en.report.result}</th><th>{en.report.evidence}</th></tr></thead>
+                          <tbody>{assessment.pings.map((ping, index) => (
+                            <tr key={`${ping.from}-${ping.target}-${index}`}>
+                              <td>{ping.from}</td><td>{ping.target}</td><td>{ping.expected}</td><td>{ping.result}</td><td>{ping.detail}</td>
+                            </tr>
+                          ))}</tbody>
+                        </table>
                       </div>
-                      {connectivityScreenshot ? (
-                        <figure className="report-step-image">
-                          <img src={artifactSrc(lab.id, connectivityScreenshot.file)} alt={en.report.pingEvidence} />
-                          <figcaption>{en.report.pingEvidence}</figcaption>
-                        </figure>
-                      ) : <p className="report-evidence-missing">{en.report.connectivityScreenshotMissing}</p>}
-                    </li>
-                  ) : (
-                    <li>
-                      <div className="report-walkthrough-copy">
-                        <strong>{en.report.pingEvidence}</strong>
-                        <p>{en.report.noConnectivityEvidence}</p>
-                      </div>
-                    </li>
-                  )}
+                    ) : <p className="report-evidence-missing">{en.report.noConnectivityEvidence}</p>}
+                    {lab.checks.connectivity?.ok && connectivityScreenshot ? (
+                      <figure className="report-step-image">
+                        <img src={artifactSrc(lab.id, connectivityScreenshot.file)} alt={en.report.pingEvidence} />
+                        <figcaption>{en.report.pingEvidence}</figcaption>
+                      </figure>
+                    ) : null}
+                  </li>
                   {!configurations.length ? (
                     <li><div className="report-walkthrough-copy"><p>{en.report.noConfigurations}</p></div></li>
                   ) : null}
@@ -443,16 +467,24 @@ export function ReportDialog({
                 </section>
               ) : null}
 
-              {lab.artifacts.some((artifact) => !/\.(png|jpe?g|webp)$/i.test(artifact.file)) ? (
+              {assessment && (assessment.stats.project || lab.artifacts.some((artifact) => !/\.(png|jpe?g|webp)$/i.test(artifact.file) && artifact.file !== "report.md" && !/\.pkt$/i.test(artifact.file))) ? (
                 <section className="report-section report-attachments">
                   <div className="report-section-heading">
                     <span className="report-kicker">{en.report.evidence}</span>
-                    <h2>{en.report.evidence}</h2>
+                    <h2>{en.report.supportingFiles}</h2>
                   </div>
                   <ul className="report-artifact-list">
-                    {lab.artifacts.filter((artifact) => !/\.(png|jpe?g|webp)$/i.test(artifact.file)).map((artifact) => (
-                      <li key={artifact.file}><span>{artifact.name}</span><code>{artifact.bytes.toLocaleString()} bytes</code></li>
-                    ))}
+                    {assessment.stats.project ? (
+                      <li>
+                        <span>{en.report.canonicalPkt}</span>
+                        <code>{assessment.stats.project.path} · {formatBytes(assessment.stats.project.bytes)}</code>
+                      </li>
+                    ) : null}
+                    {lab.artifacts
+                      .filter((artifact) => !/\.(png|jpe?g|webp)$/i.test(artifact.file) && artifact.file !== "report.md" && !/\.pkt$/i.test(artifact.file))
+                      .map((artifact) => (
+                        <li key={artifact.file}><span>{artifact.name}</span><code>{formatBytes(artifact.bytes)}</code></li>
+                      ))}
                   </ul>
                 </section>
               ) : null}

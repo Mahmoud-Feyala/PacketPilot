@@ -1,39 +1,52 @@
 import type { Lab } from "./schema";
-import { isNetworkDevice, planCounts } from "../plan/schema";
+import { isNetworkDevice } from "../plan/schema";
 import { ipTable } from "../plan/ip";
+import { formatBytes, formatDate, relativePath, shortInterface } from "./format";
+import { COVERAGE_LABEL } from "./status";
+import {
+  assessLab,
+  canonicalProject,
+  filterConfiguration,
+  preferredConfigurations,
+  type CoverageEntry,
+} from "./requirements";
 
 function tableCell(value: string): string {
   return value.replace(/\r?\n/g, " ").replace(/\|/g, "\\|");
 }
 
-function connectivitySummary(text: string): string {
-  return text.split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => /CONNECTIVITY OK|Packets:\s*Sent\s*=/i.test(line))
-    .join(" · ");
+function coverageLabel(state: CoverageEntry["state"]): string {
+  return COVERAGE_LABEL[state];
+}
+
+function screenshotsOf(lab: Lab) {
+  return lab.artifacts.filter((artifact) => /\.(png|jpe?g|webp)$/i.test(artifact.file));
 }
 
 export function buildReport(lab: Lab): string {
-  const screenshots = lab.artifacts.filter((artifact) =>
-    /\.(png|jpe?g|webp)$/i.test(artifact.file),
-  );
+  const assessment = assessLab(lab);
+  const project = canonicalProject(lab);
+  const screenshots = screenshotsOf(lab);
   const topologyScreenshot = screenshots.find((artifact) => artifact.purpose === "topology");
   const connectivityScreenshot = screenshots.find((artifact) => artifact.purpose === "connectivity");
-  const runningDevices = new Set(
-    lab.configurations.filter((configuration) => configuration.source === "running")
-      .map((configuration) => configuration.device),
-  );
-  const configurations = lab.configurations.filter(
-    (configuration) =>
-      configuration.source === "running" || !runningDevices.has(configuration.device),
-  );
+  const configurations = preferredConfigurations(lab);
   const lines: string[] = [];
-  lines.push(`# ${lab.title}`);
+
+  lines.push(`# ${assessment.title}`);
   lines.push("");
   lines.push(`- Lab: \`${lab.id}\``);
   lines.push(`- Mode: ${lab.mode === "deploy" ? "Deploy" : "Plan only"}`);
-  lines.push(`- Status: ${lab.status}`);
-  lines.push(`- Generated: ${new Date().toISOString()}`);
+  lines.push(`- Result: **${assessment.healthLabel}**`);
+  lines.push(
+    `- Requirements: ${assessment.summary.met} of ${assessment.summary.total} met` +
+      (assessment.summary.partial > 0 ? `, ${assessment.summary.partial} partial` : "") +
+      (assessment.summary.notMet > 0 ? `, ${assessment.summary.notMet} not met` : "") +
+      (assessment.summary.unknown > 0 ? `, ${assessment.summary.unknown} not verified` : ""),
+  );
+  lines.push(`- Generated: ${formatDate(Date.now())}`);
+  if (project) {
+    lines.push(`- Project file: \`${project.path}\` (${formatBytes(project.bytes)})`);
+  }
   if (lab.demo) {
     lines.push("- Source: recorded demo");
     lines.push("");
@@ -46,30 +59,45 @@ export function buildReport(lab: Lab): string {
   lines.push("");
   lines.push(lab.prompt.trim() || "_No request recorded._");
   lines.push("");
-  if (lab.summary || lab.demo) {
-    lines.push("## Executive summary");
+  lines.push("## Executive summary");
+  lines.push("");
+  lines.push(assessment.solution);
+  lines.push("");
+
+  if (assessment.coverage.length > 0) {
+    lines.push("## Requirement coverage");
     lines.push("");
-    lines.push(
-      lab.demo
-        ? "Recorded demo data only. It illustrates the report flow; no live Packet Tracer operation was run for this session."
-        : lab.summary?.trim() ?? "",
-    );
+    lines.push("| Requirement | Result | Evidence |");
+    lines.push("|---|---|---|");
+    for (const entry of assessment.coverage) {
+      lines.push(
+        `| ${tableCell(entry.text)} | ${coverageLabel(entry.state)} | ${tableCell(entry.evidence)} |`,
+      );
+    }
+    lines.push("");
+  }
+
+  if (assessment.deviations.length > 0) {
+    lines.push("## Deviations from the request");
+    lines.push("");
+    for (const deviation of assessment.deviations) {
+      lines.push(`- **${tableCell(deviation.title)}** — ${tableCell(deviation.detail)}`);
+    }
     lines.push("");
   }
 
   if (lab.plan) {
-    const counts = planCounts(lab.plan);
     lines.push("## Topology");
     lines.push("");
     lines.push(
-      `${counts.devices} devices, ${counts.links} links, ${counts.vlans} VLANs.`,
+      `${assessment.stats.devices} devices, ${assessment.stats.links} links, ${assessment.stats.vlans} VLANs.`,
     );
     lines.push("");
     lines.push("| Device | Model | Role | VLAN | Interfaces |");
     lines.push("|---|---|---|---|---|");
     for (const device of lab.plan.devices.filter(isNetworkDevice)) {
       const interfaces = Object.entries(device.interfaces ?? {})
-        .map(([name, value]) => `${name} ${value}`)
+        .map(([name, value]) => `${shortInterface(name)} ${value}`)
         .join("; ");
       lines.push(
         `| ${tableCell(device.name)} | ${tableCell(device.model)} | ${tableCell(device.role || device.category)} | ${device.vlan || "—"} | ${tableCell(interfaces || "—")} |`,
@@ -82,7 +110,7 @@ export function buildReport(lab: Lab): string {
     lines.push("|---|---|---|---|---|");
     for (const row of ipTable(lab.plan)) {
       lines.push(
-        `| ${tableCell(row.device)} | ${tableCell(row.interface)} | ${tableCell(row.address)} | ${tableCell(row.gateway)} | ${row.vlan || "—"} |`,
+        `| ${tableCell(row.device)} | ${tableCell(shortInterface(row.interface))} | ${tableCell(row.address)} | ${tableCell(row.gateway)} | ${row.vlan || "—"} |`,
       );
     }
     lines.push("");
@@ -93,12 +121,11 @@ export function buildReport(lab: Lab): string {
       lines.push("|---|---|---|---|---|");
       for (const link of lab.plan.links) {
         lines.push(
-          `| ${tableCell(link.device_a)} | ${tableCell(link.port_a)} | ${tableCell(link.device_b)} | ${tableCell(link.port_b)} | ${tableCell(link.cable)} |`,
+          `| ${tableCell(link.device_a)} | ${tableCell(shortInterface(link.port_a))} | ${tableCell(link.device_b)} | ${tableCell(shortInterface(link.port_b))} | ${tableCell(link.cable)} |`,
         );
       }
       lines.push("");
     }
-
   } else {
     lines.push("## Topology");
     lines.push("");
@@ -135,7 +162,7 @@ export function buildReport(lab: Lab): string {
     );
     lines.push("");
     lines.push("```text");
-    lines.push(configuration.text.trim());
+    lines.push(formatConfigurationForReport(configuration.text, configuration.source));
     lines.push("```");
     lines.push("");
     const configurationScreenshot = screenshots.find(
@@ -164,18 +191,36 @@ export function buildReport(lab: Lab): string {
   lines.push("");
   const connectivity = lab.checks.connectivity;
   lines.push(`Result: **${connectivity ? (connectivity.ok ? "Passed" : "Failed") : "Not run"}**.`);
-  if (connectivity?.ok) {
-    const summary = connectivitySummary(connectivity.text);
-    if (summary) lines.push("", summary);
-    if (connectivityScreenshot) {
-      lines.push("", `![Successful ping test](./artifacts/${encodeURIComponent(connectivityScreenshot.file)})`);
-    } else {
-      lines.push("", "_The ping passed, but no command-prompt screenshot was captured._");
-    }
-  } else {
-    lines.push("", "_A successful ping screenshot was not captured._");
-  }
   lines.push("");
+  if (assessment.pings.length > 0) {
+    lines.push("| From | To | Expected | Result | Evidence |");
+    lines.push("|---|---|---|---|---|");
+    for (const ping of assessment.pings) {
+      lines.push(
+        `| ${tableCell(ping.from)} | ${tableCell(ping.target)} | ${tableCell(ping.expected)} | ${ping.result} | ${tableCell(ping.detail)} |`,
+      );
+    }
+    lines.push("");
+  } else {
+    lines.push("_No ping was requested by the plan and none was recorded._");
+    lines.push("");
+  }
+  if (connectivity?.ok && connectivityScreenshot) {
+    lines.push(`![Successful ping test](./artifacts/${encodeURIComponent(connectivityScreenshot.file)})`);
+    lines.push("");
+  } else if (connectivity?.ok) {
+    lines.push("_The ping passed, but no command-prompt screenshot was captured._");
+    lines.push("");
+  }
+  const rawConnectivity = (connectivity?.text ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => /CONNECTIVITY OK|Packets:\s*Sent\s*=/i.test(line))
+    .join(" · ");
+  if (rawConnectivity) {
+    lines.push(`Recorded result: ${rawConnectivity}`);
+    lines.push("");
+  }
 
   if (lab.notes.length > 0) {
     lines.push("## Notes");
@@ -185,13 +230,21 @@ export function buildReport(lab: Lab): string {
   }
 
   const otherArtifacts = lab.artifacts.filter(
-    (artifact) => !/\.(png|jpe?g|webp)$/i.test(artifact.file),
+    (artifact) =>
+      !/\.(png|jpe?g|webp)$/i.test(artifact.file) &&
+      artifact.file !== "report.md" &&
+      !/\.pkt$/i.test(artifact.file),
   );
-  if (otherArtifacts.length > 0) {
+  if (project || otherArtifacts.length > 0) {
     lines.push("## Supporting files");
     lines.push("");
+    if (project) {
+      lines.push(
+        `- \`${relativePath(project.path)}\` — Packet Tracer project (${formatBytes(project.bytes)}). One canonical copy is kept with the lab.`,
+      );
+    }
     for (const artifact of otherArtifacts) {
-      lines.push(`- ${artifact.name} (${artifact.bytes} bytes)`);
+      lines.push(`- ${artifact.name} (${formatBytes(artifact.bytes)})`);
     }
     lines.push("");
   }
@@ -205,7 +258,13 @@ export function buildReport(lab: Lab): string {
 
   lines.push("---");
   lines.push("");
-  lines.push("Generated by PacketPilot from saved lab data. Device configs and screenshots are included only when captured from tool results.");
+  lines.push(
+    "Generated by PacketPilot from saved lab data. Requirement coverage, deviations, device configs and screenshots are included only when the saved plan, checks or tool results support them.",
+  );
   lines.push("");
   return lines.join("\n");
+}
+
+function formatConfigurationForReport(text: string, source: string): string {
+  return source === "running" ? filterConfiguration(text) : text.trim();
 }

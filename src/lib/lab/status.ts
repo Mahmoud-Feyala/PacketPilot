@@ -23,6 +23,13 @@ export const LAB_HEALTH_LABEL: Record<LabHealth, string> = {
   failed: "Failed",
 };
 
+export const COVERAGE_LABEL: Record<CoverageState, string> = {
+  met: "Met",
+  partial: "Partial",
+  not_met: "Not met",
+  unknown: "Not verified",
+};
+
 export function labStatus({ status, checks = {}, requirements }: LabStatusInput): LabHealth {
   if (status === "failed" || status === "cancelled") return "failed";
 

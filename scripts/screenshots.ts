@@ -95,6 +95,21 @@ async function captureReport(page: Page, width: number, theme: string) {
   const file = path.join(OUT_DIR, `report-${theme}-${width}.png`);
   await page.screenshot({ path: file, fullPage: false });
   console.log(`  ${file}`);
+
+  // Extra evidence for the sections that carry the honesty claims.
+  for (const [suffix, headingText, selector] of [
+    ["coverage", "Requirement coverage", ".report-section h2"],
+    ["deviations", "Deviations from the request", ".report-section h2"],
+    ["ping", "Ping matrix", ".report-walkthrough li strong"],
+  ] as const) {
+    const heading = page.locator(selector, { hasText: headingText }).first();
+    if ((await heading.count()) === 0) continue;
+    await heading.scrollIntoViewIfNeeded();
+    await settle(page);
+    const sectionFile = path.join(OUT_DIR, `report-${suffix}-${theme}-${width}.png`);
+    await page.screenshot({ path: sectionFile, fullPage: false });
+    console.log(`  ${sectionFile}`);
+  }
   await page.keyboard.press("Escape");
 }
 
