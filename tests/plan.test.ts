@@ -115,6 +115,21 @@ describe("planCounts", () => {
       expect(prompt).toContain("Do not save if any verification failed.");
     });
 
+    it("keeps addressing static and forbids inventing extras", () => {
+      const prompt = buildRunPrompt({
+        labId: "lab_1234abcd",
+        mode: "deploy",
+        request: "2 switches, 4 PCs on each switch, static addresses.",
+      });
+
+      expect(prompt).toContain("dhcp false");
+      expect(prompt).not.toContain("dhcp true");
+      expect(prompt).toContain("THE REQUEST IS THE WHOLE SPEC");
+      expect(prompt).toContain("Never add a device, interface, subnet, VLAN, service");
+      expect(prompt).toContain("Never leave a switch or LAN empty");
+      expect(prompt).toContain("Turn DHCP on only when the REQUEST");
+    });
+
     it("does not request a project save in plan-only mode", () => {
       const prompt = buildRunPrompt({
         labId: "lab_1234abcd",

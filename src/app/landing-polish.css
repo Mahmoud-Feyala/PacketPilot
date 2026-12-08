@@ -212,7 +212,7 @@
   border: 1px solid #292f37;
   border-radius: 10px;
   background: #151a20;
-  color: #d6aa68;
+  color: var(--accent-text);
   font-size: 7px;
   font-weight: 650;
   line-height: 1.35;
@@ -871,7 +871,7 @@
   gap: 8px;
   border-color: #343c43;
   background: #11161b;
-  color: #c9a971;
+  color: var(--accent-text);
   font-size: 9px;
   letter-spacing: 0.1em;
 }
@@ -996,7 +996,7 @@
   border-color: #3a4249;
   border-radius: 7px;
   background: #181e23;
-  color: #d7b575;
+  color: var(--accent-text);
 }
 
 .feature-card h3 {
@@ -1011,7 +1011,7 @@
 .solution-card p,
 .faq details p {
   color: var(--landing-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -1064,7 +1064,7 @@
 
 .steps-grid p {
   margin: 0;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .protocol-section {
@@ -1183,7 +1183,7 @@
 
 .faq summary::after {
   flex: none;
-  color: #c8a667;
+  color: var(--accent-text);
   content: "+";
   font-size: 18px;
   font-weight: 400;
@@ -1434,6 +1434,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   filter: saturate(0.72) brightness(0.78);
   transition:
     filter 300ms ease,
@@ -1878,7 +1879,7 @@
 
 .topology-device > svg {
   flex: none;
-  color: #d5b477;
+  color: var(--accent-text);
   stroke-width: 1.7;
 }
 
@@ -1968,7 +1969,7 @@
 
 .feature-card {
   height: 100%;
-  min-height: 206px;
+  min-height: 184px;
   display: flex;
   flex-direction: column;
 }
@@ -1994,7 +1995,7 @@
 
 .steps-grid article,
 .steps-grid article + article {
-  min-height: 162px;
+  min-height: 140px;
   padding: 18px 10px 0 0;
   border: 0;
   background: transparent;
@@ -2008,7 +2009,7 @@
   justify-content: center;
   border: 1px solid #3c444b;
   border-radius: 5px;
-  color: #d3b374;
+  color: var(--accent-text);
   font-size: 9px;
 }
 
@@ -2052,8 +2053,8 @@
 }
 
 .protocol-card li {
-  color: #9da7b0;
-  font-size: 10px;
+  color: #aeb8c2;
+  font-size: 11.5px;
   line-height: 1.6;
 }
 

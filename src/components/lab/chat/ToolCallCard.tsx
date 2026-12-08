@@ -2,7 +2,7 @@
 
 import { Check, ChevronRight, Loader2, Wrench, X } from "lucide-react";
 import { en } from "@/lib/i18n/en";
-import type { ToolCall } from "@/lib/workspace/tools";
+import { toolDisplayName, type ToolCall } from "@/lib/workspace/tools";
 
 export function ToolCallCard({ call }: { call: ToolCall }) {
   const stateLabel =
@@ -17,7 +17,7 @@ export function ToolCallCard({ call }: { call: ToolCall }) {
       <summary>
         <ChevronRight size={13} className="ws-tool-chevron" />
         <Wrench size={13} className="ws-tool-icon" />
-        <code>{call.name}</code>
+        <code title={call.name}>{toolDisplayName(call.name)}</code>
         <span className="ws-tool-state">
           {call.status === "ok" ? (
             <Check size={12} />

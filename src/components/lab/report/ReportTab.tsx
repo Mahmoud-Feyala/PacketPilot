@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Printer } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { useLab } from "../lab-context";
 import { toast } from "@/lib/workspace/toast";
 import { markdownToHtml } from "@/lib/workspace/markdown";
+import { printLabReport } from "@/lib/workspace/print";
 import { cleanTitle } from "@/lib/lab/format";
 
 export function ReportTab() {
   const { lab, refresh } = useLab();
   const [markdown, setMarkdown] = useState("");
   const [busy, setBusy] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  const printFrame = useRef<HTMLIFrameElement | null>(null);
 
   const generate = async () => {
     if (!lab) return;
@@ -36,13 +39,14 @@ export function ReportTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lab?.id]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (new URLSearchParams(window.location.search).get("print") !== "1") return;
-    if (!markdown) return;
-    const timer = window.setTimeout(() => window.print(), 400);
-    return () => window.clearTimeout(timer);
-  }, [markdown]);
+  // Drop the hidden print frame when leaving the tab.
+  useEffect(
+    () => () => {
+      printFrame.current?.remove();
+      printFrame.current = null;
+    },
+    [],
+  );
 
   const html = useMemo(
     () =>
@@ -61,6 +65,23 @@ export function ReportTab() {
       document.title = previous;
     };
   }, [lab]);
+
+  /**
+   * Print the standalone report document in a hidden frame instead of printing
+   * the workspace. Browser print rules over a live app page are unreliable
+   * (blank sheets, chrome on the page), and this document carries its own A4
+   * styles, so the PDF is the same everywhere.
+   */
+  const printReport = () => {
+    if (!lab || !markdown || printing) return;
+    setPrinting(true);
+    printFrame.current?.remove();
+    printFrame.current = printLabReport(lab.id, en.report.savePdf, () => {
+      // The document calls print() itself once its screenshots decode.
+      window.setTimeout(() => setPrinting(false), 1200);
+    });
+    toast(en.report.pdfHint);
+  };
 
   const download = () => {
     if (!lab) return;
@@ -86,11 +107,11 @@ export function ReportTab() {
               type="button"
               className="ws-btn"
               data-size="sm"
-              disabled={!markdown}
-              onClick={() => window.print()}
+              disabled={!markdown || printing}
+              onClick={() => printReport()}
             >
               <Printer size={13} />
-              {en.report.savePdf}
+              {printing ? en.report.preparingPdf : en.report.savePdf}
             </button>
             <button type="button" className="ws-btn" data-size="sm" onClick={download} disabled={!markdown}>
               <Download size={13} />
@@ -98,8 +119,8 @@ export function ReportTab() {
             </button>
           </div>
 
-          <article id="report-print-area" className="ws-report-doc">
-            <header className="ws-report-print-head">
+          <article className="ws-report-doc">
+            <header className="ws-report-head">
               <span>PacketPilot</span>
               <span>{lab?.id ?? ""}</span>
             </header>

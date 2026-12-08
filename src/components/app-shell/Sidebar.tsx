@@ -247,6 +247,27 @@ export function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+
+  // ⌘/Ctrl + K jumps to lab search from anywhere in the shell.
+  useEffect(() => {
+    const focusSearch = () => {
+      search.current?.focus();
+      search.current?.select();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      if (rail) {
+        onToggleRail();
+        window.setTimeout(focusSearch, 60);
+      } else {
+        focusSearch();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [rail, onToggleRail]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -289,8 +310,10 @@ export function Sidebar({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            ref={search}
             placeholder={en.workspace.nav.search}
             aria-label={en.workspace.nav.search}
+            title={en.workspace.nav.searchHint}
           />
         </label>
 

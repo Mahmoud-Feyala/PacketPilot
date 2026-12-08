@@ -1307,8 +1307,22 @@
   overflow: hidden;
 }
 
-.ws-report-print-head {
-  display: none;
+.ws-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ws-report-head span:first-child {
+  color: var(--text);
 }
 
 .ws-report-body {
@@ -1785,6 +1799,22 @@
 .ws-summary-mode {
   color: var(--muted);
   font-size: 11px;
+}
+
+.ws-summary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ws-summary-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .ws-summary-metrics {

@@ -18,6 +18,7 @@ export const en = {
       "Describe the network you need. Review a structured topology, then use your local OpenCode connection to build and verify it in Packet Tracer.",
     explore: "See how it works",
     modelNote: "The configured model is read from OpenCode at runtime.",
+    modelUnavailable: "OpenCode is offline, so the configured model could not be read.",
     previewStatus: "Illustrative topology",
     previewTitle: "Example network",
     previewRequest: "2 LANs · DHCP · OSPF",
@@ -485,6 +486,7 @@ export const en = {
       expand: "Expand sidebar",
       demo: "Demo",
       newChat: "New chat",
+      searchHint: "Search labs (Ctrl/⌘ + K)",
       recents: "Recent labs",
       noLabs: "No labs yet",
       noLabsHint: "Describe a network and generate a plan. It will appear here.",
@@ -584,6 +586,7 @@ export const en = {
         planNote: "Plan only",
         notes: "Needs your attention",
         details: "Run details",
+        openReport: "Open report",
         metrics: {
           devices: "Devices",
           links: "Links",

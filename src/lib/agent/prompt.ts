@@ -26,6 +26,19 @@ LAB: ${input.labId}
 REQUEST:
 ${input.request.trim()}
 
+THE REQUEST IS THE WHOLE SPEC. Build exactly what it asks for and nothing else.
+- Never add a device, interface, subnet, VLAN, service, DHCP pool, server or
+  wireless feature the REQUEST did not ask for.
+- If the REQUEST lists static addresses, or says "assign IP addresses" without
+  asking for DHCP, the addressing is static: every PC and laptop gets a fixed
+  address and gateway, and dhcp is false. Turn DHCP on only when the REQUEST
+  explicitly mentions DHCP or dynamic addressing.
+- If the REQUEST gives counts (for example "4 PCs on each switch"), those counts
+  are mandatory: every network gets exactly that many devices.
+- If a tool result does not match the REQUEST, fix the plan to match the
+  REQUEST. Never leave the mismatch in place and never describe it away.
+- Do not add extra explanation, suggestions or "improvements" to the summary.
+
 Follow these steps in order. Call one tool at a time. Do not skip a step.
 
 1. Call packet-tracer_pt_bridge_status.
@@ -41,19 +54,32 @@ Follow these steps in order. Call one tool at a time. Do not skip a step.
    access_points, has_wan, dhcp, routing, router_model, switch_model.
    Counts come from the REQUEST. Defaults: routers 1, pcs_per_lan 2,
    switches_per_router 1, servers 0, access_points 0, has_wan false,
-   dhcp true, routing "static", router_model "2911",
+   dhcp false, routing "static", router_model "2911",
    switch_model "2960-24TT".
    Do not pass any other key. Unknown keys are ignored silently.
-   Check the returned device counts against the REQUEST before continuing.
+   Leave DHCP off unless the REQUEST asks for DHCP or dynamic addressing.
 
-4. If the REQUEST names a subnet (for example 192.168.50.0/24), the planner
-   still returns its own 192.168.0.0/24 addresses because pt_plan_topology has
-   no subnet argument. Rewrite the plan's interface addresses, gateways and
-   DHCP pool network/mask/gateway to the requested subnet, keeping the same
-   host numbers. Do not add or remove devices. Then call
-   packet-tracer_pt_validate_plan with the plan object under the key plan_json.
-   If it is invalid, fix only the reported errors and validate again, at most
-   twice.
+4. Check the returned plan against the REQUEST before continuing. The plan is
+   the truth for the rest of the run, so it has to be correct now:
+   - Device counts must match the REQUEST exactly. If the planner returns fewer
+     PCs than requested (for example 4 PCs in total when the REQUEST wants
+     4 per switch), add the missing devices to the plan JSON with the catalog
+     models and ports from step 2, spread across every network the REQUEST
+     describes. Never leave a switch or LAN empty. Do not remove devices the
+     planner returned and do not exceed the requested counts.
+   - Assign the addresses the REQUEST describes. When the REQUEST names a
+     subnet, rewrite every interface address, gateway and static route from the
+     planner's 192.168.0.0/24 default into that subnet, keeping the same host
+     numbers on each network.
+   - When addressing is static, give every PC, laptop, printer and server a
+     fixed address and gateway, and remove any DHCP pool from the plan instead
+     of relying on it during deploy.
+   - Do not add devices, interfaces or services beyond what the REQUEST asks
+     for, even if the plan would be "more complete" with them.
+
+   Then call packet-tracer_pt_validate_plan with the plan object under the key
+   plan_json. If it is invalid, fix only the reported errors and validate again,
+   at most twice.
 
 5. After a successful validation, call packet-tracer_pt_generate_configs with
    the validated plan under plan_json. This produces reference CLI configs; it
@@ -65,8 +91,11 @@ Follow these steps in order. Call one tool at a time. Do not skip a step.
    plan_json.
 
 8. Deploy mode: call packet-tracer_pt_verify_connectivity with
-   from_device = the first PC name and to_ip = the second PC address without
-   the /prefix. Then call packet-tracer_pt_health_check.
+   from_device = the first PC name and to_ip = the exact plan address (without
+   the /prefix) of a PC on the other network, chosen by the plan — not by a
+   lease. If the tool reports a different address than the plan gives the
+   device you asked for, stop and report the mismatch instead of testing
+   whatever address answered. Then call packet-tracer_pt_health_check.
 
 9. After a verified deployment, for every router and switch in the plan, call
    packet-tracer_pt_cli with device set to that exact device name and
@@ -84,8 +113,10 @@ Follow these steps in order. Call one tool at a time. Do not skip a step.
 
 ${projectSaveStep}
 
-${finalStep}. Reply with a short summary. Quote only text returned by tools. Never claim
-   success without the tool result that proves it.`;
+${finalStep}. Reply with a short summary of what was built and verified. Quote only
+   text returned by tools. Never claim success without the tool result that
+   proves it. Do not propose extra devices or services. If any part of the
+   REQUEST could not be built or verified, say so in one line.`;
 }
 
 export function buildStatusPrompt(): string {

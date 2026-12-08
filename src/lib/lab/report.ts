@@ -6,10 +6,10 @@ import { COVERAGE_LABEL } from "./status";
 import {
   assessLab,
   canonicalProject,
-  filterConfiguration,
   preferredConfigurations,
   type CoverageEntry,
 } from "./requirements";
+import { configurationText } from "../workspace/files";
 
 function tableCell(value: string): string {
   return value.replace(/\r?\n/g, " ").replace(/\|/g, "\\|");
@@ -162,7 +162,7 @@ export function buildReport(lab: Lab): string {
     );
     lines.push("");
     lines.push("```text");
-    lines.push(formatConfigurationForReport(configuration.text, configuration.source));
+    lines.push(configurationText(configuration));
     lines.push("```");
     lines.push("");
     const configurationScreenshot = screenshots.find(
@@ -263,8 +263,4 @@ export function buildReport(lab: Lab): string {
   );
   lines.push("");
   return lines.join("\n");
-}
-
-function formatConfigurationForReport(text: string, source: string): string {
-  return source === "running" ? filterConfiguration(text) : text.trim();
 }

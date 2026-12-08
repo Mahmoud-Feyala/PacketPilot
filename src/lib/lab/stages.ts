@@ -35,20 +35,30 @@ export type StageInput = {
   events?: ReadonlyArray<Pick<UiEvent, "type" | "tool">>;
 };
 
-const STAGE_TOOLS: Record<StageId, RegExp> = {
-  connect: /^pt_bridge_status$/,
-  plan: /^pt_(plan_topology|full_build)$/,
-  validate: /^pt_validate_plan$/,
-  deploy: /^pt_live_deploy$/,
-  verify: /^pt_(verify_connectivity|health_check)$/,
+/**
+ * Tool names arrive prefixed with their MCP server (`packet-tracer_pt_deploy`),
+ * so stages match on the suffix. An anchored `/^pt_/` test silently failed on
+ * every real run, which left the stepper stuck on "Plan" while validate and
+ * deploy had already finished.
+ */
+const STAGE_TOOLS: Record<StageId, string[]> = {
+  connect: ["pt_bridge_status"],
+  plan: ["pt_plan_topology", "pt_full_build"],
+  validate: ["pt_validate_plan"],
+  deploy: ["pt_live_deploy"],
+  verify: ["pt_verify_connectivity", "pt_health_check"],
 };
+
+function matchesStage(id: StageId, tool: string): boolean {
+  return STAGE_TOOLS[id].some((suffix) => tool === suffix || tool.endsWith(`_${suffix}`));
+}
 
 function toolResults(events: StageInput["events"]): Map<StageId, ToolResult[]> {
   const results = new Map<StageId, ToolResult[]>();
   for (const event of events ?? []) {
     if (event.type !== "tool.ok" && event.type !== "tool.error") continue;
     for (const id of STAGE_IDS) {
-      if (!event.tool || !STAGE_TOOLS[id].test(event.tool)) continue;
+      if (!event.tool || !matchesStage(id, event.tool)) continue;
       const list = results.get(id) ?? [];
       list.push({ ok: event.type === "tool.ok" });
       results.set(id, list);
@@ -57,10 +67,10 @@ function toolResults(events: StageInput["events"]): Map<StageId, ToolResult[]> {
   return results;
 }
 
-/** A failed tool result wins over an earlier success. */
+/** The latest result wins, so a successful retry clears an earlier failure. */
 function toolState(results: ToolResult[] | undefined): StageState | null {
   if (!results || results.length === 0) return null;
-  return results.some((result) => !result.ok) ? "failed" : "done";
+  return results[results.length - 1].ok ? "done" : "failed";
 }
 
 function checkState(check: { ok: boolean } | undefined): StageState | null {
@@ -69,28 +79,36 @@ function checkState(check: { ok: boolean } | undefined): StageState | null {
 }
 
 /**
- * The saved checks describe the last completed run; live tool events describe
- * the current one. Checks come first because they are proof, events fall back
- * while the finalize pass has not written the checks yet.
+ * While a run is live, only its own tool events describe progress; saved
+ * checks still belong to the previous completed run. Once the run stops, the
+ * saved checks are the proof and live events are the fallback for anything
+ * the finalise pass did not record.
  */
 export function runStages(input: StageInput): RunStage[] {
   const tools = toolResults(input.events);
+  const resolve = (check: StageState | null, id: StageId): StageState => {
+    const live = toolState(tools.get(id));
+    if (input.running) return live ?? "pending";
+    return check ?? live ?? "pending";
+  };
   const status: Record<StageId, StageState> = {
-    connect: checkState(input.checks?.bridge) ?? toolState(tools.get("connect")) ?? "pending",
+    connect: resolve(checkState(input.checks?.bridge), "connect"),
     plan: "pending",
-    validate: checkState(input.checks?.validation) ?? toolState(tools.get("validate")) ?? "pending",
+    validate: resolve(checkState(input.checks?.validation), "validate"),
     deploy: "pending",
     verify: "pending",
   };
 
-  status.plan = input.hasPlan ? "done" : (toolState(tools.get("plan")) ?? "pending");
+  // A tool result from this run beats a plan left over from a previous one.
+  status.plan = input.running
+    ? (toolState(tools.get("plan")) ?? "pending")
+    : (toolState(tools.get("plan")) ?? (input.hasPlan ? "done" : "pending"));
 
   if (input.mode === "plan") {
     status.deploy = "skipped";
     status.verify = "skipped";
   } else {
-    status.deploy =
-      checkState(input.checks?.deploy) ?? toolState(tools.get("deploy")) ?? "pending";
+    status.deploy = resolve(checkState(input.checks?.deploy), "deploy");
 
     const connectivity = checkState(input.checks?.connectivity);
     const health = checkState(input.checks?.health);
@@ -100,7 +118,9 @@ export function runStages(input: StageInput): RunStage[] {
         : connectivity === "done" || health === "done"
           ? "done"
           : null;
-    status.verify = verifyCheck ?? toolState(tools.get("verify")) ?? "pending";
+    status.verify = input.running
+      ? (toolState(tools.get("verify")) ?? "pending")
+      : (verifyCheck ?? toolState(tools.get("verify")) ?? "pending");
   }
 
   const stages: RunStage[] = STAGE_IDS.map((id) => ({ id, state: status[id] }));

@@ -10,6 +10,12 @@ import type { UiEvent } from "@/lib/lab/schema";
 
 export type ToolStatus = "running" | "ok" | "error";
 
+/** The short tool name shown on a card: `packet-tracer_pt_deploy` -> `pt_deploy`. */
+export function toolDisplayName(name: string): string {
+  const marker = name.indexOf("_pt_");
+  return marker >= 0 ? name.slice(marker + 1) : name;
+}
+
 export type ToolCall = {
   id: string;
   name: string;
@@ -55,8 +61,8 @@ export function toolCalls(events: ReadonlyArray<UiEvent>): ToolCall[] {
   return [...calls.values()];
 }
 
-/** Tool calls from the most recent run only. */
-export function latestRunCalls(events: ReadonlyArray<UiEvent>): ToolCall[] {
+/** Events from the most recent run only; earlier runs must not drive the stepper. */
+export function latestRunEvents(events: ReadonlyArray<UiEvent>): UiEvent[] {
   let start = 0;
   for (let index = events.length - 1; index >= 0; index -= 1) {
     if (events[index].type === "run.start") {
@@ -64,5 +70,10 @@ export function latestRunCalls(events: ReadonlyArray<UiEvent>): ToolCall[] {
       break;
     }
   }
-  return toolCalls(events.slice(start));
+  return events.slice(start);
+}
+
+/** Tool calls from the most recent run only. */
+export function latestRunCalls(events: ReadonlyArray<UiEvent>): ToolCall[] {
+  return toolCalls(latestRunEvents(events));
 }

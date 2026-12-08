@@ -127,6 +127,40 @@ describe("runStages", () => {
     expect(currentStage(runStages(input))).toBe("plan");
   });
 
+  it("lets a successful retry clear an earlier tool failure", () => {
+    const input: StageInput = {
+      ...base,
+      mode: "deploy",
+      events: [
+        { type: "tool.error", tool: "packet-tracer_pt_validate_plan" },
+        { type: "tool.ok", tool: "packet-tracer_pt_validate_plan" },
+      ],
+    };
+    expect(states(input).validate).toBe("done");
+  });
+
+  it("ignores saved checks from a previous run while a new run is live", () => {
+    const input: StageInput = {
+      ...base,
+      mode: "deploy",
+      hasPlan: true,
+      checks: {
+        bridge: check(true),
+        validation: check(true),
+        deploy: check(true),
+        connectivity: check(true),
+      },
+      events: [],
+    };
+    expect(states(input)).toMatchObject({
+      connect: "active",
+      plan: "pending",
+      validate: "pending",
+      deploy: "pending",
+      verify: "pending",
+    });
+  });
+
   it("uses live tool results before the final checks are written", () => {
     const input: StageInput = {
       ...base,
@@ -169,5 +203,37 @@ describe("currentStage", () => {
       checks: { bridge: check(true), validation: check(true) },
     };
     expect(currentStage(runStages(input))).toBeNull();
+  });
+
+  it("matches tools that carry their MCP server prefix", () => {
+    // Real event streams name tools `packet-tracer_pt_*`, so an anchored match
+    // left the stepper on "Plan" while validate and deploy had finished.
+    const input: StageInput = {
+      ...base,
+      mode: "deploy",
+      events: [
+        { type: "tool.ok", tool: "packet-tracer_pt_bridge_status" },
+        { type: "tool.ok", tool: "packet-tracer_pt_plan_topology" },
+        { type: "tool.ok", tool: "packet-tracer_pt_validate_plan" },
+        { type: "tool.ok", tool: "packet-tracer_pt_live_deploy" },
+      ],
+    };
+    const stages = states(input);
+    expect(stages).toMatchObject({
+      connect: "done",
+      plan: "done",
+      validate: "done",
+      deploy: "done",
+      verify: "active",
+    });
+    expect(currentStage(runStages(input))).toBe("verify");
+  });
+
+  it("does not mistake a prefixed prefix-only tool for a stage tool", () => {
+    const input: StageInput = {
+      ...base,
+      events: [{ type: "tool.ok", tool: "packet-tracer_pt_plan_topology_preview" }],
+    };
+    expect(states(input)).toMatchObject({ connect: "active", plan: "pending" });
   });
 });

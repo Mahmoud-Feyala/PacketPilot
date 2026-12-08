@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, ChevronRight, CircleAlert } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, ArrowRight, CheckCircle2, ChevronRight, CircleAlert } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import type { Lab } from "@/lib/lab/schema";
 import { labStats, pingMatrix } from "@/lib/lab/requirements";
@@ -52,6 +53,11 @@ export function RunSummary({ lab }: { lab: Lab }) {
         {lab.mode === "plan" ? (
           <span className="ws-summary-mode">{en.workspace.chat.summary.planNote}</span>
         ) : null}
+        <span className="ws-spacer" />
+        <Link className="ws-summary-link" href={`/app/labs/${lab.id}/report`}>
+          {en.workspace.chat.summary.openReport}
+          <ArrowRight size={12} />
+        </Link>
       </header>
 
       <dl className="ws-summary-metrics">

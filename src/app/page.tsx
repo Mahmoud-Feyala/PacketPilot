@@ -22,17 +22,18 @@ import { useScrollReveal } from "@/components/marketing/useScrollReveal";
 
 export default function LandingPage() {
   const l = en.landing;
-  const { modelLabel } = useRuntimeConfig();
+  const { config, modelLabel } = useRuntimeConfig();
+  const modelAvailable = Boolean(config?.model?.available);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const rootRef = useScrollReveal<HTMLElement>();
   return (
     <main className="landing" ref={rootRef}>
       <header className="landing-nav">
-        <a className="brand" href="#top" aria-label={`${PRODUCT_NAME} home`}>
+        <a className="brand" href="#top" aria-label={en.marketing.home}>
           <span className="brand-mark"><Network size={18} /></span>
           <span>{PRODUCT_NAME}</span>
         </a>
-        <nav aria-label="Primary navigation">
+        <nav aria-label={en.marketing.primaryNavigation}>
           <a href="#product">{l.product}</a><a href="#protocols">{l.resources}</a>
           <Link href="/how-it-works">{l.pricing}</Link>
           <Link href="/about">{l.enterprise}</Link><a href="#about">{l.contact}</a>
@@ -49,7 +50,7 @@ export default function LandingPage() {
           {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
         {mobileNavOpen ? (
-          <nav id="mobile-primary-navigation" className="mobile-primary-navigation" aria-label="Mobile primary navigation">
+          <nav id="mobile-primary-navigation" className="mobile-primary-navigation" aria-label={en.marketing.mobileNavigation}>
             {[
               [l.product, "#product"],
               [l.resources, "#protocols"],
@@ -73,7 +74,10 @@ export default function LandingPage() {
             <Link className="primary-btn hero-primary" href="/login">{l.tryFree} <ArrowRight size={16} /></Link>
             <a className="secondary-btn" href="#how">{l.explore}</a>
           </div>
-          <p className="hero-model">{l.modelNote}</p>
+          <p className="hero-model">
+            <CheckCircle2 size={13} />
+            {modelAvailable ? `${en.workspace.newLab.model}: ${modelLabel}` : l.modelNote}
+          </p>
         </div>
         <div className="hero-product" id="product">
           <div className="topology-preview">
@@ -152,9 +156,9 @@ export default function LandingPage() {
             <summary>{question}</summary>
             <p>
               {answer ||
-                (modelLabel === "Model unavailable"
-                  ? "OpenCode is offline, so the configured model could not be read."
-                  : `OpenCode is configured with ${modelLabel}.`)}
+                (modelAvailable
+                  ? `${en.workspace.newLab.model}: ${modelLabel}.`
+                  : l.modelUnavailable)}
             </p>
           </details>
         ))}

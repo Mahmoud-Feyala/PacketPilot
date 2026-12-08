@@ -258,8 +258,9 @@ describe("buildReport on the recorded small-office lab", () => {
     expect(markdown).toContain("67.4 KB");
   });
 
-  it("filters the CLI transcript out of the device configuration", () => {
-    expect(markdown).toContain("Building configuration...");
+  it("filters the CLI transcript and banner out of the device configuration", () => {
+    // The report shows what the device printed, not the console preamble.
+    expect(markdown).not.toContain("Building configuration...");
     expect(markdown).not.toContain("> enable    [ok]");
     expect(markdown).not.toContain("2 command(s)");
   });

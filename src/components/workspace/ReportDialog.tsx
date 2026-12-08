@@ -16,6 +16,8 @@ import { buildGraph } from "@/lib/topology/graph";
 import { isNetworkDevice, planCounts, type Plan } from "@/lib/plan/schema";
 import { ipTable } from "@/lib/plan/ip";
 import type { Lab } from "@/lib/lab/schema";
+import { printLabReport } from "@/lib/workspace/print";
+import { toast } from "@/lib/workspace/toast";
 
 function TopologyFigure({ plan }: { plan: Plan }) {
   const devices = plan.devices.filter(isNetworkDevice);
@@ -154,29 +156,14 @@ export function ReportDialog({
   const [printing, setPrinting] = useState(false);
   if (!open) return null;
 
-  const print = async () => {
+  const print = () => {
     if (!lab) return;
     setPrinting(true);
-    const images = Array.from(
-      document.querySelectorAll<HTMLImageElement>("#report-print-area img"),
-    );
-    await Promise.all(
-      images.map(
-        (image) =>
-          new Promise<void>((resolve) => {
-            if (image.complete) {
-              resolve();
-              return;
-            }
-            image.addEventListener("load", () => resolve(), { once: true });
-            image.addEventListener("error", () => resolve(), { once: true });
-            window.setTimeout(resolve, 5_000);
-          }),
-      ),
-    );
-    window.addEventListener("afterprint", () => setPrinting(false), { once: true });
-    window.print();
-    window.setTimeout(() => setPrinting(false), 1_000);
+    // Same standalone document as the Report tab: reliable A4 output instead
+    // of @media print rules over this dialog.
+    printLabReport(lab.id, en.report.savePdf);
+    toast(en.report.pdfHint);
+    window.setTimeout(() => setPrinting(false), 1200);
   };
 
   const download = () => {
@@ -210,7 +197,7 @@ export function ReportDialog({
             </div>
           </div>
           <span className="spacer" />
-          <button type="button" className="btn btn-sm" onClick={() => void print()} disabled={!lab || loading || printing}>
+          <button type="button" className="btn btn-sm" onClick={() => print()} disabled={!lab || loading || printing}>
             <Printer size={13} />
             {printing ? en.report.preparingPdf : en.report.savePdf}
           </button>

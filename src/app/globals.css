@@ -1727,15 +1727,7 @@ textarea {
   .studio-chat,
   .overlay,
   .dialog,
-  .dialog-body,
-  .ws-frame,
-  .ws-main,
-  .ws-lab,
-  .ws-lab-body,
-  .ws-lab-pane,
-  .ws-content,
-  .ws-report,
-  .ws-report-inner {
+  .dialog-body {
     position: static !important;
     display: block !important;
     width: auto !important;
@@ -1746,20 +1738,6 @@ textarea {
     border: 0 !important;
     box-shadow: none !important;
     background: transparent !important;
-  }
-
-  /* Chrome is removed from the flow, not just hidden: visibility alone leaves
-     its height behind and pushes the report down the first page. */
-  .ws-sidebar,
-  .ws-topbar,
-  .ws-tabs,
-  .ws-actions,
-  .ws-toast,
-  .ws-composer-wrap,
-  .ws-context,
-  .ws-jump,
-  .ws-report > .ws-report-inner > .ws-actions {
-    display: none !important;
   }
 
   body * {
@@ -1791,115 +1769,6 @@ textarea {
     color: #111827 !important;
     page-break-after: avoid;
     break-after: avoid-page;
-  }
-
-  #report-print-area .ws-report-print-head {
-    display: flex !important;
-    justify-content: space-between;
-    padding-bottom: 8pt;
-    margin-bottom: 12pt;
-    border-bottom: 1px solid #d8dee7;
-    color: #5b6775 !important;
-    font-size: 8pt !important;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  #report-print-area .ws-report-print-head span:first-child {
-    font-weight: 700;
-  }
-
-  #report-print-area .ws-report-body {
-    padding: 0 !important;
-    border: 0 !important;
-    background: #fff !important;
-    color: #17202b !important;
-    font-size: 10pt !important;
-    line-height: 1.55 !important;
-  }
-
-  #report-print-area .ws-report-body h1 {
-    margin: 0 0 10pt !important;
-    font-size: 20pt !important;
-  }
-
-  #report-print-area .ws-report-body h2 {
-    margin: 16pt 0 6pt !important;
-    padding-bottom: 3pt !important;
-    border-bottom: 1px solid #dfe4ea !important;
-    font-size: 13pt !important;
-  }
-
-  #report-print-area .ws-report-body h3 {
-    margin: 11pt 0 4pt !important;
-    font-size: 11pt !important;
-  }
-
-  #report-print-area .ws-report-body p,
-  #report-print-area .ws-report-body li {
-    color: #26313d !important;
-    font-size: 10pt !important;
-  }
-
-  #report-print-area .ws-report-body pre {
-    padding: 6pt 8pt !important;
-    border: 1px solid #e0e5ec !important;
-    background: #f7f8fa !important;
-    color: #17202b !important;
-    font-size: 8.5pt !important;
-    line-height: 1.45 !important;
-    white-space: pre-wrap !important;
-    overflow-wrap: anywhere;
-    page-break-inside: avoid;
-  }
-
-  #report-print-area .ws-report-body code {
-    background: #f1f3f6 !important;
-    color: #17202b !important;
-    font-size: 9pt !important;
-  }
-
-  #report-print-area .ws-md-table {
-    overflow: visible !important;
-  }
-
-  #report-print-area .ws-report-body table {
-    width: 100% !important;
-    font-size: 8.5pt !important;
-    page-break-inside: auto;
-  }
-
-  #report-print-area .ws-report-body th,
-  #report-print-area .ws-report-body td {
-    padding: 3pt 5pt !important;
-    border: 1px solid #cbd3dd !important;
-    color: #26313d !important;
-  }
-
-  #report-print-area .ws-report-body th {
-    background: #f1f3f6 !important;
-    color: #111827 !important;
-  }
-
-  #report-print-area .ws-report-body tr {
-    page-break-inside: avoid;
-  }
-
-  #report-print-area .ws-report-body img {
-    max-width: 100% !important;
-    max-height: 105mm !important;
-    border: 1px solid #dfe4ea !important;
-    object-fit: contain;
-    page-break-inside: avoid;
-  }
-
-  #report-print-area .ws-report-body figure {
-    page-break-inside: avoid;
-  }
-
-  #report-print-area .ws-report-body blockquote {
-    border-left: 3px solid #9aa7b8 !important;
-    background: #f5f6f8 !important;
   }
 
   #report-print-area h1 {

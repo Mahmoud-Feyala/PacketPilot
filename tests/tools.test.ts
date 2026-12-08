@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import type { UiEvent } from "../src/lib/lab/schema";
-import { latestRunCalls, toolCalls } from "../src/lib/workspace/tools";
+import { latestRunCalls, latestRunEvents, toolCalls, toolDisplayName } from "../src/lib/workspace/tools";
 
 const at = (seq: number, type: UiEvent["type"], rest: Partial<UiEvent> = {}): UiEvent => ({
   seq,
   at: 1_000 + seq,
   type,
   ...rest,
+});
+
+describe("toolDisplayName", () => {
+  it("drops the MCP server prefix but keeps the pt_ tool name", () => {
+    expect(toolDisplayName("packet-tracer_pt_live_deploy")).toBe("pt_live_deploy");
+    expect(toolDisplayName("pt_cli")).toBe("pt_cli");
+    expect(toolDisplayName("some_other_tool")).toBe("some_other_tool");
+  });
 });
 
 describe("toolCalls", () => {
@@ -56,6 +64,17 @@ describe("toolCalls", () => {
       ["a", "ok"],
       ["b", "running"],
     ]);
+  });
+});
+
+describe("latestRunEvents", () => {
+  it("returns only the current run so stale tool results cannot drive the stepper", () => {
+    const events: UiEvent[] = [
+      at(1, "tool.ok", { tool: "packet-tracer_pt_live_deploy" }),
+      at(2, "run.start"),
+      at(3, "tool.start", { tool: "packet-tracer_pt_bridge_status" }),
+    ];
+    expect(latestRunEvents(events).map((event) => event.seq)).toEqual([2, 3]);
   });
 });
 

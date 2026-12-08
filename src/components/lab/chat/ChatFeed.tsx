@@ -10,7 +10,7 @@ import { en } from "@/lib/i18n/en";
 import type { Lab, UiEvent } from "@/lib/lab/schema";
 import { currentStage, runStages } from "@/lib/lab/stages";
 import { preferredConfigurations } from "@/lib/lab/requirements";
-import { latestRunCalls } from "@/lib/workspace/tools";
+import { latestRunCalls, latestRunEvents } from "@/lib/workspace/tools";
 import { splitRequest } from "@/lib/workspace/change";
 import { cleanTitle } from "@/lib/lab/format";
 
@@ -27,6 +27,7 @@ export function ChatFeed({
 }) {
   const { original, changes } = splitRequest(lab.prompt);
   const calls = latestRunCalls(events);
+  const runEvents = latestRunEvents(events);
   const configurations = preferredConfigurations(lab);
   const stages = runStages({
     mode: lab.mode,
@@ -34,7 +35,7 @@ export function ChatFeed({
     running,
     hasPlan: !running && Boolean(lab.plan),
     checks: lab.checks,
-    events,
+    events: runEvents,
   });
   const stage = currentStage(stages);
   const { scroller, atBottom, jumpToLatest } = useChatScroll([
