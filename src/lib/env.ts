@@ -10,5 +10,6 @@ export const ARTIFACTS_DIR = path.join(DATA_DIR, "artifacts");
 export const DEMO_DIR = path.join(DATA_DIR, "demo");
 
 export const AGENT_ID = "network-architect";
-export const MODEL_ID = "opencode/big-pickle";
+export const MODEL_ID = "deepseek-v4.1-flash-free";
+export const MODEL_PROVIDER_ID = "opencode";
 export const OPENCODE_VERSION_PREFIX = "2.";

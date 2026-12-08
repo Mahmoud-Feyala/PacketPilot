@@ -30,6 +30,8 @@ export function TopBar({
   checking,
   onCheck,
   onExport,
+  onPktExport,
+  exporting,
   onDemo,
 }: {
   lab: Lab | null;
@@ -38,6 +40,8 @@ export function TopBar({
   checking: boolean;
   onCheck: () => void;
   onExport: () => void;
+  onPktExport: () => void;
+  exporting: boolean;
   onDemo: () => void;
 }) {
   return (
@@ -77,7 +81,21 @@ export function TopBar({
           <RefreshCw size={12} className={checking ? "btn-spin" : undefined} />
           {checking ? en.topbar.checking : en.topbar.check}
         </button>
-        <button type="button" className="btn btn-sm" onClick={onExport} disabled={!lab}>
+        <button
+          type="button"
+          className="btn btn-sm btn-export"
+          onClick={onPktExport}
+          disabled={!lab || exporting || lab.status !== "deployed"}
+        >
+          <Download size={12} className={exporting ? "btn-spin" : undefined} />
+          {exporting ? en.exportPkt.running : en.exportPkt.idle}
+        </button>
+        <button
+          type="button"
+          className="btn btn-sm"
+          onClick={onExport}
+          disabled={!lab}
+        >
           <Download size={12} />
           {en.report.export}
         </button>

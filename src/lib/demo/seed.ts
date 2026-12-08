@@ -18,6 +18,8 @@ export async function createDemoLab(): Promise<Lab> {
     id,
     demo: true,
     status: "deployed",
+    summary:
+      "Recorded demo data only. It illustrates the report flow; no live Packet Tracer operation was run for this session.",
     createdAt: now,
     updatedAt: now,
   };

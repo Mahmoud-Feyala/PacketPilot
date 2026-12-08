@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { LABS_DIR, ARTIFACTS_DIR, DEMO_DIR } from "../env";
-import { LabSchema, LAB_ID, type Lab, type UiEvent } from "./schema";
+import { LabSchema, LAB_ID, type Artifact, type Lab, type UiEvent } from "./schema";
 
 export function newLabId(): string {
   return `lab_${randomBytes(4).toString("hex")}`;
@@ -78,6 +78,7 @@ export async function createLab(input: {
     plan: null,
     checks: {},
     artifacts: [],
+    configurations: [],
     notes: [],
     cancelRequested: false,
   };
@@ -121,28 +122,52 @@ export async function savePlanFile(id: string, plan: unknown): Promise<void> {
   );
 }
 
-export async function saveReportFile(id: string, markdown: string): Promise<void> {
-  await fs.writeFile(path.join(labDir(id), "report.md"), markdown, "utf8");
+/** Store the generated report inside the served artifact folder. */
+export async function saveReportArtifact(id: string, markdown: string): Promise<Artifact> {
+  const safeId = assertLabId(id);
+  const dir = path.join(labDir(safeId), "artifacts");
+  await fs.mkdir(dir, { recursive: true });
+  const file = "report.md";
+  await fs.writeFile(path.join(dir, file), markdown, "utf8");
+  return {
+    name: "Lab report (Markdown)",
+    file,
+    bytes: Buffer.byteLength(markdown, "utf8"),
+    at: Date.now(),
+    purpose: "other",
+  };
 }
 
 /** Resolve an artifact returned by the MCP inside this lab's artifact root. */
 export async function importArtifact(
   id: string,
   absolutePath: string,
-): Promise<{ name: string; file: string; bytes: number; at: number } | null> {
+  purpose?: "topology" | "connectivity" | "configuration" | "other",
+  device?: string,
+): Promise<{
+  name: string;
+  file: string;
+  bytes: number;
+  at: number;
+  purpose?: typeof purpose;
+  device?: string;
+} | null> {
   const safeId = assertLabId(id);
-  const root = path.resolve(ARTIFACTS_DIR, "labs", safeId);
+  const roots = [
+    path.resolve(ARTIFACTS_DIR, "labs", safeId),
+    path.resolve(ARTIFACTS_DIR, `labs_${safeId}`),
+  ];
   const source = path.resolve(absolutePath);
-  if (!source.startsWith(root + path.sep)) return null;
+  if (!roots.some((root) => source.startsWith(root + path.sep))) return null;
   const stat = await fs.stat(source).catch(() => null);
-  if (!stat?.isFile()) return null;
+  if (!stat?.isFile() || stat.size === 0) return null;
   const dir = labDir(safeId);
   const targetDir = path.join(dir, "artifacts");
   await fs.mkdir(targetDir, { recursive: true });
   const name = path.basename(source);
   const target = path.join(targetDir, name);
   await fs.copyFile(source, target);
-  return { name, file: name, bytes: stat.size, at: Date.now() };
+  return { name, file: name, bytes: stat.size, at: Date.now(), purpose, device };
 }
 
 export function resolveArtifactPath(id: string, file: string): string | null {

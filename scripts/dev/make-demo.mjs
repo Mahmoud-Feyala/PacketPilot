@@ -47,11 +47,12 @@ for (const line of lines) {
   const meta = event.part?.state?.metadata?.metadata?.toolCalls ?? [];
   const names = meta.map((call) => call.tool.split(".").pop());
   calls.push({ names, code, output: String(event.part?.state?.output ?? "") });
-  if (!plan && code.includes("const plan = {")) {
-    const start = code.indexOf("const plan = {") + "const plan = ".length;
-    const json = balanced(code, start);
-    // The spike code is a JS object literal with bare keys; evaluate it in an
-    // empty scope instead of installing a JSON5 dependency.
+  // Prefer the rich plan (model/category/CIDR interfaces) that the agent
+  // validated and deployed; earlier plan_topology calls use a simpler shape.
+  if (code.includes("const plan") && code.includes('"category"')) {
+    const start = code.indexOf("const plan");
+    const brace = code.indexOf("{", start);
+    const json = brace === -1 ? null : balanced(code, brace);
     if (json) plan = new Function(`return (${json});`)();
   }
 }

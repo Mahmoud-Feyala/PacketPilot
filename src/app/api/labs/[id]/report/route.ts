@@ -1,5 +1,5 @@
 import { buildReport } from "@/lib/lab/report";
-import { readLab, saveReportFile } from "@/lib/lab/store";
+import { readLab, saveReportArtifact, writeLab } from "@/lib/lab/store";
 import { LAB_ID } from "@/lib/lab/schema";
 import { errorMessage, fail, ok } from "@/lib/http";
 
@@ -16,8 +16,15 @@ export async function POST(_request: Request, { params }: Params) {
 
   try {
     const markdown = buildReport(lab);
-    await saveReportFile(id, markdown);
-    return ok({ markdown });
+    const artifact = await saveReportArtifact(id, markdown);
+    await writeLab({
+      ...lab,
+      artifacts: [
+        ...lab.artifacts.filter((item) => item.file !== artifact.file),
+        artifact,
+      ],
+    });
+    return ok({ markdown, artifact });
   } catch (error) {
     return fail(500, errorMessage(error));
   }

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./landing-polish.css";
+import "./workspace-polish.css";
 
 export const metadata: Metadata = {
-  title: "PacketPilot — Packet Tracer workbench",
+  title: "NetAI Studio — AI Cisco Packet Tracer Workbench",
   description:
-    "Design, deploy and verify Cisco Packet Tracer topologies from a local OpenCode agent.",
+    "Design, configure, validate and export Cisco Packet Tracer labs with an AI network engineer.",
 };
 
 const themeScript = `

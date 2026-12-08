@@ -21,11 +21,20 @@ import { buildStatusPrompt, buildRunPrompt } from "./prompt";
 import {
   buildChecks,
   collectTools,
+  extractConfigurations,
   extractPlan,
+  extractSavedProjectPath,
   firstFailedTool,
+  isBridgeConnected,
+  isDeploymentVerified,
+  isDuplicateNameFailure,
+  findTool,
+  isPlanValidated,
   lastAssistantText,
 } from "./extract";
 import { planCounts } from "../plan/schema";
+import { intToIpv4, parseCidr } from "../plan/ip";
+import { en } from "../i18n/en";
 
 type RunState = {
   sessionID: string;
@@ -33,6 +42,7 @@ type RunState = {
   cancelled: boolean;
   timedOut: boolean;
   names: Map<string, string>;
+  failure?: string;
 };
 
 const runs = new Map<string, RunState>();
@@ -104,8 +114,21 @@ function mapEvent(state: RunState, event: RawEvent): Omit<UiEvent, "seq" | "at">
       return { type: "run.start" };
     case "session.execution.succeeded":
       return { type: "run.ok" };
-    case "session.execution.failed":
-      return { type: "run.error", text: "Execution failed." };
+    case "session.execution.failed": {
+      const error = data.error as { message?: unknown } | string | undefined;
+      const message =
+        typeof error === "string"
+          ? error
+          : error &&
+              typeof error === "object" &&
+              typeof error.message === "string"
+            ? error.message
+            : typeof data.message === "string"
+              ? data.message
+            : en.errors.openCodeExecutionMissingMessage;
+      state.failure = excerpt(message);
+      return { type: "run.error", text: state.failure };
+    }
     case "session.execution.interrupted":
       return { type: "run.cancelled" };
     case "session.text.delta":
@@ -115,6 +138,31 @@ function mapEvent(state: RunState, event: RawEvent): Omit<UiEvent, "seq" | "at">
       const name = String(data.name ?? "tool");
       state.names.set(callId, name);
       return { type: "tool.start", tool: name, detail: callId };
+    }
+    case "session.tool.called": {
+      const callId = String(data.id ?? "");
+      const input = data.input;
+      return {
+        type: "tool.input",
+        tool: toolNameLookup(state, callId),
+        detail: callId,
+        text:
+          input && typeof input === "object"
+            ? excerpt(JSON.stringify(input, null, 2), 2_400)
+            : "",
+      };
+    }
+    case "session.tool.progress": {
+      const progress = data.metadata;
+      return {
+        type: "tool.progress",
+        tool: toolNameLookup(state, String(data.id ?? "")),
+        detail: String(data.id ?? ""),
+        text:
+          progress && typeof progress === "object"
+            ? excerpt(JSON.stringify(progress, null, 2), 1_200)
+            : String(progress ?? ""),
+      };
     }
     case "session.tool.success": {
       const callId = String(data.id ?? "");
@@ -144,6 +192,48 @@ function mapEvent(state: RunState, event: RawEvent): Omit<UiEvent, "seq" | "at">
     default:
       return null;
   }
+}
+
+/** Keep the topology and device configurations current during a run. */
+async function syncLiveLab(
+  labId: string,
+  sessionID: string,
+  callId: string,
+): Promise<void> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    let messages: Awaited<ReturnType<typeof listMessages>>;
+    try {
+      messages = await listMessages(sessionID);
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      continue;
+    }
+    const tools = collectTools(messages);
+    if (!tools.some((tool) => tool.callId === callId && tool.status === "completed")) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      continue;
+    }
+    const lab = await readLab(labId);
+    if (!lab) return;
+    const plan = extractPlan(tools) ?? lab.plan;
+    const configurations = extractConfigurations(tools, plan);
+    if (
+      JSON.stringify(lab.plan) === JSON.stringify(plan) &&
+      JSON.stringify(lab.configurations) === JSON.stringify(configurations)
+    ) {
+      return;
+    }
+    await writeLab({ ...lab, plan, configurations });
+    await emit(labId, { type: "lab.update" });
+    return;
+  }
+  const reason =
+    lastError instanceof Error
+      ? lastError.message
+      : "OpenCode did not publish the completed tool result in time.";
+  throw new Error(`Could not refresh live lab data: ${reason}`);
 }
 
 export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
@@ -176,8 +266,10 @@ export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
     status: "running",
     sessionID: session.id,
     error: undefined,
+    summary: undefined,
     cancelRequested: false,
     notes: [],
+    checks: {},
   });
   await emit(labId, { type: "log", text: `Run started in ${mode} mode.` });
 
@@ -206,6 +298,21 @@ export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
         const mapped = mapEvent(running, event);
         if (mapped) await emit(labId, mapped);
         if (
+          mapped?.type === "tool.ok" &&
+          /pt_(plan_topology|validate_plan|live_deploy|full_build|generate_configs|cli)$/.test(
+            mapped.tool ?? "",
+          )
+        ) {
+          void syncLiveLab(labId, running.sessionID, mapped.detail ?? "").catch(
+            async (error: unknown) => {
+              await emit(labId, {
+                type: "log",
+                text: error instanceof Error ? error.message : "Could not refresh live lab data.",
+              });
+            },
+          );
+        }
+        if (
           event.type === "session.execution.succeeded" ||
           event.type === "session.execution.failed" ||
           event.type === "session.execution.interrupted"
@@ -228,19 +335,18 @@ export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
   // Give the subscription a moment to attach before the prompt starts.
   await new Promise((resolve) => setTimeout(resolve, 120));
 
-  try {
-    await sendPrompt(
-      running.sessionID,
-      buildRunPrompt({ labId, mode, request: lab.prompt }),
-    );
-  } catch (error) {
+  void sendPrompt(
+    running.sessionID,
+    buildRunPrompt({ labId, mode, request: lab.prompt }),
+  ).catch(async (error: unknown) => {
     clearTimeout(timeout);
+    if (finished) return;
     await emit(labId, {
       type: "run.error",
       text: error instanceof Error ? error.message : "Prompt failed.",
     });
     await finalizeOnce("prompt-error");
-  }
+  });
 
   return (await readLab(labId)) ?? lab;
 }
@@ -258,12 +364,82 @@ async function finalize(labId: string, state: RunState, reason: string): Promise
 
   const tools = collectTools(messages);
   const plan = extractPlan(tools);
-  const { checks, screenshots } = buildChecks(tools);
+  let configurations = extractConfigurations(tools, plan);
+  const { checks: rawChecks, screenshots } = buildChecks(tools);
+  const checks = { ...rawChecks };
+  // A failed deploy means the connectivity/health output belongs to whatever
+  // was already on the canvas, not to this plan. Do not present it as proof.
+  if (checks.deploy && !checks.deploy.ok) {
+    delete checks.connectivity;
+    delete checks.health;
+  }
+  if (!isDeploymentVerified(checks)) {
+    configurations = configurations.filter(
+      (configuration) => configuration.source !== "running",
+    );
+  }
   const summary = lastAssistantText(messages);
 
   const artifacts = [...lab.artifacts];
+  if (lab.mode === "deploy" && isDeploymentVerified(checks)) {
+    const projectPath = extractSavedProjectPath(tools);
+    if (projectPath) {
+      try {
+        const project = await importArtifact(labId, projectPath);
+        if (project) {
+          const existingIndex = artifacts.findIndex((item) => item.file === project.file);
+          if (existingIndex >= 0) artifacts[existingIndex] = project;
+          else artifacts.push(project);
+        } else {
+          await emit(labId, {
+            type: "log",
+            text: "Packet Tracer returned a .pkt file that was empty, unavailable, or outside this lab's artifact directory; it was not served.",
+          });
+        }
+      } catch (error) {
+        await emit(labId, {
+          type: "log",
+          text: `Could not attach the saved .pkt project: ${
+            error instanceof Error ? error.message : "unknown import error"
+          }`,
+        });
+      }
+    } else {
+      await emit(labId, {
+        type: "log",
+        text: "Deployment was verified, but Packet Tracer did not confirm an automatic .pkt save.",
+      });
+    }
+  }
   for (const shot of screenshots) {
-    const imported = await importArtifact(labId, shot.path).catch(() => null);
+    if (
+      shot.purpose === "topology" &&
+      (!checks.validation?.ok ||
+        (lab.mode === "deploy" && !checks.deploy?.ok))
+    ) {
+      continue;
+    }
+    if (shot.purpose === "connectivity" && !checks.connectivity?.ok) continue;
+    if (shot.purpose === "configuration" && !isDeploymentVerified(checks)) continue;
+    let imported: Awaited<ReturnType<typeof importArtifact>>;
+    try {
+      imported = await importArtifact(labId, shot.path, shot.purpose, shot.device);
+    } catch (error) {
+      await emit(labId, {
+        type: "log",
+        text: `Could not attach ${shot.purpose} screenshot: ${
+          error instanceof Error ? error.message : "unknown import error"
+        }`,
+      });
+      continue;
+    }
+    if (!imported) {
+      await emit(labId, {
+        type: "log",
+        text: `Skipped ${shot.purpose} screenshot because its file was unavailable or outside this lab's artifact directory.`,
+      });
+      continue;
+    }
     if (imported && !artifacts.some((item) => item.file === imported.file)) {
       artifacts.push(imported);
     }
@@ -281,27 +457,41 @@ async function finalize(labId: string, state: RunState, reason: string): Promise
     status = "failed";
     error = failed
       ? `${failed.name}: ${excerpt(failed.text, 400)}`
-      : "No machine-readable plan was produced.";
+      : state.failure ?? "No machine-readable plan was produced.";
   } else if (lab.mode === "plan") {
-    status = checks.validation?.ok === false ? "failed" : "planned";
+    status = isPlanValidated(checks) ? "planned" : "failed";
     if (status === "failed") {
-      error = excerpt(checks.validation?.text ?? "The plan did not validate.", 400);
+      error = excerpt(
+        checks.validation?.text ?? "The plan was not validated.",
+        400,
+      );
     }
-  } else if (
-    checks.deploy?.ok &&
-    checks.connectivity?.ok &&
-    checks.health?.ok
-  ) {
+  } else if (isDeploymentVerified(checks)) {
     status = "deployed";
   } else {
     status = "failed";
     const missing = [
+      checks.bridge?.ok !== true ? "bridge" : null,
+      !isPlanValidated(checks) ? "validation" : null,
       !checks.deploy?.ok ? "deploy" : null,
       !checks.connectivity?.ok ? "connectivity" : null,
       !checks.health?.ok ? "health" : null,
     ].filter(Boolean);
     error = `Deployment did not pass: ${missing.join(", ")}.`;
+    if (checks.bridge && !checks.bridge.ok) {
+      error = excerpt(checks.bridge.text || en.errors.pt, 400);
+    }
+    if (checks.validation && !checks.validation.ok) {
+      error = excerpt(checks.validation.text || "The plan did not validate.", 400);
+    }
     if (failed) error = `${failed.name}: ${excerpt(failed.text, 300)}`;
+    if (
+      checks.deploy &&
+      !checks.deploy.ok &&
+      isDuplicateNameFailure(checks.deploy.text)
+    ) {
+      error = en.errors.duplicateNames;
+    }
   }
 
   if (state.timedOut) {
@@ -317,11 +507,13 @@ async function finalize(labId: string, state: RunState, reason: string): Promise
     plan: plan ?? lab.plan,
     checks: { ...lab.checks, ...checks },
     artifacts,
+    configurations,
     notes,
     summary,
     error,
     cancelRequested: false,
   });
+  await emit(labId, { type: "lab.update" });
 
   await emit(labId, {
     type: "log",
@@ -334,7 +526,10 @@ async function finalize(labId: string, state: RunState, reason: string): Promise
   });
 }
 
-function countNotes(prompt: string, plan: ReturnType<typeof extractPlan>): string[] {
+export function countNotes(
+  prompt: string,
+  plan: ReturnType<typeof extractPlan>,
+): string[] {
   if (!plan) return [];
   const notes: string[] = [];
   const counts = planCounts(plan);
@@ -347,11 +542,56 @@ function countNotes(prompt: string, plan: ReturnType<typeof extractPlan>): strin
       `Requested ${routers[1]} routers, plan has ${counts.routers}.`,
     );
   }
-  if (pcsPerLan && Number(pcsPerLan[1]) !== counts.pcs) {
-    notes.push(
-      `Requested ${pcsPerLan[1]} PCs per LAN, plan has ${counts.pcs} PCs in total.`,
-    );
+  if (pcsPerLan) {
+    const expected = Number(pcsPerLan[1]);
+    const pcsByNetwork = new Map<string, number>();
+    let canCompare = counts.pcs > 0;
+
+    for (const device of plan.devices.filter((item) => item.category === "pc")) {
+      const networks = new Set(
+        Object.values(device.interfaces ?? {})
+          .map(parseCidr)
+          .filter((parsed) => parsed !== null)
+          .map((parsed) => `${intToIpv4(parsed.network)}/${parsed.prefix}`),
+      );
+      if (networks.size !== 1) {
+        canCompare = false;
+        break;
+      }
+      const network = [...networks][0];
+      pcsByNetwork.set(network, (pcsByNetwork.get(network) ?? 0) + 1);
+    }
+
+    if (
+      canCompare &&
+      [...pcsByNetwork.values()].some((count) => count !== expected)
+    ) {
+      notes.push(
+        `Requested ${expected} PCs per LAN, plan has ${[...pcsByNetwork.values()].join(", ")} PCs per LAN.`,
+      );
+    }
   }
+
+  const requestedSubnet = /\b(\d{1,3}(?:\.\d{1,3}){3}\/\d{1,2})\b/.exec(prompt);
+  if (requestedSubnet) {
+    const used = new Set<string>();
+    for (const device of plan.devices) {
+      for (const value of Object.values(device.interfaces ?? {})) {
+        const parsed = parseCidr(value);
+        if (parsed) used.add(`${intToIpv4(parsed.network)}/${parsed.prefix}`);
+      }
+    }
+    const wanted = parseCidr(requestedSubnet[1]);
+    if (wanted) {
+      const target = `${intToIpv4(wanted.network)}/${wanted.prefix}`;
+      if (!used.has(target)) {
+        notes.push(
+          `Requested ${target}, plan uses ${[...used].join(", ") || "no IPv4 addresses"}.`,
+        );
+      }
+    }
+  }
+
   return notes;
 }
 
@@ -375,67 +615,49 @@ export async function probeBridge(force = false): Promise<BridgeProbe> {
     return cached.result;
   }
 
-  const { client } = await getService();
-  const session = await client.session.create({
+  const service = await getService();
+  const session = await createLabSession({
     title: "PacketPilot status probe",
+    directory: process.cwd(),
     agent: AGENT_ID,
-    location: { directory: process.cwd() },
   });
+  let final: BridgeProbe;
+  try {
+    await sendPrompt(session.id, buildStatusPrompt());
+    const deadline = Date.now() + 45_000;
+    let result: BridgeProbe | undefined;
+    let messages: Awaited<ReturnType<typeof listMessages>> = [];
 
-  let bridgeCallId = "";
-  let result: BridgeProbe | null = null;
-
-  const wait = (async () => {
-    for await (const event of subscribeEvents()) {
-      const sessionID = String(event.data?.sessionID ?? "");
-      if (sessionID !== session.id) continue;
-      if (event.type === "session.tool.input.started") {
-        if (String(event.data?.name ?? "").endsWith("pt_bridge_status")) {
-          bridgeCallId = String(event.data?.id ?? "");
-        }
-      }
-      if (
-        (event.type === "session.tool.success" || event.type === "session.tool.failed") &&
-        bridgeCallId &&
-        String(event.data?.id ?? "") === bridgeCallId
-      ) {
-        const data = event.data ?? {};
-        const content = Array.isArray(data.content)
-          ? (data.content as Array<{ type?: string; text?: string }>)
-              .map((item) => item.text ?? "")
-              .join("\n")
-          : "";
-        const error = data.error as { message?: string } | undefined;
-        const text = content || error?.message || "";
+    while (Date.now() < deadline) {
+      messages = await listMessages(session.id);
+      const tools = collectTools(messages);
+      const bridge = findTool(tools, "pt_bridge_status");
+      if (bridge?.status === "completed" || bridge?.status === "error") {
         result = {
-          ok: event.type === "session.tool.success" && /CONNECTED/i.test(text),
-          text,
+          ok: bridge.status === "completed" && isBridgeConnected(bridge.text),
+          text: bridge.text || "The bridge status tool returned no text.",
           checkedAt: Date.now(),
         };
-        return;
+        break;
       }
-      if (
-        event.type === "session.execution.succeeded" ||
-        event.type === "session.execution.failed" ||
-        event.type === "session.execution.interrupted"
-      ) {
-        return;
-      }
+      await new Promise((resolve) => setTimeout(resolve, 500));
     }
-  })();
 
-  await sendPrompt(session.id, buildStatusPrompt());
-  await Promise.race([wait, new Promise((resolve) => setTimeout(resolve, 45_000))]);
-
-  const final: BridgeProbe = result ?? {
-    ok: false,
-    text: "No bridge status was returned by the agent.",
-    checkedAt: Date.now(),
-  };
-
-  await client.session
-    .remove({ sessionID: session.id })
-    .catch(() => undefined);
+    const assistantText = lastAssistantText(messages);
+    final = result ?? {
+      ok: false,
+      text: assistantText.startsWith(`${en.errors.openCodeExecutionPrefix}:`)
+        ? excerpt(assistantText, 500)
+        : assistantText
+          ? `${en.errors.bridgeNoToolResult} ${en.errors.bridgeUnverifiedResponse} ${excerpt(assistantText, 500)}`
+          : en.errors.bridgeNoStatus,
+      checkedAt: Date.now(),
+    };
+  } finally {
+    await service.client.session
+      .remove({ sessionID: session.id })
+      .catch(() => undefined);
+  }
 
   probeCache.set("pt", { at: Date.now(), result: final });
   return final;

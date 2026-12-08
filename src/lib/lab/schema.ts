@@ -28,8 +28,19 @@ export const ArtifactSchema = z.object({
   file: z.string(),
   bytes: z.number().nonnegative(),
   at: z.number(),
+  purpose: z.enum(["topology", "connectivity", "configuration", "other"]).optional(),
+  device: z.string().optional(),
 });
 export type Artifact = z.infer<typeof ArtifactSchema>;
+
+export const DeviceConfigurationSchema = z.object({
+  device: z.string().min(1),
+  source: z.enum(["generated", "running"]),
+  status: z.string(),
+  text: z.string(),
+  at: z.number(),
+});
+export type DeviceConfiguration = z.infer<typeof DeviceConfigurationSchema>;
 
 export const LabSchema = z.object({
   id: z.string().regex(LAB_ID),
@@ -52,6 +63,7 @@ export const LabSchema = z.object({
     })
     .default({}),
   artifacts: z.array(ArtifactSchema).default([]),
+  configurations: z.array(DeviceConfigurationSchema).default([]),
   notes: z.array(z.string()).default([]),
   error: z.string().optional(),
   summary: z.string().optional(),
@@ -69,8 +81,11 @@ export const UiEventSchema = z.object({
     "run.cancelled",
     "text",
     "tool.start",
+    "tool.input",
+    "tool.progress",
     "tool.ok",
     "tool.error",
+    "lab.update",
     "log",
   ]),
   tool: z.string().optional(),

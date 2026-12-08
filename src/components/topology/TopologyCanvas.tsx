@@ -1,25 +1,18 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   Background,
   BackgroundVariant,
-  MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
-  type Edge,
-  type Node,
 } from "@xyflow/react";
 import { Maximize2 } from "lucide-react";
 import { en } from "@/lib/i18n/en";
-import {
-  isNetworkDevice,
-  planCounts,
-  type Plan,
-  type PlanDevice,
-} from "@/lib/plan/schema";
-import { DeviceNode, type DeviceNodeData } from "./DeviceNode";
+import { buildGraph } from "@/lib/topology/graph";
+import { planCounts, type Plan } from "@/lib/plan/schema";
+import { DeviceNode } from "./DeviceNode";
 
 type Props = {
   plan: Plan | null;
@@ -29,95 +22,40 @@ type Props = {
 
 const NODE_TYPES = { device: DeviceNode };
 
-function layoutFallback(devices: PlanDevice[]): PlanDevice[] {
-  const groups: Record<string, PlanDevice[]> = {
-    router: [],
-    switch: [],
-    server: [],
-    pc: [],
-    other: [],
-  };
-  for (const device of devices) {
-    const key =
-      device.category === "router" ||
-      device.category === "switch" ||
-      device.category === "server" ||
-      device.category === "pc"
-        ? device.category
-        : "other";
-    groups[key].push(device);
-  }
-  const ordered = [
-    ...groups.router,
-    ...groups.switch,
-    ...groups.server,
-    ...groups.pc,
-    ...groups.other,
-  ];
-  const result: PlanDevice[] = [];
-  let y = 60;
-  for (const key of ["router", "switch", "server", "pc", "other"]) {
-    const list = groups[key];
-    if (list.length === 0) continue;
-    const width = (list.length - 1) * 210;
-    list.forEach((device, index) => {
-      result.push({ ...device, x: 360 - width / 2 + index * 210, y });
-    });
-    y += 130;
-  }
-  return result.length > 0 ? result : ordered;
-}
-
-function buildGraph(plan: Plan) {
-  const devices = plan.devices.filter(isNetworkDevice);
-  const hasCoordinates = devices.some((device) => device.x !== 0 || device.y !== 0);
-  const laidOut = hasCoordinates ? devices : layoutFallback(devices);
-
-  const nodes: Node<DeviceNodeData>[] = laidOut.map((device) => ({
-    id: device.name,
-    type: "device",
-    position: { x: device.x, y: device.y },
-    data: {
-      device,
-      addresses: Object.values(device.interfaces ?? {}),
-    },
-  }));
-
-  const trunkPorts = new Set(
-    (plan.trunks as Array<{ switch?: string; port?: string; interface?: string }>)
-      .map((trunk) => trunk.port ?? trunk.interface)
-      .filter((value): value is string => Boolean(value)),
-  );
-
-  const edges: Edge[] = plan.links.map((link, index) => {
-    const trunk =
-      link.cable === "trunk" ||
-      trunkPorts.has(link.port_a) ||
-      trunkPorts.has(link.port_b);
-    return {
-      id: `link-${index}`,
-      source: link.device_a,
-      target: link.device_b,
-      label: `${link.port_a} · ${link.port_b}`,
-      type: "smoothstep",
-      style: {
-        strokeDasharray: trunk ? "5 4" : undefined,
-        strokeWidth: trunk ? 1.6 : 1.2,
-      },
-      labelBgPadding: [3, 2] as [number, number],
-    };
-  });
-
-  return { nodes, edges };
-}
-
 function Inner({ plan, templates, onPickTemplate }: Props) {
   const { fitView } = useReactFlow();
   const graph = useMemo(() => (plan ? buildGraph(plan) : null), [plan]);
-  const counts = plan ? planCounts(plan) : null;
+  const counts = plan && graph?.nodes.length
+    ? { ...planCounts(plan), links: graph.edges.length }
+    : null;
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = wrapRef.current;
+    if (!node || !graph?.nodes.length) return;
+    const fit = () => {
+      void fitView({ padding: 0.18, duration: 0 });
+    };
+    // Custom node sizes and surrounding layout settle after the first paint,
+    // so fit again once measurements and webfonts are ready.
+    const timers = [120, 400].map((delay) => window.setTimeout(fit, delay));
+    const observer = new ResizeObserver(() => {
+      requestAnimationFrame(fit);
+    });
+    observer.observe(node);
+    let cancelled = false;
+    void document.fonts?.ready.then(() => {
+      if (!cancelled) fit();
+    });
+    return () => {
+      cancelled = true;
+      for (const timer of timers) window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [graph, fitView]);
 
   return (
-    <>
+    <section className="panel topology">
       <div className="panel-head">
         <h2>{en.canvas.title}</h2>
         {counts ? (
@@ -127,7 +65,7 @@ function Inner({ plan, templates, onPickTemplate }: Props) {
           </span>
         ) : null}
         <span className="spacer" />
-        {graph ? (
+        {graph?.nodes.length ? (
           <button
             type="button"
             className="btn btn-sm"
@@ -139,37 +77,24 @@ function Inner({ plan, templates, onPickTemplate }: Props) {
         ) : null}
       </div>
 
-      <div className="canvas-wrap">
-        {graph ? (
+      <div className="canvas-wrap" ref={wrapRef}>
+        {graph?.nodes.length ? (
           <ReactFlow
             nodes={graph.nodes}
             edges={graph.edges}
             nodeTypes={NODE_TYPES}
             fitView
             fitViewOptions={{ padding: 0.2 }}
-            minZoom={0.25}
+            minZoom={0.1}
             maxZoom={1.6}
             nodeOrigin={[0.5, 0.5]}
             nodesConnectable={false}
-            proOptions={{ hideAttribution: true }}
           >
             <Background
               variant={BackgroundVariant.Dots}
               gap={18}
               size={1}
               color="var(--grid-dot)"
-            />
-            <MiniMap
-              pannable
-              zoomable
-              nodeStrokeWidth={2}
-              maskColor="color-mix(in srgb, var(--bg) 72%, transparent)"
-              nodeColor={(node) => {
-                const data = node.data as DeviceNodeData;
-                if (data.device.category === "router") return "var(--accent)";
-                if (data.device.category === "switch") return "var(--text-2)";
-                return "var(--muted)";
-              }}
             />
           </ReactFlow>
         ) : (
@@ -192,29 +117,29 @@ function Inner({ plan, templates, onPickTemplate }: Props) {
             </div>
           </div>
         )}
-
-        {graph ? (
-          <div className="canvas-legend">
-            <span className="legend-item">
-              <span className="legend-swatch" style={{ borderColor: "var(--accent)" }} />
-              {en.canvas.router}
-            </span>
-            <span className="legend-item">
-              <span className="legend-swatch" />
-              {en.canvas.switch}
-            </span>
-            <span className="legend-item">
-              <span className="legend-line" />
-              {en.canvas.access}
-            </span>
-            <span className="legend-item">
-              <span className="legend-line" data-trunk="true" />
-              {en.canvas.trunk}
-            </span>
-          </div>
-        ) : null}
       </div>
-    </>
+
+      {graph?.nodes.length ? (
+        <div className="canvas-legend">
+          <span className="legend-item">
+            <span className="legend-swatch" style={{ borderColor: "var(--accent)" }} />
+            {en.canvas.router}
+          </span>
+          <span className="legend-item">
+            <span className="legend-swatch" />
+            {en.canvas.switch}
+          </span>
+          <span className="legend-item">
+            <span className="legend-line" />
+            {en.canvas.access}
+          </span>
+          <span className="legend-item">
+            <span className="legend-line" data-trunk="true" />
+            {en.canvas.trunk}
+          </span>
+        </div>
+      ) : null}
+    </section>
   );
 }
 

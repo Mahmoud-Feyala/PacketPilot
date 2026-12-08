@@ -1,73 +1,116 @@
 {
+  "name": "small_lab_2pc",
   "devices": [
     {
       "name": "R1",
-      "type": "2911",
-      "role": "router",
-      "interfaces": [
-        {
-          "name": "GigabitEthernet0/0",
-          "ip": "192.168.1.1",
-          "mask": "255.255.255.0",
-          "description": "LAN to SW1"
-        }
-      ]
+      "model": "2911",
+      "category": "router",
+      "role": "edge_router",
+      "x": 615,
+      "y": 80,
+      "interfaces": {
+        "GigabitEthernet0/0": "192.168.1.1/24"
+      },
+      "gateway": "",
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": 0,
+      "wireless": false,
+      "ap": ""
     },
     {
       "name": "SW1",
-      "type": "2960-24TT",
-      "role": "switch"
+      "model": "2960-24TT",
+      "category": "switch",
+      "role": "access_switch",
+      "x": 615,
+      "y": 224,
+      "interfaces": {},
+      "gateway": "",
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": 0,
+      "wireless": false,
+      "ap": ""
     },
     {
       "name": "PC1",
-      "type": "PC-PT",
-      "role": "pc",
-      "ip": "192.168.1.10",
-      "mask": "255.255.255.0",
-      "gateway": "192.168.1.1"
+      "model": "PC-PT",
+      "category": "pc",
+      "role": "end_host",
+      "x": 501,
+      "y": 380,
+      "interfaces": {
+        "FastEthernet0": "192.168.1.10/24"
+      },
+      "gateway": "192.168.1.1",
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": 0,
+      "wireless": false,
+      "ap": ""
     },
     {
       "name": "PC2",
-      "type": "PC-PT",
-      "role": "pc",
-      "ip": "192.168.1.11",
-      "mask": "255.255.255.0",
-      "gateway": "192.168.1.1"
+      "model": "PC-PT",
+      "category": "pc",
+      "role": "end_host",
+      "x": 729,
+      "y": 380,
+      "interfaces": {
+        "FastEthernet0": "192.168.1.11/24"
+      },
+      "gateway": "192.168.1.1",
+      "interfaces_v6": {},
+      "gateway_v6": "",
+      "vlan": 0,
+      "wireless": false,
+      "ap": ""
     }
   ],
+  "modules": [],
   "links": [
     {
-      "from": {
-        "device": "R1",
-        "port": "GigabitEthernet0/0"
-      },
-      "to": {
-        "device": "SW1",
-        "port": "GigabitEthernet0/1"
-      },
-      "type": "straight"
+      "device_a": "R1",
+      "port_a": "GigabitEthernet0/0",
+      "device_b": "SW1",
+      "port_b": "GigabitEthernet0/1",
+      "cable": "straight"
     },
     {
-      "from": {
-        "device": "PC1",
-        "port": "FastEthernet0"
-      },
-      "to": {
-        "device": "SW1",
-        "port": "FastEthernet0/1"
-      },
-      "type": "straight"
+      "device_a": "SW1",
+      "port_a": "FastEthernet0/1",
+      "device_b": "PC1",
+      "port_b": "FastEthernet0",
+      "cable": "straight"
     },
     {
-      "from": {
-        "device": "PC2",
-        "port": "FastEthernet0"
-      },
-      "to": {
-        "device": "SW1",
-        "port": "FastEthernet0/2"
-      },
-      "type": "straight"
+      "device_a": "SW1",
+      "port_a": "FastEthernet0/2",
+      "device_b": "PC2",
+      "port_b": "FastEthernet0",
+      "cable": "straight"
     }
-  ]
+  ],
+  "dhcp_pools": [],
+  "static_routes": [],
+  "ospf_configs": [],
+  "rip_configs": [],
+  "eigrp_configs": [],
+  "vlans": [],
+  "access_ports": [],
+  "trunks": [],
+  "subinterfaces": [],
+  "validations": [
+    {
+      "check_type": "ping",
+      "from_device": "PC1",
+      "to_target": "192.168.1.11",
+      "expected": "Reply"
+    }
+  ],
+  "dual_stack": false,
+  "extra_cli": {},
+  "errors": [],
+  "warnings": []
 }

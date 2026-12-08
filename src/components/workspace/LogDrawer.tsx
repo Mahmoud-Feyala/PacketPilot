@@ -20,8 +20,11 @@ const LABELS: Record<UiEvent["type"], string> = {
   "run.cancelled": "stop",
   text: "text",
   "tool.start": "call",
+  "tool.input": en.activity.input,
+  "tool.progress": en.activity.progress,
   "tool.ok": "ok",
   "tool.error": "fail",
+  "lab.update": en.log.updated,
   log: "note",
 };
 

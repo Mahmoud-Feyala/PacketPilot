@@ -46,8 +46,11 @@
     { "action": "packet-tracer_pt_read_dhcp_leases", "resource": "*", "effect": "allow" },
     { "action": "packet-tracer_pt_read_device_panel", "resource": "*", "effect": "allow" },
     { "action": "packet-tracer_pt_screenshot", "resource": "*", "effect": "allow" },
+    { "action": "packet-tracer_pt_generate_configs", "resource": "*", "effect": "allow" },
+    { "action": "packet-tracer_pt_host_command", "resource": "*", "effect": "allow" },
     { "action": "packet-tracer_pt_save_project", "resource": "*", "effect": "allow" },
     { "action": "packet-tracer_pt_fast_forward", "resource": "*", "effect": "allow" },
-    { "action": "packet-tracer_pt_cli", "resource": "*", "effect": "allow" }
+    { "action": "packet-tracer_pt_cli", "resource": "*", "effect": "allow" },
+    { "action": "packet-tracer_pt_add_link", "resource": "*", "effect": "allow" }
   ]
 }

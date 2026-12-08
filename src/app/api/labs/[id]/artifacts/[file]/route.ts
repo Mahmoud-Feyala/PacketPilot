@@ -17,6 +17,7 @@ const TYPES: Record<string, string> = {
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".pkt": "application/x-packet-tracer",
 };
 
 export async function GET(_request: Request, { params }: Params) {
@@ -32,6 +33,9 @@ export async function GET(_request: Request, { params }: Params) {
     return new Response(new Uint8Array(data), {
       headers: {
         "Content-Type": type,
+        ...(path.extname(target).toLowerCase() === ".pkt"
+          ? { "Content-Disposition": `attachment; filename="${encodeURIComponent(path.basename(target))}"` }
+          : {}),
         "Cache-Control": "no-store",
         "Content-Length": String(data.byteLength),
       },

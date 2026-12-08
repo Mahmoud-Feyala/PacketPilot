@@ -135,7 +135,7 @@ export function TimelinePanel({
           : "idle";
 
   return (
-    <section className="panel side" style={{ borderLeft: "1px solid var(--border)" }}>
+    <section className="panel side">
       <div className="panel-head">
         <h2>{en.timeline.title}</h2>
         <span className="spacer" />
@@ -209,7 +209,7 @@ export function TimelinePanel({
                 <div style={{ display: "grid", gap: 6 }}>
                   <div className="section-title">{en.timeline.summary}</div>
                   <div className="response" style={{ maxHeight: 180 }}>
-                    {lab.summary}
+                    {lab.demo ? en.report.recordedDemoDisclaimer : lab.summary}
                   </div>
                 </div>
               ) : null}

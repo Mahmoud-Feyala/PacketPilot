@@ -1,8 +1,8 @@
 ---
 description: Builds and verifies Cisco Packet Tracer topologies through the packet-tracer MCP
 mode: primary
-model: opencode/big-pickle
-steps: 14
+model: opencode/deepseek-v4.1-flash-free
+steps: 32
 permissions:
   - action: shell
     resource: "*"
@@ -45,7 +45,14 @@ Rules:
    counts before continuing.
 5. `pt_validate_plan` takes the plan under `plan_json`.
 6. `pt_verify_connectivity` takes `from_device` and `to_ip`.
-7. In plan-only mode, stop after validation. Do not deploy.
+7. In plan-only mode, generate reference CLI configs after validation, but do
+   not deploy or describe those configs as applied.
 8. If a tool returns a schema error, fix the arguments and retry that tool once.
-9. Keep the final message short: what was done, which tools returned what, and
-   any step that failed.
+9. After a successful deployment, collect the read-only running config from
+   each router and switch with `pt_cli` and `show running-config`, requesting a
+   capture in the lab artifact directory.
+10. Capture the verified ping in the first PC's command prompt with
+    `pt_host_command` and `capture: true`; use only the destination already
+    verified by `pt_verify_connectivity`.
+11. Keep the final message short and never claim that evidence was captured if
+    its tool call failed.

@@ -44,8 +44,35 @@ export const DeviceNode = memo(function DeviceNode({
   const role = (device.role || device.category).replace(/_/g, " ");
 
   return (
-    <div className="device-node" data-selected={selected ? "true" : "false"}>
-      <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
+    <div
+      className="device-node"
+      data-selected={selected ? "true" : "false"}
+      data-category={device.category}
+    >
+      <Handle
+        id="target-top"
+        type="target"
+        position={Position.Top}
+        style={{ opacity: 0 }}
+      />
+      <Handle
+        id="target-right"
+        type="target"
+        position={Position.Right}
+        style={{ opacity: 0 }}
+      />
+      <Handle
+        id="target-bottom"
+        type="target"
+        position={Position.Bottom}
+        style={{ opacity: 0 }}
+      />
+      <Handle
+        id="target-left"
+        type="target"
+        position={Position.Left}
+        style={{ opacity: 0 }}
+      />
       <div className="device-node-head">
         <span className="icon">
           <Icon size={13} strokeWidth={1.8} />
@@ -76,7 +103,30 @@ export const DeviceNode = memo(function DeviceNode({
           {device.wireless ? <span className="tag">wireless</span> : null}
         </div>
       </div>
-      <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
+      <Handle
+        id="source-top"
+        type="source"
+        position={Position.Top}
+        style={{ opacity: 0 }}
+      />
+      <Handle
+        id="source-right"
+        type="source"
+        position={Position.Right}
+        style={{ opacity: 0 }}
+      />
+      <Handle
+        id="source-bottom"
+        type="source"
+        position={Position.Bottom}
+        style={{ opacity: 0 }}
+      />
+      <Handle
+        id="source-left"
+        type="source"
+        position={Position.Left}
+        style={{ opacity: 0 }}
+      />
     </div>
   );
 });

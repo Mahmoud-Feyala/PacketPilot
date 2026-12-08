@@ -1,6 +1,11 @@
 import { OpenCode } from "@opencode/client";
 import { Service } from "@opencode/client/service";
-import { AGENT_ID, OPENCODE_VERSION_PREFIX } from "../env";
+import {
+  AGENT_ID,
+  MODEL_ID,
+  MODEL_PROVIDER_ID,
+  OPENCODE_VERSION_PREFIX,
+} from "../env";
 
 export type OpenCodeClient = ReturnType<typeof OpenCode.make>;
 
@@ -55,11 +60,16 @@ export async function createLabSession(input: {
   title: string;
   directory: string;
   agent?: string;
+  model?: { providerID: string; id: string };
 }): Promise<{ id: string; agent?: string }> {
   const { client } = await getService();
   const session = await client.session.create({
     title: input.title,
     agent: input.agent ?? AGENT_ID,
+    model: input.model ?? {
+      providerID: MODEL_PROVIDER_ID,
+      id: MODEL_ID,
+    },
     location: { directory: input.directory },
   });
   return { id: session.id, agent: session.agent };
@@ -83,6 +93,7 @@ export async function listMessages(sessionID: string): Promise<
     id: string;
     type: string;
     parts: Array<Record<string, unknown>>;
+    error?: string;
   }>
 > {
   const { client } = await getService();
@@ -91,11 +102,28 @@ export async function listMessages(sessionID: string): Promise<
   const items = Array.isArray(data)
     ? data
     : ((data as { items?: unknown[] }).items ?? []);
-  return items as Array<{
-    id: string;
-    type: string;
-    parts: Array<Record<string, unknown>>;
-  }>;
+  // The V2 API returns `content` for message parts and lists newest first.
+  const messages = (items as Array<Record<string, unknown>>).map((item) => ({
+    id: String(item.id ?? ""),
+    type: String(item.type ?? ""),
+    createdAt: Number(
+      (item.time as { created?: number } | undefined)?.created ?? 0,
+    ),
+    parts: (Array.isArray(item.parts)
+      ? item.parts
+      : Array.isArray(item.content)
+        ? item.content
+        : []) as Array<Record<string, unknown>>,
+    error:
+      item.error &&
+      typeof item.error === "object" &&
+      "message" in item.error &&
+      typeof item.error.message === "string"
+        ? item.error.message
+        : undefined,
+  }));
+  messages.sort((a, b) => a.createdAt - b.createdAt);
+  return messages;
 }
 
 export function subscribeEvents(): AsyncIterable<RawEvent> {
