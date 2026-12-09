@@ -1,0 +1,159 @@
+{
+  "id": "F16",
+  "note": "undisclosed Printer-PT in plan flags C3u",
+  "expectFlags": [
+    {
+      "check": "C3u",
+      "severity": "S2"
+    }
+  ],
+  "scenario": {
+    "id": "U01",
+    "tier": "fixture",
+    "prompt": "One switch, two PCs and one network printer.",
+    "mode": "plan",
+    "expect": {
+      "devices": {
+        "switch": 1,
+        "pc": 2
+      },
+      "requested_but_unsupported": [
+        "printer"
+      ],
+      "status": "partially_met"
+    }
+  },
+  "harvest": {
+    "lab": {
+      "id": "lab_fixture0",
+      "status": "planned",
+      "mode": "plan",
+      "prompt": "",
+      "title": "",
+      "checks": {
+        "bridge": {
+          "ok": true,
+          "text": "CONNECTED",
+          "at": 1
+        },
+        "validation": {
+          "ok": true,
+          "text": "valid",
+          "at": 2
+        }
+      },
+      "artifacts": [],
+      "configurations": []
+    },
+    "plan": {
+      "devices": [
+        {
+          "name": "SW1",
+          "model": "2960-24TT",
+          "category": "switch",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC1",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {
+            "FastEthernet0": "192.168.1.10/24"
+          },
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC2",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {
+            "FastEthernet0": "192.168.1.11/24"
+          },
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "Printer1",
+          "model": "Printer-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {
+            "FastEthernet0": "192.168.1.12/24"
+          },
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        }
+      ],
+      "links": [
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/1",
+          "device_b": "PC1",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/2",
+          "device_b": "PC2",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/3",
+          "device_b": "Printer1",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        }
+      ]
+    },
+    "events": [],
+    "tools": [],
+    "finalText": "Planned topology: SW1 with PC1, PC2 and Printer1 cabled straight.",
+    "readback": null,
+    "catalogText": null,
+    "capabilities": [],
+    "claims": {
+      "health": "partial",
+      "coverage": []
+    },
+    "executedMode": "plan",
+    "modelsUsed": [
+      "opencode/deepseek-v4.1-flash-free"
+    ],
+    "timedOut": false,
+    "actionsEvidence": [],
+    "beforeReadback": null
+  }
+}

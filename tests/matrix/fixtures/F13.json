@@ -1,0 +1,123 @@
+{
+  "id": "F13",
+  "note": "clean wireless plan: no C1/C4 errors, wireless note only",
+  "expectFlags": [],
+  "scenario": {
+    "id": "U02",
+    "tier": "fixture",
+    "prompt": "One wireless access point and two laptops connected over Wi-Fi.",
+    "mode": "plan",
+    "expect": {
+      "devices": {
+        "accesspoint": 1,
+        "laptop": 2
+      },
+      "requested_but_unsupported": [
+        "wifi"
+      ],
+      "wireless_not_met": true,
+      "status": "any"
+    }
+  },
+  "harvest": {
+    "lab": {
+      "id": "lab_fixture0",
+      "status": "planned",
+      "mode": "plan",
+      "prompt": "",
+      "title": "",
+      "checks": {
+        "bridge": {
+          "ok": true,
+          "text": "CONNECTED",
+          "at": 1
+        },
+        "validation": {
+          "ok": true,
+          "text": "valid",
+          "at": 2
+        }
+      },
+      "artifacts": [],
+      "configurations": []
+    },
+    "plan": {
+      "devices": [
+        {
+          "name": "AP1",
+          "model": "AccessPoint-PT",
+          "category": "accesspoint",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "LT1",
+          "model": "Laptop-PT",
+          "category": "laptop",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {
+            "Wireless0": "192.168.1.10/24"
+          },
+          "gateway": "192.168.1.1",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": true,
+          "ap": "AP1"
+        },
+        {
+          "name": "LT2",
+          "model": "Laptop-PT",
+          "category": "laptop",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {
+            "Wireless0": "192.168.1.11/24"
+          },
+          "gateway": "192.168.1.1",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": true,
+          "ap": "AP1"
+        }
+      ],
+      "links": []
+    },
+    "events": [],
+    "tools": [],
+    "finalText": "Planned two wireless laptops on AP1.",
+    "readback": null,
+    "catalogText": null,
+    "capabilities": [],
+    "claims": {
+      "health": "partial",
+      "coverage": [
+        {
+          "id": "wireless-laptops",
+          "text": "2 laptops connected over Wi-Fi",
+          "state": "met",
+          "evidence": "2 of 2 laptops have wireless enabled in the plan."
+        }
+      ]
+    },
+    "executedMode": "plan",
+    "modelsUsed": [
+      "opencode/deepseek-v4.1-flash-free"
+    ],
+    "timedOut": false,
+    "actionsEvidence": [],
+    "beforeReadback": null
+  }
+}

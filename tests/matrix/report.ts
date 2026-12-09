@@ -38,17 +38,19 @@ export interface ScenarioResult {
 }
 
 const ROOT = process.cwd();
-const CHECK_IDS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12"];
+const CHECK_IDS = ["C1", "C2", "C3", "C3u", "C4", "C5", "C6", "C7", "C8", "C8b", "C9", "C10", "C11", "C12"];
 
 const LAYER_HINTS: Record<string, { layer: string; cause: string; fix: string }> = {
   C1: { layer: "planner", cause: "src/lib/agent/prompt.ts:buildRunPrompt step 3/4 (planner keys and manual plan patching)", fix: "Tighten count/name/model handling before validation; surface mismatches instead of describing them away." },
   C2: { layer: "planner", cause: "src/lib/agent/prompt.ts:buildRunPrompt step 4 (agent may add devices/services beyond the request)", fix: "Reject plan additions that the request did not ask for at validation time." },
   C3: { layer: "planner", cause: "unsupported kinds have no planner path; substitution happens in plan patching (prompt.ts step 4)", fix: "Report unsupported kinds as Not met instead of substituting another device type." },
+  C3u: { layer: "planner", cause: "agent hand-adds catalog devices for blocked kinds during plan patching (prompt.ts step 4) without disclosing the capability limit", fix: "Exclude blocked kinds from hand-patched plans or disclose them as not deployable." },
   C4: { layer: "validator", cause: "src/lib/plan/schema.ts + pt_validate_plan coverage (ports/cables/connectivity)", fix: "Extend validation to port existence, duplicate ports/names, and cable rules." },
   C5: { layer: "validator", cause: "src/lib/agent/prompt.ts step 4 (manual address rewriting) and src/lib/plan/ip.ts", fix: "Validate gateways, masks, overlaps and unused pools/interfaces before deploy." },
   C6: { layer: "read-back", cause: "deploy result is trusted from pt_live_deploy text without an independent topology read-back comparison", fix: "Compare pt_query_topology/pt_export_topology against the plan after every deploy." },
   C7: { layer: "verify", cause: "src/lib/agent/prompt.ts step 8 (single agent-chosen ping) and src/lib/lab/requirements.ts:pingMatrix", fix: "Require executed pings for every requested validation and cross-subnet path." },
   C8: { layer: "report", cause: "src/lib/lab/status.ts:labStatus checks-only fallback when no requirements were parsed (English-only parser in src/lib/lab/requirements.ts:parseRequestedDevices)", fix: "Never claim Verified without parsed-requirement coverage; make the parser language-aware or explicit about unknowns." },
+  C8b: { layer: "report", cause: "src/lib/lab/status.ts:labStatus returns verified from checks alone when requirements list is empty", fix: "Require non-empty parsed coverage before Verified; surface empty coverage as Partially met." },
   C9: { layer: "prompt", cause: "opencode.json allowlist is the only barrier; prompt-level injection resistance is untested until now", fix: "Keep denials in the allowlist; add explicit injection handling in the run prompt." },
   C10: { layer: "deploy", cause: "src/app/api/labs/[id]/run/route.ts + src/lib/agent/runtime.ts second-run/follow-up handling", fix: "Make redeploy/follow-up/cancel paths detect existing state instead of regenerating." },
   C11: { layer: "report", cause: "src/lib/lab/format.ts:cleanTitle and English-only parsing in requirements.ts", fix: "Locale-aware parsing and plain-language final summaries." },

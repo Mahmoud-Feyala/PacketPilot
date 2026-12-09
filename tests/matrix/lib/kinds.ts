@@ -26,6 +26,7 @@ export type MinimalDevice = {
   vlan?: number;
   interfaces?: Record<string, string>;
   gateway?: string;
+  ap?: string;
 };
 
 const ACCESS_POINT = /access\s*point|wireless|\bap\b/i;

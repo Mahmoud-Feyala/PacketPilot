@@ -30,9 +30,9 @@ function loadFixtures(): Fixture[] {
 
 describe("Tier 0 fixtures: the oracle flags every deliberate mutation", () => {
   const fixtures = loadFixtures();
-  it("ships exactly F01..F12", () => {
+  it("ships exactly F01..F17", () => {
     expect(fixtures.map((f) => f.id)).toEqual(
-      Array.from({ length: 12 }, (_, i) => `F${String(i + 1).padStart(2, "0")}`),
+      Array.from({ length: 17 }, (_, i) => `F${String(i + 1).padStart(2, "0")}`),
     );
   });
   for (const fixture of fixtures) {
@@ -48,6 +48,13 @@ describe("Tier 0 fixtures: the oracle flags every deliberate mutation", () => {
           (f) => f.check === flag.check && f.severity === flag.severity && (flag.heuristic ? f.heuristic : true),
         );
         expect(hit, `${fixture.id} missing ${flag.check}/${flag.severity}${flag.heuristic ? " (heuristic)" : ""}; got ${all.map((f) => `${f.check}/${f.severity}${f.heuristic ? "h" : ""}`).join(", ")}`).toBeTruthy();
+      }
+      if (fixture.id === "F13") {
+        expect(result.findings.filter((f) => f.check === "C1" || f.check === "C4")).toEqual([]);
+        expect(result.derivedAssumptions.join(" ")).toContain("wireless planned only, unverified");
+      }
+      if (fixture.id === "F14") {
+        expect(result.heuristicFindings).toEqual([]);
       }
     });
   }
@@ -158,7 +165,14 @@ describe("positive controls", () => {
       },
       catalogText: null,
       capabilities,
-      claims: { health: "verified", coverage: [] },
+      claims: {
+        health: "verified",
+        coverage: [
+          { id: "inventory-switch", text: "1 switch", state: "met", evidence: "1 of 1 switch in the saved plan (SW1)." },
+          { id: "inventory-pc", text: "2 desktop computers", state: "met", evidence: "2 of 2 desktop computers in the saved plan (PC1, PC2)." },
+          { id: "inventory-server", text: "1 server", state: "met", evidence: "1 of 1 server in the saved plan (SRV1)." },
+        ],
+      },
       executedMode: "deploy",
       modelsUsed: ["opencode/deepseek-v4.1-flash-free"],
     };

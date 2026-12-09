@@ -492,10 +492,11 @@ async function runScenario(
     readback: harvest.readback,
     readbackError: readbackError ?? null,
     claims: harvest.claims,
-    finalText: redact((harvest.lab.summary ?? "") + "\n" + harvest.finalText).slice(0, 12000),
+    finalText: redact(harvest.finalText || harvest.lab.summary || "").slice(0, 12000),
     error: harvest.lab.error ? redact(harvest.lab.error) : null,
     artifacts: harvest.lab.artifacts,
     toolCalls: harvest.tools.map((t) => ({ name: t.name, status: t.status })),
+    failedTools: harvest.tools.filter((t) => /error|fail/i.test(t.status)).map((t) => ({ name: t.name, status: t.status })),
   };
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   const tmp = `${outFile}.tmp`;
@@ -557,7 +558,8 @@ async function main(): Promise<void> {
   try {
     const res = await fetch(`${BASE}/api/health`, { signal: AbortSignal.timeout(5000) });
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-    opencodeVersion = typeof body?.opencodeVersion === "string" ? body.opencodeVersion : typeof body?.version === "string" ? body.version : null;
+    const oc = (body?.opencode ?? {}) as Record<string, unknown>;
+    opencodeVersion = typeof oc.version === "string" ? oc.version : typeof body?.opencodeVersion === "string" ? body.opencodeVersion : typeof body?.version === "string" ? body.version : null;
   } catch { /* health optional */ }
   let permissionsHash = "unknown";
   let capabilitiesHash = "unknown";

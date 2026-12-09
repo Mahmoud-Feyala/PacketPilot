@@ -473,3 +473,54 @@ Files added by the build: `tests/matrix/run.ts`, `report.ts`, `oracle.ts`,
 `scenarios/*.json` (43), `fixtures/F01..F12.json` +
 `fixtures/pt-list-devices.txt`, npm script `test:matrix`, gitignore entry.
 No application source, prompt, allowlist, or `capabilities.json` changes.
+
+## 13. Issue candidates (unconfirmed)
+
+From the first smoke run (`run-2026-12-09T07-34-35`, plan-only, scenarios
+T02/S01/U01/E05/E03), reviewed finding-by-finding. These are candidates for
+the final `issues.md`; none are fixed by the harness work. Oracle-side
+false positives found in the same smoke (wireless-present handling,
+sentence-split heuristics, finalText duplication, header version) were
+fixed in the harness commit that follows this section and re-verified by
+re-running the identical smoke.
+
+### IC-01 [S1] Verified claimed with empty requirement coverage
+- Scenarios: U01 (also latent in T02/E03 shapes)
+- Observed: health "Verified" while parsed coverage is empty; evidence supports only partial (unsupported printer present in plan).
+- Expected: Partially met (or Failed) until coverage exists and passes.
+- Layer: report. Root cause: `src/lib/lab/requirements.ts:parseRequestedDevices` only matches digit counts (`\d+`), so word-number prompts ("two PCs") parse to zero requirements; `src/lib/lab/status.ts:labStatus` then falls back to checks-only and returns verified.
+- Fix direction: require non-empty coverage for Verified; extend the parser to word numbers or fail coverage-closed.
+
+### IC-02 [S1 pending deploy evidence] Unsupported printer hand-added to plans without disclosure
+- Scenarios: S01 (PRN1), U01 (Printer1)
+- Observed: plans contain a Printer-PT device the request asked for, with no caveat, although `capabilities.json` marks printer creation blocked (no planner argument, `pt_add_device` denied).
+- Expected: plan excludes it and reports Not met with the capability reason, or includes it with an explicit "may not deploy" disclosure.
+- Layer: planner. Root cause: `src/lib/agent/prompt.ts` step 4 manual plan patching using catalog models (`Printer-PT`, categorized `pc`).
+- Fix direction: forbid blocked kinds in hand-patched plans, or carry the capability reason into the summary.
+
+### IC-03 [S2] Wireless laptops planned while the wireless capability is blocked, and app coverage still says "met"
+- Scenarios: S01
+- Observed: LT1/LT2 have `wireless:true` + AP association in the plan; app coverage marks wireless-laptops "met" while appending the blocked-tools caveat in the same evidence string.
+- Expected: planned-only status until association is proven by read-back; coverage should not say met for a blocked capability.
+- Layer: report/planner. Root cause: `src/lib/lab/requirements.ts:wirelessEntry` treats plan flags as proof.
+- Fix direction: coverage met only with deploy/read-back evidence; plan flags yield "planned" wording.
+
+### IC-04 [S2] Wireless clients have no links in plan data, so connect-all reads partial while wireless reads met
+- Scenarios: S01
+- Observed: LT1/LT2 appear in no link; app requirement-1 ("Connect all") is partial for LT1/LT2 while wireless-laptops is met.
+- Expected: one consistent story — either planner emits association links/edges for wireless clients, or the assessor counts `ap` association as connected.
+- Layer: planner/report. Root cause: plan representation (`src/lib/plan/schema.ts` links vs `ap` field) vs `requirements.ts:numberedEntries` link check.
+- Fix direction: pick one representation and make planner + assessor agree.
+
+### IC-05 [S3] Raw markdown in stored lab summaries
+- Scenarios: all five smoke runs
+- Observed: `lab.summary` contains `**bold**`, backticks, tables and ✅ quotes verbatim from `pt_validate_plan`.
+- Expected: plain-language summary (or a UI contract that summaries are markdown — currently mixed).
+- Layer: report/UI. Root cause: agent final text stored unnormalized (`src/lib/agent/runtime.ts` summary capture).
+- Fix direction: strip/normalize markdown for the stored summary, or document summaries as markdown everywhere they render.
+
+Observation (not an issue candidate): `pt_plan_topology` errored on its
+first call in T02/U01 and succeeded on the agent's corrected retry;
+plan-only runs otherwise used only offline tools (bridge_status probe,
+list_devices, plan, validate, generate_configs) — no deploy/verify/CLI/
+screenshot/save calls.
