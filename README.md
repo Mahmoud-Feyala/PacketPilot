@@ -55,7 +55,7 @@ traceable to a real tool result.
 | 🗺️ **Topology canvas** | Devices and links appear while the run works. Packet Tracer / Smart layout, zoom & fit, labels, traffic, mini-map and device search — with LAN zones kept disjoint. |
 | ⚙️ **Configuration read-back** | Per-device running configurations captured after deployment and highlighted like IOS CLI (download per device or all). Plan-only runs label generated configs as references, not applied settings. |
 | ✅ **Tests & validation** | Ping/connectivity and health-check results from real tool calls, summarised on the Overview (devices, links, pings, configs, checks). |
-| 🔁 **Model fallback** | If the current model hits a free/usage limit, the run switches the same session to another model, re-sends the prompt and records the switch in Activity instead of failing. See [Model fallback](#model-fallback-usage-limits). |
+| 🔁 **Model fallback** | If the current model hits a free/usage limit, the run switches the same session to the next free model — OpenCode DeepSeek first, then other OpenCode free models, then OpenRouter free, and finally OpenRouter's Free Models Router (`openrouter/free`) as a last resort — re-sends the prompt and records the switch in Activity instead of failing. See [Model fallback](#model-fallback-usage-limits). |
 | 📄 **Report export** | **Export report** builds a structured handoff (topology, IP/link inventories, configs, ping screenshot when available). Markdown is saved as `report.md`; **Save PDF** prints it locally. |
 | 💾 **Real `.pkt` saving** | In deploy mode a `.pkt` project is saved automatically only after deployment, connectivity and health checks all succeed; re-export adopts/overwrites correctly. |
 | 🎬 **Recorded demo** | The **Demo** button replays a recorded run from `data/demo` — no Packet Tracer needed to explore the interface. |
@@ -252,17 +252,35 @@ run does not fail. PacketPilot switches the same lab session to another model
 (`session.switchModel`, so the conversation history is kept), re-sends the
 same prompt, and records the switch in the Activity log. The bridge probe and
 the .pkt export use the same fallback. At most
-`PACKETPILOT_MAX_MODEL_FALLBACKS` switches happen per prompt (default 3), and
+`PACKETPILOT_MAX_MODEL_FALLBACKS` switches happen per prompt (default 6), and
 a session keeps its fallback model for later runs of the same lab.
 
 Fallback order:
 
 1. `PACKETPILOT_FALLBACK_MODELS` — pin your own models, comma-separated
    `provider/modelID` (a bare modelID means the `opencode` provider), for
-   example `PACKETPILOT_FALLBACK_MODELS=opencode/<model>,anthropic/<model>`.
-2. Auto-discovery (`PACKETPILOT_FALLBACK_AUTO=1`, the default) — other
-   enabled, active, free ($0) models that support tools, preferring the
-   current provider. Set it to `0` to use only the pinned list.
+   example `PACKETPILOT_FALLBACK_MODELS=opencode/<model>,openrouter/<model>:free`.
+   When set, these are tried first, in your order.
+2. Auto-discovery (`PACKETPILOT_FALLBACK_AUTO=1`, the default) — enabled,
+   active, free ($0), tool-capable models from the OpenCode catalog, in this
+   priority order:
+   1. DeepSeek models free on the `opencode` provider (the default starting
+      model is `opencode/deepseek-v4.1-flash-free`),
+   2. any other free model on the `opencode` provider,
+   3. free models on other providers,
+   4. free models on OpenRouter (only when the `openrouter` provider is
+      connected in OpenCode — PacketPilot never calls OpenRouter directly;
+      OpenRouter rows count as free only with explicit $0 pricing or a
+      `:free` model id),
+   5. OpenRouter's [Free Models Router](https://openrouter.ai/docs/guides/routing/routers/free-router)
+      (`openrouter/free`) as the last resort — OpenRouter picks a free model
+      per request (filtered by the capabilities the request needs, such as
+      tool calling), so you never have to name one.
+   Set it to `0` to use only the pinned list.
+
+   If the higher tiers fill the switch cap before reaching it, the final
+   slot is reserved for `openrouter/free`, so the last resort stays
+   reachable within a single prompt.
 
 Set `PACKETPILOT_MAX_MODEL_FALLBACKS=0` to turn automatic switching off. When
 every fallback is exhausted the run fails with a message saying so, instead

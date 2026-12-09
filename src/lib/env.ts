@@ -53,8 +53,13 @@ export const FALLBACK_MODELS_RAW = process.env.PACKETPILOT_FALLBACK_MODELS ?? ""
 /** Auto-discover further free models from OpenCode after the pinned ones. */
 export const FALLBACK_AUTO =
   process.env.PACKETPILOT_FALLBACK_AUTO !== "0";
-/** Hard cap on model switches per prompt, so a limit loop cannot spin. */
+/**
+ * Hard cap on model switches per prompt, so a limit loop cannot spin. The
+ * default leaves room to walk the priority tiers (OpenCode DeepSeek → other
+ * OpenCode free → other providers → OpenRouter free → OpenRouter's Free
+ * Models Router) within a single prompt.
+ */
 export const MAX_MODEL_FALLBACKS = nonNegativeInt(
   process.env.PACKETPILOT_MAX_MODEL_FALLBACKS,
-  3,
+  6,
 );

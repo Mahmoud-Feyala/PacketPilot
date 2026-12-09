@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  capFallbackChain,
+  fallbackTier,
   isFreeCost,
   isUsageLimitError,
   messageUsageLimit,
@@ -131,6 +133,84 @@ describe("pickAutoFallbacks", () => {
       { providerID: "opencode", modelID: "other-free" },
       { providerID: "anthropic", modelID: "claude-free" },
     ]);
+  });
+
+  it("orders tiers: OpenCode DeepSeek, other OpenCode free, other providers, OpenRouter last", () => {
+    const shuffled = [
+      { providerID: "openrouter", modelID: "meta-llama/llama-3.3-70b-instruct:free", status: "active", enabled: true, cost: [{ input: 0, output: 0 }], capabilities: { tools: true } },
+      { providerID: "openrouter", modelID: "openai/gpt-5-paid", status: "active", enabled: true, cost: [], capabilities: { tools: true } },
+      { providerID: "groq", modelID: "llama-groq-free", status: "active", enabled: true, cost: [], capabilities: { tools: true } },
+      { providerID: "opencode", modelID: "gpt-5-nano-free", status: "active", enabled: true, cost: [{ input: 0, output: 0 }], capabilities: { tools: true } },
+      { providerID: "opencode", modelID: "deepseek-v4-flash-free", status: "active", enabled: true, cost: [{ input: 0, output: 0 }], capabilities: { tools: true } },
+      { providerID: "openrouter", modelID: "deepseek/deepseek-chat-v3:free", status: "active", enabled: true, cost: [], capabilities: { tools: true } },
+    ];
+    const current: ModelRef = { providerID: "anthropic", modelID: "claude-x" };
+    // The catalog has OpenRouter rows but no router row, so
+    // `openrouter/free` is synthesized as the final last resort.
+    expect(pickAutoFallbacks(shuffled, current, [])).toEqual([
+      { providerID: "opencode", modelID: "deepseek-v4-flash-free" },
+      { providerID: "opencode", modelID: "gpt-5-nano-free" },
+      { providerID: "groq", modelID: "llama-groq-free" },
+      { providerID: "openrouter", modelID: "meta-llama/llama-3.3-70b-instruct:free" },
+      { providerID: "openrouter", modelID: "deepseek/deepseek-chat-v3:free" },
+      { providerID: "openrouter", modelID: "free" },
+    ]);
+    expect(fallbackTier({ providerID: "opencode", modelID: "deepseek-x" })).toBe(1);
+    expect(fallbackTier({ providerID: "opencode", modelID: "other" })).toBe(2);
+    expect(fallbackTier({ providerID: "groq", modelID: "x" })).toBe(3);
+    // DeepSeek on OpenRouter is still an OpenRouter tier, before the router.
+    expect(fallbackTier({ providerID: "openrouter", modelID: "deepseek/x:free" })).toBe(4);
+    expect(fallbackTier({ providerID: "openrouter", modelID: "free" })).toBe(5);
+  });
+
+  it("offers the Free Models Router once, last, and only when OpenRouter is in the catalog", () => {
+    const withRouterRow = [
+      { providerID: "openrouter", modelID: "free", status: "active", enabled: true, cost: [], capabilities: { tools: true } },
+      { providerID: "openrouter", modelID: "x/y:free", status: "active", enabled: true, cost: [], capabilities: { tools: true } },
+    ];
+    expect(pickAutoFallbacks(withRouterRow, primary, [])).toEqual([
+      { providerID: "openrouter", modelID: "x/y:free" },
+      { providerID: "openrouter", modelID: "free" },
+    ]);
+    // No OpenRouter provider anywhere: no synthesized router.
+    expect(
+      pickAutoFallbacks(
+        [{ providerID: "groq", modelID: "g", status: "active", enabled: true, cost: [], capabilities: { tools: true } }],
+        primary,
+        [],
+      ),
+    ).toEqual([{ providerID: "groq", modelID: "g" }]);
+    // Pinned/current router is not duplicated by synthesis.
+    expect(
+      pickAutoFallbacks(withRouterRow, primary, [
+        { providerID: "openrouter", modelID: "free" },
+      ]),
+    ).toEqual([{ providerID: "openrouter", modelID: "x/y:free" }]);
+  });
+});
+
+describe("capFallbackChain", () => {
+  const router: ModelRef = { providerID: "openrouter", modelID: "free" };
+  const chain: ModelRef[] = [
+    { providerID: "opencode", modelID: "deepseek-next-free" },
+    { providerID: "opencode", modelID: "free-a" },
+    { providerID: "opencode", modelID: "free-b" },
+    { providerID: "groq", modelID: "free-c" },
+    { providerID: "openrouter", modelID: "x/y:free" },
+    router,
+  ];
+
+  it("keeps the full chain when it fits and slices plainly without a late router", () => {
+    expect(capFallbackChain(chain, 6)).toEqual(chain);
+    expect(capFallbackChain(chain.slice(0, 4), 3)).toEqual(chain.slice(0, 3));
+    expect(capFallbackChain(chain, 0)).toEqual([]);
+  });
+
+  it("reserves the final slot for the Free Models Router when tiers overflow the cap", () => {
+    expect(capFallbackChain(chain, 3)).toEqual([chain[0], chain[1], router]);
+    expect(capFallbackChain(chain, 5)).toEqual([...chain.slice(0, 4), router]);
+    // Exactly one switch requested: first candidate keeps priority.
+    expect(capFallbackChain(chain, 1)).toEqual([chain[0]]);
   });
 });
 

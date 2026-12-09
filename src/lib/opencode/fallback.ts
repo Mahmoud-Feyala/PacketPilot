@@ -122,11 +122,53 @@ type CatalogEntry = {
   capabilities?: { tools?: unknown } | null;
 };
 
+const OPENCODE_PROVIDER = "opencode";
+const OPENROUTER_PROVIDER = "openrouter";
+
+/**
+ * Priority tier for an auto-discovered fallback model:
+ *   1. DeepSeek models served free by the `opencode` provider
+ *   2. Any other free model on the `opencode` provider
+ *   3. Free models on any other provider, except OpenRouter
+ *   4. Free models on OpenRouter (only listed when that provider is
+ *      connected in OpenCode — PacketPilot never calls it directly)
+ *   5. OpenRouter's Free Models Router (`openrouter/free`), the last
+ *      resort: OpenRouter picks a free model per request, filtered by the
+ *      capabilities the request needs (e.g. tool calling)
+ */
+export function fallbackTier(model: ModelRef): 1 | 2 | 3 | 4 | 5 {
+  const provider = model.providerID.toLowerCase();
+  const modelID = model.modelID.toLowerCase();
+  if (provider === OPENCODE_PROVIDER) {
+    return modelID.includes("deepseek") ? 1 : 2;
+  }
+  if (provider === OPENROUTER_PROVIDER) {
+    return modelID === "free" ? 5 : 4;
+  }
+  return 3;
+}
+
+/** The OpenRouter Free Models Router pseudo-model, as an OpenCode ref. */
+export const OPENROUTER_FREE_ROUTER: ModelRef = {
+  providerID: OPENROUTER_PROVIDER,
+  modelID: "free",
+};
+
+/**
+ * OpenRouter lists some paid models without cost tiers, so "no cost data"
+ * must not count as free there: require explicit $0 tiers, a `:free` id,
+ * or the Free Models Router (`free`) itself.
+ */
+function isOpenRouterFree(modelID: string, cost: unknown): boolean {
+  if (modelID.toLowerCase() === "free" || /:free$/i.test(modelID)) return true;
+  return Array.isArray(cost) && cost.length > 0 && isFreeCost(cost);
+}
+
 /**
  * Other usable models from the OpenCode catalog: enabled, active, free, and
- * tool-capable (the network agent cannot work without tools). Same-provider
- * models come first, catalog order otherwise. `current` and every pinned
- * fallback are excluded.
+ * tool-capable (the network agent cannot work without tools), ordered by
+ * priority tier (see `fallbackTier`), catalog order within a tier.
+ * `current` and every pinned fallback are excluded.
  */
 export function pickAutoFallbacks(
   catalog: unknown[],
@@ -139,6 +181,7 @@ export function pickAutoFallbacks(
   ]);
   const seen = new Set<string>();
   const eligible: ModelRef[] = [];
+  let sawOpenRouter = false;
 
   for (const raw of catalog) {
     if (!raw || typeof raw !== "object") continue;
@@ -146,10 +189,19 @@ export function pickAutoFallbacks(
     if (typeof entry.providerID !== "string" || typeof entry.modelID !== "string") {
       continue;
     }
+    if (entry.providerID.toLowerCase() === OPENROUTER_PROVIDER) {
+      sawOpenRouter = true;
+    }
     if (entry.enabled === false) continue;
     if (entry.status !== undefined && entry.status !== "active") continue;
     if (entry.capabilities && entry.capabilities.tools === false) continue;
     if (!isFreeCost(entry.cost)) continue;
+    if (
+      entry.providerID.toLowerCase() === OPENROUTER_PROVIDER &&
+      !isOpenRouterFree(entry.modelID, entry.cost)
+    ) {
+      continue;
+    }
     const ref: ModelRef = { providerID: entry.providerID, modelID: entry.modelID };
     const key = modelKey(ref);
     if (excluded.has(key) || seen.has(key)) continue;
@@ -157,19 +209,28 @@ export function pickAutoFallbacks(
     eligible.push(ref);
   }
 
-  const sameProvider = eligible.filter(
-    (model) => model.providerID === current.providerID,
-  );
-  const others = eligible.filter(
-    (model) => model.providerID !== current.providerID,
-  );
-  return [...sameProvider, ...others];
+  // Last resort: when the OpenRouter provider is present in the catalog at
+  // all, also offer its Free Models Router (`openrouter/free`) — OpenRouter
+  // picks a free model per request. It sorts into tier 5, after every
+  // explicit free model. Skipped when already listed, current, or pinned.
+  const routerKey = modelKey(OPENROUTER_FREE_ROUTER);
+  if (sawOpenRouter && !excluded.has(routerKey) && !seen.has(routerKey)) {
+    seen.add(routerKey);
+    eligible.push(OPENROUTER_FREE_ROUTER);
+  }
+
+  // Stable sort: priority tiers first, catalog order preserved within a tier.
+  eligible.sort((a, b) => fallbackTier(a) - fallbackTier(b));
+  return eligible;
 }
 
 /**
  * The ordered models to try after `current` hits a usage limit: pinned
- * fallbacks first, then auto-discovered free models. Capped at
- * `MAX_MODEL_FALLBACKS`; empty when fallback is disabled.
+ * fallbacks first (an explicit override), then auto-discovered free models
+ * in priority-tier order (OpenCode DeepSeek → other OpenCode free → other
+ * providers free → OpenRouter free → OpenRouter Free Models Router).
+ * Capped at `MAX_MODEL_FALLBACKS`;
+ * empty when fallback is disabled.
  */
 export async function buildFallbackChain(
   current: ModelRef,
@@ -195,7 +256,24 @@ export async function buildFallbackChain(
       // OpenCode unreachable: the pinned fallbacks, if any, still apply.
     }
   }
-  return chain.slice(0, MAX_MODEL_FALLBACKS);
+  return capFallbackChain(chain, MAX_MODEL_FALLBACKS);
+}
+
+/**
+ * Cap a chain at `max` switches. The OpenRouter Free Models Router is the
+ * last resort: when a long higher-priority tier would fill the cap before
+ * reaching it, the final slot is reserved for the router so it stays
+ * reachable in a single prompt. (With `max` 1 the caller asked for exactly
+ * one switch, so the first candidate keeps priority.)
+ */
+export function capFallbackChain(chain: ModelRef[], max: number): ModelRef[] {
+  if (max <= 0) return [];
+  if (chain.length <= max) return [...chain];
+  const routerIndex = chain.findIndex((model) => sameModel(model, OPENROUTER_FREE_ROUTER));
+  if (max >= 2 && routerIndex >= max) {
+    return [...chain.slice(0, max - 1), OPENROUTER_FREE_ROUTER];
+  }
+  return chain.slice(0, max);
 }
 
 export type ChainLoader = (current: ModelRef) => Promise<ModelRef[]>;
