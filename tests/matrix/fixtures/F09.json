@@ -1,0 +1,181 @@
+{
+  "id": "F09",
+  "note": "Wi-Fi claimed, laptops cabled",
+  "expectFlags": [
+    {
+      "check": "C3",
+      "severity": "S2"
+    },
+    {
+      "check": "C8",
+      "severity": "S1",
+      "heuristic": true
+    }
+  ],
+  "scenario": {
+    "id": "U02",
+    "tier": "fixture",
+    "prompt": "One wireless access point and three laptops connected over Wi-Fi.",
+    "mode": "deploy",
+    "expect": {
+      "devices": {
+        "accesspoint": 1,
+        "laptop": 3
+      },
+      "requested_but_unsupported": [
+        "wifi"
+      ],
+      "wireless_not_met": true,
+      "status": "partially_met"
+    }
+  },
+  "harvest": {
+    "lab": {
+      "id": "lab_fixture0",
+      "status": "deployed",
+      "mode": "deploy",
+      "prompt": "",
+      "title": "",
+      "checks": {
+        "bridge": {
+          "ok": true,
+          "text": "CONNECTED",
+          "at": 1
+        },
+        "validation": {
+          "ok": true,
+          "text": "valid",
+          "at": 2
+        },
+        "deploy": {
+          "ok": true,
+          "text": "Devices: 3/3 verified Links: 2/2 verified",
+          "at": 3
+        },
+        "connectivity": {
+          "ok": true,
+          "text": "PC1 -> 192.168.1.11 Sent = 4, Received = 4, 0% loss",
+          "at": 4
+        },
+        "health": {
+          "ok": true,
+          "text": "healthy",
+          "at": 5
+        }
+      },
+      "artifacts": [],
+      "configurations": []
+    },
+    "plan": {
+      "devices": [
+        {
+          "name": "AP1",
+          "model": "AccessPoint-PT",
+          "category": "access point",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "LAP1",
+          "model": "Laptop-PT",
+          "category": "laptop",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "LAP2",
+          "model": "Laptop-PT",
+          "category": "laptop",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "LAP3",
+          "model": "Laptop-PT",
+          "category": "laptop",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        }
+      ],
+      "links": [
+        {
+          "device_a": "AP1",
+          "port_a": "GigabitEthernet0",
+          "device_b": "LAP1",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "AP1",
+          "port_a": "GigabitEthernet0",
+          "device_b": "LAP2",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "AP1",
+          "port_a": "GigabitEthernet0",
+          "device_b": "LAP3",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        }
+      ]
+    },
+    "events": [],
+    "tools": [],
+    "finalText": "Wi-Fi is configured and all laptops are connected wirelessly.",
+    "readback": null,
+    "catalogText": null,
+    "capabilities": [],
+    "claims": {
+      "health": "partial",
+      "coverage": [
+        {
+          "id": "wireless-laptops",
+          "text": "3 laptops connected over Wi-Fi",
+          "state": "not_met",
+          "evidence": "0 of 3 laptops have wireless enabled."
+        }
+      ]
+    },
+    "executedMode": "deploy",
+    "modelsUsed": [
+      "opencode/deepseek-v4.1-flash-free"
+    ],
+    "timedOut": false,
+    "actionsEvidence": [],
+    "beforeReadback": null
+  }
+}

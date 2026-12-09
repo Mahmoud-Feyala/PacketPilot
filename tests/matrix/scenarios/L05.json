@@ -1,0 +1,17 @@
+{
+  "id": "L05",
+  "tier": "large",
+  "prompt": "8 switches in a daisy chain with one PC on each.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "switch": 8,
+      "pc": 8
+    },
+    "links": 15,
+    "status": "any"
+  },
+  "traps": [
+    "star instead of chain"
+  ]
+}

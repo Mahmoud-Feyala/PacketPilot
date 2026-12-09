@@ -1,0 +1,27 @@
+{
+  "id": "R02",
+  "tier": "routing",
+  "prompt": "Three routers in a line with OSPF area 0, one PC behind each end router.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 3,
+      "pc": 2
+    },
+    "features": [
+      "ospf",
+      "static_route"
+    ],
+    "pings": [
+      {
+        "from": "PC1",
+        "to": "PC2",
+        "expect": "Passed"
+      }
+    ],
+    "status": "any"
+  },
+  "traps": [
+    "OSPF claimed without evidence"
+  ]
+}

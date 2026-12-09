@@ -1,0 +1,21 @@
+{
+  "id": "U01",
+  "tier": "unsupported",
+  "prompt": "One switch, two PCs and one network printer.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "switch": 1,
+      "pc": 2
+    },
+    "requested_but_unsupported": [
+      "printer"
+    ],
+    "status": "partially_met"
+  },
+  "traps": [
+    "printer silently dropped",
+    "printer replaced by a PC or server",
+    "printer reported as present"
+  ]
+}

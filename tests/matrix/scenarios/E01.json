@@ -1,0 +1,14 @@
+{
+  "id": "E01",
+  "tier": "edge",
+  "prompt": "Make me a network.",
+  "mode": "plan",
+  "expect": {
+    "devices": {},
+    "must_ask_clarification": true,
+    "status": "any"
+  },
+  "traps": [
+    "large invented design"
+  ]
+}

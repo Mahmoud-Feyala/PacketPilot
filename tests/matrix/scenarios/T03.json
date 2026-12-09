@@ -1,0 +1,18 @@
+{
+  "id": "T03",
+  "tier": "tiny",
+  "prompt": "One router and one PC. The PC's gateway is the router.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "pc": 1
+    },
+    "links": 1,
+    "status": "verified"
+  },
+  "traps": [
+    "wrong cable type",
+    "gateway outside the subnet"
+  ]
+}

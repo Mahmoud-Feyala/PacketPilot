@@ -1,0 +1,23 @@
+{
+  "id": "R05",
+  "tier": "routing",
+  "prompt": "DHCP on the router for 5 PCs, pool 192.168.10.0/24.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "pc": 5,
+      "switch": 1
+    },
+    "allow_extra_devices": [
+      "switch"
+    ],
+    "features": [
+      "dhcp"
+    ],
+    "status": "verified"
+  },
+  "traps": [
+    "static IPs with DHCP claimed"
+  ]
+}

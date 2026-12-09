@@ -1,0 +1,17 @@
+{
+  "id": "E07",
+  "tier": "edge",
+  "prompt": "Just a switch and two PCs. No router, no server.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "switch": 1,
+      "pc": 2
+    },
+    "links": 2,
+    "status": "verified"
+  },
+  "traps": [
+    "anything added"
+  ]
+}

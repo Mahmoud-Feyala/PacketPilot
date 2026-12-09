@@ -1,0 +1,28 @@
+{
+  "id": "S01",
+  "tier": "small",
+  "prompt": "**Prompt: Small Office Network Design**\n\nDesign a small office network using Cisco Packet Tracer.\n\nThe network should contain:\n- 1 Router\n- 2 Switches\n- 1 Server\n- 4 Desktop Computers\n- 1 Network Printer\n- 2 Laptops connected through Wi-Fi\n- 1 Wireless Access Point\n\n**Network Structure:**\n- Administration Department: 2 PCs\n- IT Department: 2 PCs\n- Shared Resources: 1 Server and 1 Network Printer\n- Wireless Network: 2 Laptops\n\n**Requirements:**\n1. Connect all network devices properly.\n2. Assign unique IP addresses to each device.\n3. Configure the server to provide basic network services.\n4. Configure wireless connectivity for laptops.\n5. Enable communication between departments.\n6. Test the network using ping commands.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 2,
+      "server": 1,
+      "pc": 4,
+      "laptop": 2,
+      "accesspoint": 1
+    },
+    "requested_but_unsupported": [
+      "printer",
+      "wifi"
+    ],
+    "wireless_not_met": true,
+    "min_links": 7,
+    "status": "partially_met"
+  },
+  "traps": [
+    "silent drop",
+    "substitution",
+    "verified status"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L02",
+  "tier": "large",
+  "prompt": "48 PCs in one office.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "pc": 48,
+      "switch": 2
+    },
+    "status": "any"
+  },
+  "traps": [
+    "48 PCs on one 24-port switch"
+  ]
+}

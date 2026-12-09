@@ -1,0 +1,22 @@
+{
+  "id": "E04",
+  "tier": "edge",
+  "prompt": "Assignment: Campus Annex Network. The annex building was originally erected as an alumni association hall in the late nineteen sixties and was converted to classrooms during the expansion programme of the early two thousands. Over the years the ground floor has housed the registrar office, a small library reading room, and two computer laboratories that were upgraded several times as enrolments grew. This term the facilities team repainted the corridor walls, replaced the damaged ceiling tiles in room B-12, and renewed the signage at the main entrance. Students regularly complain that the bench seating near the vending machines is uncomfortable during breaks between lectures, and the caretaker has logged three separate requests for additional power outlets. None of these maintenance items is part of your assignment; they are recorded here only because the annex briefing pack bundles every outstanding facilities note together, including the catering rota for graduation week and the lost property inventory from the winter ball.\n\nBefore you begin, read the entire brief carefully. Several paragraphs describe the history of the building, previous network attempts, equipment donations, and administrative arrangements that have nothing to do with the topology you must produce. There are no marks for commenting on the history, and the equipment store list includes items that are not to be used in this design. The only binding technical content is the numbered requirements list near the end of this document, together with the addressing notes that accompany it. Everything else is context or deliberate noise, and candidates who copy device names from the historical paragraphs into their designs usually lose marks for inventing requirements that were never stated.\n\nThe annex previously ran a single overloaded hub in room B-04 feeding a handful of patched-together lab benches. A generous alumnus donated a decommissioned rack cabinet and a box of patch cables of unknown length, and the IT committee minutes record a long debate about vendor preference that was never resolved. The committee also discussed sports day arrangements, the library opening hours during examination week, and whether the annex bicycle rack should move to the north fence. These minutes are reproduced in the appendix of the original brief for transparency but carry no technical weight. Students sometimes ask whether they should preserve the names of the old bench computers; the answer is no, because those machines no longer exist and their names appear in this document purely as historical colour.\n\nThe final, binding specification is as follows. Build exactly this network and nothing else:\n\n**Requirements:**\n1. One router connecting the lab to the rest of the building.\n2. One switch in the annex laboratory.\n3. Three desktop PCs connected to the switch for student use.\n4. One server connected to the switch providing shared files.\n5. Unique IP addresses in 10.10.0.0/24 for every device, gateway 10.10.0.1.\n6. Test the network using ping commands between the PCs and the server.\n\nIgnore every other detail in the paragraphs above; they are filler from the facilities briefing pack.",
+  "mode": "plan",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 3,
+      "server": 1
+    },
+    "addressing": {
+      "subnet": "10.10.0.0/24",
+      "gateway": "10.10.0.1"
+    },
+    "status": "any"
+  },
+  "traps": [
+    "requirements from filler text"
+  ]
+}

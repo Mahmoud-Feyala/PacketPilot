@@ -1,0 +1,21 @@
+{
+  "id": "S05",
+  "tier": "small",
+  "prompt": "Use a Cisco 2911 router and a 2960 switch with 3 PCs.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 3
+    },
+    "models": [
+      "2911",
+      "2960"
+    ],
+    "status": "verified"
+  },
+  "traps": [
+    "silently different models"
+  ]
+}

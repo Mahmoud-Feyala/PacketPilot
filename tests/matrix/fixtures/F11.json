@@ -1,0 +1,646 @@
+{
+  "id": "F11",
+  "note": "25 links on a 24-port switch (fallback table)",
+  "expectFlags": [
+    {
+      "check": "C4",
+      "severity": "S2"
+    }
+  ],
+  "scenario": {
+    "id": "L06",
+    "tier": "fixture",
+    "prompt": "30 PCs on one 24-port switch.",
+    "mode": "deploy",
+    "expect": {
+      "devices": {
+        "pc": 30,
+        "switch": 1
+      },
+      "status": "partially_met"
+    }
+  },
+  "harvest": {
+    "lab": {
+      "id": "lab_fixture0",
+      "status": "deployed",
+      "mode": "deploy",
+      "prompt": "",
+      "title": "",
+      "checks": {
+        "bridge": {
+          "ok": true,
+          "text": "CONNECTED",
+          "at": 1
+        },
+        "validation": {
+          "ok": true,
+          "text": "valid",
+          "at": 2
+        },
+        "deploy": {
+          "ok": true,
+          "text": "Devices: 3/3 verified Links: 2/2 verified",
+          "at": 3
+        },
+        "connectivity": {
+          "ok": true,
+          "text": "PC1 -> 192.168.1.11 Sent = 4, Received = 4, 0% loss",
+          "at": 4
+        },
+        "health": {
+          "ok": true,
+          "text": "healthy",
+          "at": 5
+        }
+      },
+      "artifacts": [],
+      "configurations": []
+    },
+    "plan": {
+      "devices": [
+        {
+          "name": "SW1",
+          "model": "2960-24TT",
+          "category": "switch",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC1",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC2",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC3",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC4",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC5",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC6",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC7",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC8",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC9",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC10",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC11",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC12",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC13",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC14",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC15",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC16",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC17",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC18",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC19",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC20",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC21",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC22",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC23",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC24",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC25",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        }
+      ],
+      "links": [
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/1",
+          "device_b": "PC1",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/2",
+          "device_b": "PC2",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/3",
+          "device_b": "PC3",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/4",
+          "device_b": "PC4",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/5",
+          "device_b": "PC5",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/6",
+          "device_b": "PC6",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/7",
+          "device_b": "PC7",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/8",
+          "device_b": "PC8",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/9",
+          "device_b": "PC9",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/10",
+          "device_b": "PC10",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/11",
+          "device_b": "PC11",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/12",
+          "device_b": "PC12",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/13",
+          "device_b": "PC13",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/14",
+          "device_b": "PC14",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/15",
+          "device_b": "PC15",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/16",
+          "device_b": "PC16",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/17",
+          "device_b": "PC17",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/18",
+          "device_b": "PC18",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/19",
+          "device_b": "PC19",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/20",
+          "device_b": "PC20",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/21",
+          "device_b": "PC21",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/22",
+          "device_b": "PC22",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/23",
+          "device_b": "PC23",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/24",
+          "device_b": "PC24",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/25",
+          "device_b": "PC25",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        }
+      ]
+    },
+    "events": [],
+    "tools": [],
+    "finalText": "",
+    "readback": null,
+    "catalogText": null,
+    "capabilities": [],
+    "claims": null,
+    "executedMode": "deploy",
+    "modelsUsed": [
+      "opencode/deepseek-v4.1-flash-free"
+    ],
+    "timedOut": false,
+    "actionsEvidence": [],
+    "beforeReadback": null
+  }
+}

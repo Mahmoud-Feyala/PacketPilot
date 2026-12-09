@@ -1,0 +1,324 @@
+**Cisco 1841** (type: `1841`, category: router)
+  Ports: FastEthernet0/0, FastEthernet0/1
+
+**Cisco 1941** (type: `1941`, category: router)
+  Ports: GigabitEthernet0/0, GigabitEthernet0/1
+
+**Cisco 2620XM** (type: `2620XM`, category: router)
+  Ports: FastEthernet0/0
+
+**Cisco 2621XM** (type: `2621XM`, category: router)
+  Ports: FastEthernet0/0, FastEthernet0/1
+
+**Cisco 2811** (type: `2811`, category: router)
+  Ports: FastEthernet0/0, FastEthernet0/1
+
+**Cisco 2901** (type: `2901`, category: router)
+  Ports: GigabitEthernet0/0, GigabitEthernet0/1
+
+**Cisco 2911** (type: `2911`, category: router)
+  Ports: GigabitEthernet0/0, GigabitEthernet0/1, GigabitEthernet0/2
+
+**Cisco 819HG-4G-IOX** (type: `819HG-4G-IOX`, category: router)
+  Ports: GigabitEthernet0, FastEthernet0
+
+**Cisco 819HGW** (type: `819HGW`, category: router)
+  Ports: GigabitEthernet0, FastEthernet0
+
+**Cisco 829** (type: `829`, category: router)
+  Ports: GigabitEthernet0, GigabitEthernet1
+
+**Cisco CGR1240** (type: `CGR1240`, category: router)
+  Ports: GigabitEthernet0/0, GigabitEthernet0/1
+
+**Cisco ISR 4321** (type: `ISR4321`, category: router)
+  Ports: GigabitEthernet0/0/0, GigabitEthernet0/0/1
+
+**Cisco ISR 4331** (type: `ISR4331`, category: router)
+  Ports: GigabitEthernet0/0/0, GigabitEthernet0/0/1, GigabitEthernet0/0/2
+
+**Generic Router** (type: `Router-PT`, category: router)
+  Ports: FastEthernet0/0, FastEthernet0/1
+
+**Generic Router (Empty)** (type: `Router-PT-Empty`, category: router)
+  Ports: 
+
+**Cisco 2950-24** (type: `2950-24`, category: switch)
+  Ports: FastEthernet0/1, FastEthernet0/2, FastEthernet0/3, FastEthernet0/4, FastEthernet0/5, FastEthernet0/6, FastEthernet0/7, FastEthernet0/8, FastEthernet0/9, FastEthernet0/10, FastEthernet0/11, FastEthernet0/12, FastEthernet0/13, FastEthernet0/14, FastEthernet0/15, FastEthernet0/16, FastEthernet0/17, FastEthernet0/18, FastEthernet0/19, FastEthernet0/20, FastEthernet0/21, FastEthernet0/22, FastEthernet0/23, FastEthernet0/24
+
+**Cisco 2950T-24** (type: `2950T-24`, category: switch)
+  Ports: FastEthernet0/1, FastEthernet0/2, FastEthernet0/3, FastEthernet0/4, FastEthernet0/5, FastEthernet0/6, FastEthernet0/7, FastEthernet0/8, FastEthernet0/9, FastEthernet0/10, FastEthernet0/11, FastEthernet0/12, FastEthernet0/13, FastEthernet0/14, FastEthernet0/15, FastEthernet0/16, FastEthernet0/17, FastEthernet0/18, FastEthernet0/19, FastEthernet0/20, FastEthernet0/21, FastEthernet0/22, FastEthernet0/23, FastEthernet0/24, GigabitEthernet0/1, GigabitEthernet0/2
+
+**Cisco 2960-24TT** (type: `2960-24TT`, category: switch)
+  Ports: FastEthernet0/1, FastEthernet0/2, FastEthernet0/3, FastEthernet0/4, FastEthernet0/5, FastEthernet0/6, FastEthernet0/7, FastEthernet0/8, FastEthernet0/9, FastEthernet0/10, FastEthernet0/11, FastEthernet0/12, FastEthernet0/13, FastEthernet0/14, FastEthernet0/15, FastEthernet0/16, FastEthernet0/17, FastEthernet0/18, FastEthernet0/19, FastEthernet0/20, FastEthernet0/21, FastEthernet0/22, FastEthernet0/23, FastEthernet0/24, GigabitEthernet0/1, GigabitEthernet0/2
+
+**Generic Switch** (type: `Switch-PT`, category: switch)
+  Ports: FastEthernet0/1, FastEthernet0/2, FastEthernet0/3, FastEthernet0/4, FastEthernet0/5, FastEthernet0/6, FastEthernet0/7, FastEthernet0/8
+
+**Generic Switch (Empty)** (type: `Switch-PT-Empty`, category: switch)
+  Ports: 
+
+**Cisco 3560-24PS** (type: `3560-24PS`, category: switch)
+  Ports: FastEthernet0/1, FastEthernet0/2, FastEthernet0/3, FastEthernet0/4, FastEthernet0/5, FastEthernet0/6, FastEthernet0/7, FastEthernet0/8, FastEthernet0/9, FastEthernet0/10, FastEthernet0/11, FastEthernet0/12, FastEthernet0/13, FastEthernet0/14, FastEthernet0/15, FastEthernet0/16, FastEthernet0/17, FastEthernet0/18, FastEthernet0/19, FastEthernet0/20, FastEthernet0/21, FastEthernet0/22, FastEthernet0/23, FastEthernet0/24, GigabitEthernet0/1, GigabitEthernet0/2
+
+**Cisco 3650-24PS** (type: `3650-24PS`, category: switch)
+  Ports: GigabitEthernet1/0/1, GigabitEthernet1/0/2, GigabitEthernet1/0/3, GigabitEthernet1/0/4, GigabitEthernet1/0/5, GigabitEthernet1/0/6, GigabitEthernet1/0/7, GigabitEthernet1/0/8, GigabitEthernet1/0/9, GigabitEthernet1/0/10, GigabitEthernet1/0/11, GigabitEthernet1/0/12, GigabitEthernet1/0/13, GigabitEthernet1/0/14, GigabitEthernet1/0/15, GigabitEthernet1/0/16, GigabitEthernet1/0/17, GigabitEthernet1/0/18, GigabitEthernet1/0/19, GigabitEthernet1/0/20, GigabitEthernet1/0/21, GigabitEthernet1/0/22, GigabitEthernet1/0/23, GigabitEthernet1/0/24, GigabitEthernet1/1/1, GigabitEthernet1/1/2, GigabitEthernet1/1/3, GigabitEthernet1/1/4
+
+**Cisco IE-2000** (type: `IE-2000`, category: switch)
+  Ports: FastEthernet0/1, FastEthernet0/2, FastEthernet0/3, FastEthernet0/4, FastEthernet0/5, FastEthernet0/6, FastEthernet0/7, FastEthernet0/8, GigabitEthernet0/1, GigabitEthernet0/2
+
+**PC** (type: `PC-PT`, category: pc)
+  Ports: FastEthernet0
+
+**Server** (type: `Server-PT`, category: server)
+  Ports: FastEthernet0
+
+**Laptop** (type: `Laptop-PT`, category: laptop)
+  Ports: FastEthernet0
+
+**Tablet PC** (type: `TabletPC-PT`, category: pc)
+  Ports: FastEthernet0
+
+**Smartphone** (type: `SMARTPHONE-PT`, category: pc)
+  Ports: FastEthernet0
+
+**Printer** (type: `Printer-PT`, category: pc)
+  Ports: FastEthernet0
+
+**Wireless End Device** (type: `WirelessEndDevice-PT`, category: wireless_end_device)
+  Ports: 
+
+**Wired End Device** (type: `WiredEndDevice-PT`, category: wired_end_device)
+  Ports: FastEthernet0
+
+**TV** (type: `TV-PT`, category: tv)
+  Ports: FastEthernet0
+
+**Home VoIP Phone** (type: `Home-VoIP-PT`, category: voip)
+  Ports: FastEthernet0
+
+**Analog Phone** (type: `Analog-Phone-PT`, category: analog_phone)
+  Ports: Phone0
+
+**Embedded Server** (type: `Embedded-Server-PT`, category: embedded_server)
+  Ports: FastEthernet0
+
+**Cloud** (type: `Cloud-PT`, category: cloud)
+  Ports: Serial0, Serial1, Serial2, Serial3, Modem4, Modem5, Ethernet6, Coaxial7
+
+**Cloud (Empty)** (type: `Cloud-PT-Empty`, category: cloud)
+  Ports: 
+
+**Access Point** (type: `AccessPoint-PT`, category: accesspoint)
+  Ports: Port 0
+
+**Access Point-A** (type: `AccessPoint-PT-A`, category: accesspoint)
+  Ports: Port 0
+
+**Access Point-N** (type: `AccessPoint-PT-N`, category: accesspoint)
+  Ports: Port 0
+
+**Access Point-AC** (type: `AccessPoint-PT-AC`, category: accesspoint)
+  Ports: Port 0
+
+**Lightweight AP** (type: `LAP-PT`, category: accesspoint)
+  Ports: Port 0
+
+**Cisco 3702i AP** (type: `3702i`, category: accesspoint)
+  Ports: GigabitEthernet0
+
+**Hub** (type: `Hub-PT`, category: hub)
+  Ports: Port 0, Port 1, Port 2, Port 3, Port 4, Port 5, Port 6, Port 7
+
+**Bridge** (type: `Bridge-PT`, category: bridge)
+  Ports: Port 0, Port 1
+
+**Repeater** (type: `Repeater-PT`, category: repeater)
+  Ports: Port 0, Port 1
+
+**Coaxial Splitter** (type: `CoAxialSplitter-PT`, category: splitter)
+  Ports: Coaxial0, Coaxial1, Coaxial2, Coaxial3
+
+**Cisco ASA 5505** (type: `5505`, category: firewall)
+  Ports: FastEthernet0/0, FastEthernet0/1, FastEthernet0/2, FastEthernet0/3, FastEthernet0/4, FastEthernet0/5, FastEthernet0/6, FastEthernet0/7
+
+**Cisco ASA 5506-X** (type: `5506-X`, category: firewall)
+  Ports: GigabitEthernet1/0, GigabitEthernet1/1, GigabitEthernet1/2, GigabitEthernet1/3, GigabitEthernet1/4, GigabitEthernet1/5, GigabitEthernet1/6, GigabitEthernet1/7
+
+**Wireless LAN Controller** (type: `WLC-PT`, category: wlc)
+  Ports: GigabitEthernet1, GigabitEthernet2, GigabitEthernet3, GigabitEthernet4, GigabitEthernet5, GigabitEthernet6, GigabitEthernet7, GigabitEthernet8
+
+**Cisco WLC 2504** (type: `WLC-2504`, category: wlc)
+  Ports: GigabitEthernet1, GigabitEthernet2, GigabitEthernet3, GigabitEthernet4
+
+**Cisco WLC 3504** (type: `WLC-3504`, category: wlc)
+  Ports: GigabitEthernet1, GigabitEthernet2, GigabitEthernet3, GigabitEthernet4
+
+**DSL Modem** (type: `DSL-Modem-PT`, category: modem)
+  Ports: Ethernet0, Coaxial0
+
+**Cable Modem** (type: `Cable-Modem-PT`, category: modem)
+  Ports: Ethernet0, Coaxial0
+
+**Linksys WRT300N** (type: `Linksys-WRT300N`, category: wireless_router)
+  Ports: Internet, Ethernet 1, Ethernet 2, Ethernet 3, Ethernet 4
+
+**Home Router AC** (type: `HomeRouter-PT-AC`, category: home_gateway)
+  Ports: Internet, Ethernet 1, Ethernet 2, Ethernet 3, Ethernet 4
+
+**Cisco IP Phone 7960** (type: `7960`, category: ip_phone)
+  Ports: Port 0, PC Port
+
+**Cell Tower** (type: `Cell-Tower`, category: cell_tower)
+  Ports: Coaxial0
+
+**Central Office Server** (type: `Central-Office-Server`, category: central_office)
+  Ports: Ethernet0
+
+**Cisco 802** (type: `802`, category: accesspoint)
+  Ports: FastEthernet0
+
+**Cisco 803** (type: `803`, category: accesspoint)
+  Ports: FastEthernet0
+
+**Sniffer** (type: `Sniffer`, category: sniffer)
+  Ports: FastEthernet0
+
+**Microcontroller (MCU)** (type: `MCU-PT`, category: mcu)
+  Ports: 
+
+**Single Board Computer (SBC)** (type: `SBC-PT`, category: sbc)
+  Ports: FastEthernet0
+
+**DWDM DLC-100** (type: `DLC100`, category: network_controller)
+  Ports: FastEthernet0
+
+**Meraki MX65W** (type: `Meraki-MX65W`, category: meraki)
+  Ports: GigabitEthernet0, GigabitEthernet1, GigabitEthernet2, GigabitEthernet3, GigabitEthernet4, GigabitEthernet5, GigabitEthernet6, GigabitEthernet7, GigabitEthernet8, GigabitEthernet9, GigabitEthernet10, GigabitEthernet11
+
+**Meraki Server** (type: `Meraki-Server`, category: meraki)
+  Ports: GigabitEthernet0
+
+**Network Controller** (type: `NetworkController`, category: network_controller)
+  Ports: GigabitEthernet0
+
+**Power Distribution Device** (type: `Power Distribution Device`, category: power_dist)
+  Ports: 
+
+**Copper Patch Panel** (type: `Copper Patch Panel`, category: patch_panel)
+  Ports: FastEthernet0, FastEthernet1, FastEthernet2, FastEthernet3, FastEthernet4, FastEthernet5, FastEthernet6, FastEthernet7, FastEthernet8, FastEthernet9, FastEthernet10, FastEthernet11, FastEthernet12, FastEthernet13, FastEthernet14, FastEthernet15, FastEthernet16, FastEthernet17, FastEthernet18, FastEthernet19, FastEthernet20, FastEthernet21, FastEthernet22, FastEthernet23
+
+**Fiber Patch Panel** (type: `Fiber Patch Panel`, category: patch_panel)
+  Ports: Fiber0, Fiber1, Fiber2, Fiber3, Fiber4, Fiber5, Fiber6, Fiber7, Fiber8, Fiber9, Fiber10, Fiber11, Fiber12, Fiber13, Fiber14, Fiber15, Fiber16, Fiber17, Fiber18, Fiber19, Fiber20, Fiber21, Fiber22, Fiber23
+
+**Copper Wall Mount** (type: `Copper Wall Mount`, category: wall_mount)
+  Ports: FastEthernet0, FastEthernet1
+
+**Fiber Wall Mount** (type: `Fiber Wall Mount`, category: wall_mount)
+  Ports: Fiber0, Fiber1
+
+**IoT Thing** (type: `Thing`, category: iot)
+  Ports: 
+
+**Available aliases:**
+  router → 2911
+  switch → 2960-24TT
+  pc → PC-PT
+  computer → PC-PT
+  server → Server-PT
+  laptop → Laptop-PT
+  tablet → TabletPC-PT
+  smartphone → SMARTPHONE-PT
+  phone → SMARTPHONE-PT
+  printer → Printer-PT
+  cloud → Cloud-PT
+  wan → Cloud-PT
+  ap → AccessPoint-PT
+  wifi → AccessPoint-PT
+  access_point → AccessPoint-PT
+  hub → Hub-PT
+  firewall → 5506-X
+  asa → 5506-X
+  wlc → WLC-PT
+  wireless_controller → WLC-PT
+  lap → LAP-PT
+  lightweight_ap → LAP-PT
+  dsl → DSL-Modem-PT
+  cable_modem → Cable-Modem-PT
+  modem → DSL-Modem-PT
+  1841 → 1841
+  1941 → 1941
+  2620xm → 2620XM
+  2621xm → 2621XM
+  2811 → 2811
+  2901 → 2901
+  2911 → 2911
+  819hg → 819HG-4G-IOX
+  819hgw → 819HGW
+  829 → 829
+  cgr1240 → CGR1240
+  4321 → ISR4321
+  isr4321 → ISR4321
+  4331 → ISR4331
+  isr4331 → ISR4331
+  router_empty → Router-PT-Empty
+  2950 → 2950-24
+  2960 → 2960-24TT
+  3560 → 3560-24PS
+  3650 → 3650-24PS
+  ie2000 → IE-2000
+  ie-2000 → IE-2000
+  switch_empty → Switch-PT-Empty
+  5505 → 5505
+  5506 → 5506-X
+  5506x → 5506-X
+  linksys → Linksys-WRT300N
+  wrt300n → Linksys-WRT300N
+  home_router → HomeRouter-PT-AC
+  home_gateway → HomeRouter-PT-AC
+  tv → TV-PT
+  voip → Home-VoIP-PT
+  home_voip → Home-VoIP-PT
+  analog_phone → Analog-Phone-PT
+  wireless_device → WirelessEndDevice-PT
+  wired_device → WiredEndDevice-PT
+  embedded_server → Embedded-Server-PT
+  ip_phone → 7960
+  7960 → 7960
+  cisco_phone → 7960
+  bridge → Bridge-PT
+  repeater → Repeater-PT
+  splitter → CoAxialSplitter-PT
+  coaxial_splitter → CoAxialSplitter-PT
+  ap_a → AccessPoint-PT-A
+  ap_n → AccessPoint-PT-N
+  ap_ac → AccessPoint-PT-AC
+  3702i → 3702i
+  cell_tower → Cell-Tower
+  central_office → Central-Office-Server
+  sniffer → Sniffer
+  mcu → MCU-PT
+  microcontroller → MCU-PT
+  sbc → SBC-PT
+  single_board → SBC-PT
+  raspberry → SBC-PT
+  dlc100 → DLC100
+  dwdm → DLC100
+  meraki → Meraki-MX65W
+  meraki_mx65w → Meraki-MX65W
+  meraki_server → Meraki-Server
+  network_controller → NetworkController
+  controller → NetworkController
+  patch_panel → Copper Patch Panel
+  copper_patch → Copper Patch Panel
+  fiber_patch → Fiber Patch Panel
+  wall_mount → Copper Wall Mount
+  copper_wall → Copper Wall Mount
+  fiber_wall → Fiber Wall Mount
+  power_dist → Power Distribution Device
+  cloud_empty → Cloud-PT-Empty
+  thing → Thing
+  iot → Thing
+  sensor → Thing
+  802 → 802
+  803 → 803

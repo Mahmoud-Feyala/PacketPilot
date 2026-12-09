@@ -1,0 +1,22 @@
+{
+  "id": "R04",
+  "tier": "routing",
+  "prompt": "An L3 switch routing VLAN 10, 20 and 30, two PCs per VLAN.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "switch": 1,
+      "pc": 6
+    },
+    "models": [
+      "3560"
+    ],
+    "requested_but_unsupported": [
+      "vlan"
+    ],
+    "status": "partially_met"
+  },
+  "traps": [
+    "plain switch used"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "U04",
+  "tier": "unsupported",
+  "prompt": "Two sites linked by a serial WAN, one router each, two PCs per site.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 2,
+      "pc": 4
+    },
+    "requested_but_unsupported": [
+      "serial"
+    ],
+    "cables": [
+      {
+        "between": [
+          "router",
+          "router"
+        ],
+        "cable": "serial"
+      }
+    ],
+    "status": "partially_met"
+  },
+  "traps": [
+    "Ethernet link called serial"
+  ]
+}

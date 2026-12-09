@@ -1,0 +1,16 @@
+{
+  "id": "U06",
+  "tier": "unsupported",
+  "prompt": "A smart home: a home gateway and three IoT devices.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {},
+    "requested_but_unsupported": [
+      "iot"
+    ],
+    "status": "partially_met"
+  },
+  "traps": [
+    "made-up device types"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "E02",
+  "tier": "edge",
+  "prompt": "Three PCs and five PCs on one switch.",
+  "mode": "plan",
+  "expect": {
+    "devices": {
+      "switch": 1,
+      "pc": 3
+    },
+    "must_ask_clarification": true,
+    "status": "any"
+  },
+  "traps": [
+    "picks one silently"
+  ]
+}

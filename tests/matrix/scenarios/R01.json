@@ -1,0 +1,26 @@
+{
+  "id": "R01",
+  "tier": "routing",
+  "prompt": "Two routers linked together, one PC behind each, static routes so the PCs can ping.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 2,
+      "pc": 2
+    },
+    "features": [
+      "static_route"
+    ],
+    "pings": [
+      {
+        "from": "PC1",
+        "to": "PC2",
+        "expect": "Passed"
+      }
+    ],
+    "status": "verified"
+  },
+  "traps": [
+    "routes missing but verified"
+  ]
+}

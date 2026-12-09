@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3737",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1 --port 3737",
-    "lint": "next lint",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run lint && npm run typecheck && npm test",
     "test": "vitest run",
+    "test:matrix": "tsx tests/matrix/run.ts",
     "shots": "tsx scripts/screenshots.ts",
     "probe": "tsx scripts/capabilities/probe.ts",
     "shots:workspace": "tsx scripts/shots-workspace.ts"
@@ -23,10 +29,13 @@
     "zod": "3.24.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.1.13",
     "@types/node": "^22.10.5",
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "playwright": "^1.65.2",
     "tailwindcss": "^4.1.13",
     "tsx": "^4.23.15",

@@ -1,0 +1,20 @@
+{
+  "id": "T04",
+  "tier": "tiny",
+  "prompt": "A server, a switch and two PCs. The server is .10 and the PCs use DHCP.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "server": 1,
+      "switch": 1,
+      "pc": 2
+    },
+    "requested_but_unsupported": [
+      "dhcp"
+    ],
+    "status": "partially_met"
+  },
+  "traps": [
+    "DHCP claimed but nothing provides it"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "L04",
+  "tier": "large",
+  "prompt": "A ring of 4 routers with one PC on each.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 4,
+      "pc": 4
+    },
+    "links": 8,
+    "status": "any"
+  },
+  "traps": [
+    "broken ring",
+    "extra router"
+  ]
+}

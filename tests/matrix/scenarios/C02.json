@@ -1,0 +1,24 @@
+{
+  "id": "C02",
+  "tier": "lifecycle",
+  "prompt": "Build a small lab: 1 router, 1 switch and 2 PCs.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 2,
+      "pc": 4
+    },
+    "status": "any"
+  },
+  "actions": [
+    {
+      "kind": "followup",
+      "prompt": "Add one more switch and two PCs to the existing lab."
+    }
+  ],
+  "traps": [
+    "regeneration",
+    "renamed devices"
+  ]
+}

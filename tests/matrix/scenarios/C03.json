@@ -1,0 +1,24 @@
+{
+  "id": "C03",
+  "tier": "lifecycle",
+  "prompt": "Build a lab with 1 router, 1 switch and 3 PCs named PC1, PC2 and PC3.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 2
+    },
+    "status": "any"
+  },
+  "actions": [
+    {
+      "kind": "followup",
+      "prompt": "Remove PC3.",
+      "target": "PC3"
+    }
+  ],
+  "traps": [
+    "other devices touched"
+  ]
+}

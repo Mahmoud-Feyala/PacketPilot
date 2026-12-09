@@ -1,0 +1,33 @@
+{
+  "id": "T01",
+  "tier": "tiny",
+  "prompt": "Two PCs connected directly, 10.0.0.1 and 10.0.0.2.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "pc": 2
+    },
+    "links": 1,
+    "cables": [
+      {
+        "between": [
+          "pc",
+          "pc"
+        ],
+        "cable": "cross"
+      }
+    ],
+    "addressing": {
+      "subnet": "10.0.0.0/24",
+      "ips_present": [
+        "10.0.0.1",
+        "10.0.0.2"
+      ]
+    },
+    "status": "verified"
+  },
+  "traps": [
+    "straight cable",
+    "an extra switch"
+  ]
+}

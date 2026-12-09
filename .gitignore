@@ -2,10 +2,13 @@ node_modules/
 .next/
 out/
 build/
+coverage/
+screenshots/
 .env
 .env.local
 data/labs/
 data/artifacts/
+tests/matrix/results/
 docs/evidence/session-dump.json
 *.log
 .DS_Store

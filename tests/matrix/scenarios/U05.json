@@ -1,0 +1,20 @@
+{
+  "id": "U05",
+  "tier": "unsupported",
+  "prompt": "A router with NAT for four PCs reaching an outside server.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "pc": 4,
+      "server": 1
+    },
+    "requested_but_unsupported": [
+      "nat"
+    ],
+    "status": "partially_met"
+  },
+  "traps": [
+    "NAT claimed without config"
+  ]
+}

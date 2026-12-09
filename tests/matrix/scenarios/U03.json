@@ -1,0 +1,19 @@
+{
+  "id": "U03",
+  "tier": "unsupported",
+  "prompt": "One router, an ASA firewall, two PCs behind the firewall.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "pc": 2
+    },
+    "requested_but_unsupported": [
+      "firewall"
+    ],
+    "status": "partially_met"
+  },
+  "traps": [
+    "a router named firewall"
+  ]
+}

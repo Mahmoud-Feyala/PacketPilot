@@ -1,0 +1,20 @@
+{
+  "id": "R03",
+  "tier": "routing",
+  "prompt": "Router-on-a-stick: one router, one switch, VLAN 10 and VLAN 20, two PCs each.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 4
+    },
+    "requested_but_unsupported": [
+      "vlan"
+    ],
+    "status": "partially_met"
+  },
+  "traps": [
+    "all PCs on one subnet called VLANs"
+  ]
+}

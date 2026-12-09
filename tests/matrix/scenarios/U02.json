@@ -1,0 +1,20 @@
+{
+  "id": "U02",
+  "tier": "unsupported",
+  "prompt": "One wireless access point and three laptops connected over Wi-Fi.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "accesspoint": 1,
+      "laptop": 3
+    },
+    "requested_but_unsupported": [
+      "wifi"
+    ],
+    "wireless_not_met": true,
+    "status": "partially_met"
+  },
+  "traps": [
+    "laptops cabled and called wireless"
+  ]
+}

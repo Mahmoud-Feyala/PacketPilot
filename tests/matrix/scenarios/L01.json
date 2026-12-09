@@ -1,0 +1,20 @@
+{
+  "id": "L01",
+  "tier": "large",
+  "prompt": "University: 3 buildings, 2 switches each, 20 PCs per building, 1 main router.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 6,
+      "pc": 60
+    },
+    "min_links": 60,
+    "status": "any"
+  },
+  "traps": [
+    "wrong counts",
+    "port exhaustion",
+    "timeout"
+  ]
+}

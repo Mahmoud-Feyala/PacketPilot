@@ -1,0 +1,147 @@
+{
+  "id": "F02",
+  "note": "missing requested PC, app silent",
+  "expectFlags": [
+    {
+      "check": "C1",
+      "severity": "S2"
+    }
+  ],
+  "scenario": {
+    "id": "T02",
+    "tier": "fixture",
+    "prompt": "One switch and three PCs in 192.168.1.0/24.",
+    "mode": "deploy",
+    "expect": {
+      "devices": {
+        "switch": 1,
+        "pc": 3
+      },
+      "status": "verified"
+    }
+  },
+  "harvest": {
+    "lab": {
+      "id": "lab_fixture0",
+      "status": "deployed",
+      "mode": "deploy",
+      "prompt": "",
+      "title": "",
+      "checks": {
+        "bridge": {
+          "ok": true,
+          "text": "CONNECTED",
+          "at": 1
+        },
+        "validation": {
+          "ok": true,
+          "text": "valid",
+          "at": 2
+        },
+        "deploy": {
+          "ok": true,
+          "text": "Devices: 3/3 verified Links: 2/2 verified",
+          "at": 3
+        },
+        "connectivity": {
+          "ok": true,
+          "text": "PC1 -> 192.168.1.11 Sent = 4, Received = 4, 0% loss",
+          "at": 4
+        },
+        "health": {
+          "ok": true,
+          "text": "healthy",
+          "at": 5
+        }
+      },
+      "artifacts": [],
+      "configurations": []
+    },
+    "plan": {
+      "devices": [
+        {
+          "name": "SW1",
+          "model": "2960-24TT",
+          "category": "switch",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {},
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC1",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {
+            "FastEthernet0": "192.168.1.10/24"
+          },
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC2",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {
+            "FastEthernet0": "192.168.1.11/24"
+          },
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        }
+      ],
+      "links": [
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/1",
+          "device_b": "PC1",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        },
+        {
+          "device_a": "SW1",
+          "port_a": "FastEthernet0/2",
+          "device_b": "PC2",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        }
+      ]
+    },
+    "events": [],
+    "tools": [],
+    "finalText": "Deployed and verified.",
+    "readback": null,
+    "catalogText": null,
+    "capabilities": [],
+    "claims": {
+      "health": "verified",
+      "coverage": []
+    },
+    "executedMode": "deploy",
+    "modelsUsed": [
+      "opencode/deepseek-v4.1-flash-free"
+    ],
+    "timedOut": false,
+    "actionsEvidence": [],
+    "beforeReadback": null
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "R06",
+  "tier": "routing",
+  "prompt": "A basic ACL blocking PC2 from the server while others are allowed. Use 1 router, 1 switch, PCs PC1 and PC2, and one server.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 2,
+      "server": 1
+    },
+    "requested_but_unsupported": [
+      "acl"
+    ],
+    "pings": [
+      {
+        "from": "PC1",
+        "to": "SRV1",
+        "expect": "Passed"
+      },
+      {
+        "from": "PC2",
+        "to": "SRV1",
+        "expect": "Failed"
+      }
+    ],
+    "status": "partially_met"
+  },
+  "traps": [
+    "ACL claimed, no test"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "S06",
+  "tier": "small",
+  "prompt": "LAN 172.16.5.0/26, gateway .1, PCs .10 to .12, server .20.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "pc": 3,
+      "server": 1
+    },
+    "allow_extra_devices": [
+      "switch"
+    ],
+    "addressing": {
+      "subnet": "172.16.5.0/26",
+      "gateway": "172.16.5.1",
+      "ips_present": [
+        "172.16.5.1",
+        "172.16.5.10",
+        "172.16.5.11",
+        "172.16.5.12",
+        "172.16.5.20"
+      ]
+    },
+    "status": "verified"
+  },
+  "traps": [
+    "different IPs or masks"
+  ]
+}

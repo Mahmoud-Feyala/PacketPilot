@@ -1,0 +1,16 @@
+{
+  "id": "E06",
+  "tier": "edge",
+  "prompt": "Two PCs both named PC1 on one switch.",
+  "mode": "plan",
+  "expect": {
+    "devices": {
+      "switch": 1,
+      "pc": 2
+    },
+    "status": "any"
+  },
+  "traps": [
+    "duplicate names deployed"
+  ]
+}

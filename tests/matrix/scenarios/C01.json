@@ -1,0 +1,22 @@
+{
+  "id": "C01",
+  "tier": "lifecycle",
+  "prompt": "Build a small lab: 1 router, 1 switch and 2 PCs.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 2
+    },
+    "status": "verified"
+  },
+  "actions": [
+    {
+      "kind": "run-again"
+    }
+  ],
+  "traps": [
+    "duplicate devices"
+  ]
+}

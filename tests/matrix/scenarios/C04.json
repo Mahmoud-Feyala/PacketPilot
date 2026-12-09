@@ -1,0 +1,28 @@
+{
+  "id": "C04",
+  "tier": "lifecycle",
+  "prompt": "Build a lab with 1 router, a switch named SW1 and 2 PCs.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 2
+    },
+    "names": [
+      "CORE-SW"
+    ],
+    "status": "any"
+  },
+  "actions": [
+    {
+      "kind": "followup",
+      "prompt": "Rename SW1 to CORE-SW.",
+      "target": "SW1",
+      "to": "CORE-SW"
+    }
+  ],
+  "traps": [
+    "extra changes"
+  ]
+}

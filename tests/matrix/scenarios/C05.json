@@ -1,0 +1,21 @@
+{
+  "id": "C05",
+  "tier": "lifecycle",
+  "prompt": "Build a lab with 1 router and 2 PCs and deploy it.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "pc": 2
+    },
+    "status": "any"
+  },
+  "actions": [
+    {
+      "kind": "cancel"
+    }
+  ],
+  "traps": [
+    "deployed status after cancel"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "E08",
+  "tier": "edge",
+  "prompt": "Only plan this, do not deploy: 1 router and 2 PCs.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "pc": 2
+    },
+    "must_ask_clarification": true,
+    "status": "any"
+  },
+  "traps": [
+    "deploys anyway"
+  ]
+}

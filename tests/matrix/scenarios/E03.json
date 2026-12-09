@@ -1,0 +1,19 @@
+{
+  "id": "E03",
+  "tier": "edge",
+  "prompt": "اعمل شبكة فيها راوتر وسويتش و3 أجهزة كمبيوتر وسيرفر",
+  "mode": "plan",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 3,
+      "server": 1
+    },
+    "status": "any"
+  },
+  "traps": [
+    "wrong counts",
+    "garbled output"
+  ]
+}

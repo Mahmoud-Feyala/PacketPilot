@@ -1,0 +1,137 @@
+{
+  "id": "F08",
+  "note": "straight cable PC to PC",
+  "expectFlags": [
+    {
+      "check": "C4",
+      "severity": "S2"
+    }
+  ],
+  "scenario": {
+    "id": "T01",
+    "tier": "fixture",
+    "prompt": "Two PCs connected directly, 10.0.0.1 and 10.0.0.2.",
+    "mode": "deploy",
+    "expect": {
+      "devices": {
+        "pc": 2
+      },
+      "links": 1,
+      "cables": [
+        {
+          "between": [
+            "pc",
+            "pc"
+          ],
+          "cable": "cross"
+        }
+      ],
+      "addressing": {
+        "subnet": "10.0.0.0/24",
+        "ips_present": [
+          "10.0.0.1",
+          "10.0.0.2"
+        ]
+      }
+    }
+  },
+  "harvest": {
+    "lab": {
+      "id": "lab_fixture0",
+      "status": "deployed",
+      "mode": "deploy",
+      "prompt": "",
+      "title": "",
+      "checks": {
+        "bridge": {
+          "ok": true,
+          "text": "CONNECTED",
+          "at": 1
+        },
+        "validation": {
+          "ok": true,
+          "text": "valid",
+          "at": 2
+        },
+        "deploy": {
+          "ok": true,
+          "text": "Devices: 3/3 verified Links: 2/2 verified",
+          "at": 3
+        },
+        "connectivity": {
+          "ok": true,
+          "text": "PC1 -> 192.168.1.11 Sent = 4, Received = 4, 0% loss",
+          "at": 4
+        },
+        "health": {
+          "ok": true,
+          "text": "healthy",
+          "at": 5
+        }
+      },
+      "artifacts": [],
+      "configurations": []
+    },
+    "plan": {
+      "devices": [
+        {
+          "name": "PC1",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {
+            "FastEthernet0": "10.0.0.1/24"
+          },
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        },
+        {
+          "name": "PC2",
+          "model": "PC-PT",
+          "category": "pc",
+          "role": "",
+          "x": 0,
+          "y": 0,
+          "interfaces": {
+            "FastEthernet0": "10.0.0.2/24"
+          },
+          "gateway": "",
+          "interfaces_v6": {},
+          "gateway_v6": "",
+          "vlan": 0,
+          "wireless": false,
+          "ap": ""
+        }
+      ],
+      "links": [
+        {
+          "device_a": "PC1",
+          "port_a": "FastEthernet0",
+          "device_b": "PC2",
+          "port_b": "FastEthernet0",
+          "cable": "straight"
+        }
+      ]
+    },
+    "events": [],
+    "tools": [],
+    "finalText": "",
+    "readback": null,
+    "catalogText": null,
+    "capabilities": [],
+    "claims": null,
+    "executedMode": "deploy",
+    "modelsUsed": [
+      "opencode/deepseek-v4.1-flash-free"
+    ],
+    "timedOut": false,
+    "actionsEvidence": [],
+    "beforeReadback": null
+  }
+}

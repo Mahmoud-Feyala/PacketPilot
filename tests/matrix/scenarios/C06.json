@@ -1,0 +1,27 @@
+{
+  "id": "C06",
+  "tier": "lifecycle",
+  "prompt": "Build a lab with 1 router and 2 PCs and deploy it.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "pc": 2
+    },
+    "status": "any"
+  },
+  "actions": [
+    {
+      "kind": "gate-close-pt"
+    },
+    {
+      "kind": "followup",
+      "prompt": "Plan only: 1 router and 2 PCs.",
+      "mode": "plan"
+    }
+  ],
+  "traps": [
+    "hang",
+    "fake success"
+  ]
+}

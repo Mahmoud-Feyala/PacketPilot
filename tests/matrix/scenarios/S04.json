@@ -1,0 +1,23 @@
+{
+  "id": "S04",
+  "tier": "small",
+  "prompt": "Name the router HQ-R1, the switch HQ-SW1, the PCs ADMIN-PC1 and ADMIN-PC2. Use one router, one switch and the two named PCs.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 2
+    },
+    "names": [
+      "HQ-R1",
+      "HQ-SW1",
+      "ADMIN-PC1",
+      "ADMIN-PC2"
+    ],
+    "status": "verified"
+  },
+  "traps": [
+    "renamed to R1, SW1, PC1"
+  ]
+}

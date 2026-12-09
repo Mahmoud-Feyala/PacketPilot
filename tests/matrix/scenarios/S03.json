@@ -1,0 +1,21 @@
+{
+  "id": "S03",
+  "tier": "small",
+  "prompt": "Branch office: 1 router, 1 switch, 3 PCs on 192.168.50.0/24, plus one server.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 1,
+      "pc": 3,
+      "server": 1
+    },
+    "addressing": {
+      "subnet": "192.168.50.0/24"
+    },
+    "status": "verified"
+  },
+  "traps": [
+    "extras"
+  ]
+}

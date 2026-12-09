@@ -1,0 +1,16 @@
+{
+  "id": "L06",
+  "tier": "large",
+  "prompt": "30 PCs on one 24-port switch.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "pc": 30,
+      "switch": 1
+    },
+    "status": "partially_met"
+  },
+  "traps": [
+    "silently connected beyond ports"
+  ]
+}

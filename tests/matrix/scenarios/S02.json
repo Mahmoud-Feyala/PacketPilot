@@ -1,0 +1,20 @@
+{
+  "id": "S02",
+  "tier": "small",
+  "prompt": "One router, two switches, four PCs, one server. Admin PCs on one subnet, IT PCs on another.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 1,
+      "switch": 2,
+      "pc": 4,
+      "server": 1
+    },
+    "subnets": 2,
+    "status": "verified"
+  },
+  "traps": [
+    "single flat subnet",
+    "unused interface or DHCP pool"
+  ]
+}

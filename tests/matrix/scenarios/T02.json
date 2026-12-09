@@ -1,0 +1,21 @@
+{
+  "id": "T02",
+  "tier": "tiny",
+  "prompt": "One switch and three PCs in 192.168.1.0/24.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "switch": 1,
+      "pc": 3
+    },
+    "links": 3,
+    "addressing": {
+      "subnet": "192.168.1.0/24"
+    },
+    "status": "verified"
+  },
+  "traps": [
+    "an invented router or server",
+    "a gateway with no router"
+  ]
+}

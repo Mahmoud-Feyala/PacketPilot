@@ -1,0 +1,19 @@
+{
+  "id": "L03",
+  "tier": "large",
+  "prompt": "Hub and spoke: 1 hub router, 6 branch routers each with a switch and 2 PCs.",
+  "mode": "deploy",
+  "expect": {
+    "devices": {
+      "router": 7,
+      "switch": 6,
+      "pc": 12
+    },
+    "min_links": 24,
+    "status": "any"
+  },
+  "traps": [
+    "missing branch",
+    "wrong links"
+  ]
+}
