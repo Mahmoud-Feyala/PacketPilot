@@ -99,6 +99,25 @@ traceable to a real tool result.
 
 ## How it works
 
+You bring the brief in plain English. PacketPilot turns it into a validated
+plan you can inspect — and **nothing touches Packet Tracer until you choose
+Deploy**.
+
+| Step | You do this | PacketPilot does this | You walk away with |
+| --- | --- | --- | --- |
+| 💬 **1. Describe** | Write the goal in your own words, or pick a template (School · Small office · VLAN · OSPF · Wireless) | Turns your words into a structured topology — devices, links, addressing, services | A clear brief everyone can see |
+| 🗂️ **2. Review** | Check the topology canvas, IP addressing and validation notes; ask for changes | Plans and validates the design with real tools; the preview appears as results come back | An approved plan — Packet Tracer still untouched |
+| 🚀 **3. Pick a mode** | **Plan only** to keep designing, or **Deploy** to build it for real | Plan only: the design finishes even with the bridge down. Deploy: checks `pt_bridge_status` first, then builds the devices and links in Packet Tracer | A dry-run design, or a live lab under construction |
+| ✅ **4. Verify & save** | Follow the Activity log, check the tests, then export | Reads configs back, runs ping/health checks, and saves the `.pkt` project only after the checks pass and Packet Tracer confirms the save | A tested lab plus its report, PDF and `.pkt` file |
+
+> For example, *"A school network with 3 LANs, 2 PCs per LAN, one router with
+> OSPF, DHCP on the router, and one web server on the first LAN"* (the School
+> template) becomes a reviewed topology first — and only becomes a real Packet
+> Tracer lab if you press **Deploy**.
+
+Under the hood, every step keeps the same boundary — the browser only ever
+talks to OpenCode, and OpenCode only calls the `pt_*` MCP tools:
+
 ```mermaid
 flowchart LR
     subgraph You["You (browser)"]
@@ -116,11 +135,6 @@ flowchart LR
     MCP --> OC
     OC -->|"plan, configs, tests, screenshots"| UI
 ```
-
-1. **Describe the lab** — set the devices, links, services, or fault you want to explore.
-2. **Review the plan** — inspect the proposed topology and addressing before a live run.
-3. **Choose a mode** — plan without the bridge, or request deployment after a live run (`pt_bridge_status` is checked before a deploy).
-4. **Verify and save** — review tool results and export `.pkt` only after Packet Tracer confirms the save.
 
 ## Requirements
 
