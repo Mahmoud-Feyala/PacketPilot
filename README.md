@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="public/brand/mark.svg" alt="PacketPilot logo" width="120" height="120">
+
 # PacketPilot
+
+**Describe a network in plain English — review the plan, then deploy it to Cisco Packet Tracer.**
 
 PacketPilot is a local workspace for Cisco Packet Tracer labs. You describe a
 network in plain English; a restricted OpenCode agent designs the topology,
@@ -8,6 +14,113 @@ verifies connectivity.
 The web app never talks to Packet Tracer directly. It talks to OpenCode, and
 OpenCode calls the `packet-tracer` MCP tools. That keeps every claim in the UI
 traceable to a real tool result.
+
+![Next.js 15](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=nextdotjs)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript)
+![Node 20+](https://img.shields.io/badge/Node.js-%E2%89%A520-339933?style=flat-square&logo=nodedotjs)
+![Local-first](https://img.shields.io/badge/local--first-127.0.0.1-0fa3b1?style=flat-square)
+
+</div>
+
+> PacketPilot is not affiliated with Cisco. Cisco and Packet Tracer are
+> trademarks of Cisco Systems, Inc.
+
+![PacketPilot workspace overview — a deployed and verified lab](public/images/workspace-overview.png)
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [How it works](#how-it-works)
+- [Requirements](#requirements)
+- [Setup](#setup)
+- [Local login](#local-login)
+- [Run](#run)
+- [Pages](#pages)
+- [Using it](#using-it)
+- [Model fallback (usage limits)](#model-fallback-usage-limits)
+- [Storage](#storage)
+- [Safety boundaries](#safety-boundaries)
+- [Scripts](#scripts)
+- [Layout](#layout)
+
+## Features
+
+| Feature | What it does |
+| --- | --- |
+| 💬 **Chat-first lab workspace** | Describe devices, links, services, or a fault in plain English — or start from a template (School, Small office, VLAN, OSPF, Wireless). Labs open as **Overview · Topology · Configuration · Tests · Report**. |
+| 🗂️ **Plan only / Deploy modes** | Design and validate a topology with Packet Tracer closed, or deploy it live and verify connectivity — your choice, per run. Nothing reaches Packet Tracer before Deploy. |
+| 📡 **Live Activity panel** | Mirrors the run as it happens: bridge checks, device reads, plan/validation calls, deployments, connectivity tests and errors. Expand any row to see what Packet Tracer returned; filter **Everything / Problems** or **Copy log**. |
+| 🗺️ **Topology canvas** | Devices and links appear while the run works. Packet Tracer / Smart layout, zoom & fit, labels, traffic, mini-map and device search — with LAN zones kept disjoint. |
+| ⚙️ **Configuration read-back** | Per-device running configurations captured after deployment and highlighted like IOS CLI (download per device or all). Plan-only runs label generated configs as references, not applied settings. |
+| ✅ **Tests & validation** | Ping/connectivity and health-check results from real tool calls, summarised on the Overview (devices, links, pings, configs, checks). |
+| 🔁 **Model fallback** | If the current model hits a free/usage limit, the run switches the same session to another model, re-sends the prompt and records the switch in Activity instead of failing. See [Model fallback](#model-fallback-usage-limits). |
+| 📄 **Report export** | **Export report** builds a structured handoff (topology, IP/link inventories, configs, ping screenshot when available). Markdown is saved as `report.md`; **Save PDF** prints it locally. |
+| 💾 **Real `.pkt` saving** | In deploy mode a `.pkt` project is saved automatically only after deployment, connectivity and health checks all succeed; re-export adopts/overwrites correctly. |
+| 🎬 **Recorded demo** | The **Demo** button replays a recorded run from `data/demo` — no Packet Tracer needed to explore the interface. |
+| 🔐 **Local login** | Single-user login with an httpOnly session cookie. Production refuses the default password (see below). |
+| 🌗 **Dark & light, responsive** | Themed public pages and workspace, with locally bundled images so they work offline. |
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Topology</strong><br>
+      <img src="public/images/workspace-topology.png" alt="PacketPilot topology canvas with router, switches and PCs, labels, traffic and mini-map">
+    </td>
+    <td width="50%">
+      <strong>Configuration</strong><br>
+      <img src="public/images/workspace-configuration.png" alt="PacketPilot configuration tab with deployment summary and per-device running configs">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Report</strong><br>
+      <img src="public/images/workspace-report.png" alt="PacketPilot report for a saved lab">
+    </td>
+    <td width="50%">
+      <strong>Tests & validation</strong><br>
+      <img src="public/images/workspace-tests-validation.png" alt="PacketPilot tests and validation view">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Packet Tracer lab</strong><br>
+      <img src="public/images/packet-tracer-lab.png" alt="Cisco Packet Tracer enterprise topology with a PC command prompt showing successful ping replies">
+    </td>
+    <td width="50%">
+      <strong>MCP Control Center</strong><br>
+      <img src="public/images/mcp-control-center.png" alt="MCP Control Center showing an agent connected to its Packet Tracer bridge and recent activity">
+    </td>
+  </tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph You["You (browser)"]
+        UI["PacketPilot web app<br/>127.0.0.1:3737"]
+    end
+    subgraph Local["Your machine"]
+        OC["OpenCode<br/>restricted network agent"]
+        MCP["packet-tracer MCP server"]
+        PT["Cisco Packet Tracer"]
+    end
+    UI -->|"describe / review the plan"| OC
+    OC -->|"pt_* tool calls only"| MCP
+    MCP --> PT
+    PT -->|"real tool results"| MCP
+    MCP --> OC
+    OC -->|"plan, configs, tests, screenshots"| UI
+```
+
+1. **Describe the lab** — set the devices, links, services, or fault you want to explore.
+2. **Review the plan** — inspect the proposed topology and addressing before a live run.
+3. **Choose a mode** — plan without the bridge, or request deployment after a live run (`pt_bridge_status` is checked before a deploy).
+4. **Verify and save** — review tool results and export `.pkt` only after Packet Tracer confirms the save.
 
 ## Requirements
 
@@ -39,7 +152,6 @@ The app has a single-user login backed by an httpOnly session cookie.
   want a different name.
 
 The login page no longer prints the development credentials; they live here.
-
 
 Register the MCP server and agent once, from this folder:
 
@@ -82,6 +194,7 @@ npm run start
 - `/features` walks through the step-by-step build, capabilities, and FAQs.
 - `/login` signs you in; `/app` is the protected chat workspace and
   `/app/settings` shows the local integration status.
+- Inside a lab: **Overview · Topology · Configuration · Tests · Report**.
 
 The public pages use locally bundled images so they remain available when the
 browser is offline. The recorded demo is illustrative; it cannot be exported
@@ -178,6 +291,8 @@ npm run lint     # ESLint (flat config, eslint.config.mjs)
 npm run typecheck # TypeScript, no emit
 npm run check    # lint + typecheck + unit tests in one pass
 npm test         # unit tests (Vitest)
+npm run test:matrix  # deploy stress-test harness against Packet Tracer
+npm run shots    # capture page screenshots (Playwright)
 node scripts/dev/make-demo.mjs   # rebuild the demo fixture from docs/evidence
 ```
 
@@ -188,10 +303,21 @@ mismatched chunks until it is restarted.
 ## Layout
 
 ```
-src/app             routes and API handlers
+src/app             routes and API handlers (incl. /features)
 src/components      workspace panels and the topology canvas
-src/lib/agent       prompt template, event mapping, run finalizer
+src/lib/agent       prompt template, event mapping, run finalizer, model fallback
 src/lib/lab         schema, file store, report builder
 src/lib/plan        plan schema and IP helpers
 docs/               discovery notes, plan, raw evidence
+public/brand/       logo assets (mark, lockups, glyphs)
+public/images/      workspace screenshots and bundled page images
+public/icons/       app icons (192 / 512 / maskable)
 ```
+
+---
+
+<div align="center">
+  <img src="public/brand/mark.svg" alt="PacketPilot logo" width="40" height="40">
+  <br>
+  <sub>Local-first · No pretend results · Built for Packet Tracer labs</sub>
+</div>
