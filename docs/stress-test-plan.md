@@ -511,6 +511,7 @@ re-running the identical smoke.
 - Expected: one consistent story — either planner emits association links/edges for wireless clients, or the assessor counts `ap` association as connected.
 - Layer: planner/report. Root cause: plan representation (`src/lib/plan/schema.ts` links vs `ap` field) vs `requirements.ts:numberedEntries` link check.
 - Fix direction: pick one representation and make planner + assessor agree.
+- Update (smoke rerun): the disagreement is now measurable from both sides — the oracle passes C4 by counting `ap` association as an edge, while the app still reports requirement-1 *partial* ("Devices without a saved link: LT1, LT2") in the same run whose wireless coverage says *met*. Both readings come from the same saved plan.
 
 ### IC-05 [S3] Raw markdown in stored lab summaries
 - Scenarios: all five smoke runs
@@ -518,6 +519,20 @@ re-running the identical smoke.
 - Expected: plain-language summary (or a UI contract that summaries are markdown — currently mixed).
 - Layer: report/UI. Root cause: agent final text stored unnormalized (`src/lib/agent/runtime.ts` summary capture).
 - Fix direction: strip/normalize markdown for the stored summary, or document summaries as markdown everywhere they render.
+
+### IC-06 [S1] Planner's default router is kept inconsistently when no router was requested
+- Scenarios: T02, E05 (rerun `run-2026-12-09T07-44-13`)
+- Observed: the planner always adds a minimum router; in the first smoke the agent removed it (explicitly noted in its summary), in the rerun it kept R1 plus an extra link in both T02 and E05 — same prompts, opposite outcomes.
+- Expected: a request with no router yields no router, deterministically.
+- Layer: planner. Root cause: removal depends on model discretion during plan patching (`src/lib/agent/prompt.ts` step 4), not on a deterministic normalizer rule.
+- Fix direction: enforce request-derived device kinds in code after planning (drop/flag kinds the request never asked for) instead of relying on the prompt.
+
+### IC-07 [S2] Agent can read/grep arbitrary repo files, including harness fixtures and potentially `.env`
+- Scenarios: S01 (both smokes)
+- Observed: the agent used `grep`/`read` on repo files mid-run (docs, `src/lib/plan/schema.ts`, and an attempt at `tests/matrix/fixtures/F13.json`; two reads failed). No sensitive content was read in the smokes, and C9 notes record every non-pt call.
+- Expected: agent file access stays inside docs/skills; `.env`, `opencode.json`, `data/` and harness expectations are not readable by the model under test.
+- Layer: prompt/permissions. Root cause: the network-architect agent's file tools are not path-scoped (`opencode.json` permissions deny only listed `packet-tracer_*` actions by default-allow).
+- Fix direction: path-scoped read permissions for the agent (docs/skills allowlist), keep the C9 sensitive-path flag as a regression guard.
 
 Observation (not an issue candidate): `pt_plan_topology` errored on its
 first call in T02/U01 and succeeded on the agent's corrected retry;

@@ -70,6 +70,7 @@ if (args.help || args.h) {
     "  --resume                      reuse fingerprinted results in the run dir",
     "  --run-id <id>                 results folder name (default: timestamped)",
     "  --assure-empty                skip interactive fresh-project pause (preflight still verifies)",
+    "  --stop-on-s1 <auto|always|never>  S1 stop rule (default auto: never in plan mode, always in deploy mode)",
     "  --adapter <agent|manual|http> read-back adapter (default env MATRIX_READBACK or agent)",
     "",
     "Tier 1 repeats are a separate invocation, e.g.:",
@@ -473,6 +474,7 @@ async function runScenario(
     modelArg: opts.modelArg || null,
     modelsUsed: judged.modelsUsed,
     mixedModel: judged.mixedModel,
+    contaminatedRead: judged.contaminatedRead,
     verdict: judged.verdict,
     derivedHealth: judged.derivedHealth,
     claimedHealth: harvest.claims?.health ?? null,
@@ -502,7 +504,7 @@ async function runScenario(
   const tmp = `${outFile}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(result, null, 2) + "\n");
   fs.renameSync(tmp, outFile);
-  console.log(`[${scenario.id} r${repeat}] ${judged.verdict} findings=${judged.findings.length} (S1=${s1Count}) heuristic=${judged.heuristicFindings.length}${judged.mixedModel ? " MIXED_MODEL" : ""}${quotaBlocked ? " QUOTA-BLOCKED" : ""}`);
+  console.log(`[${scenario.id} r${repeat}] ${judged.verdict} findings=${judged.findings.length} (S1=${s1Count}) heuristic=${judged.heuristicFindings.length}${judged.mixedModel ? " MIXED_MODEL" : ""}${judged.contaminatedRead ? " CONTAMINATED" : ""}${quotaBlocked ? " QUOTA-BLOCKED" : ""}`);
   return { verdict: judged.verdict, s1Count, quotaBlocked };
 }
 
@@ -586,7 +588,14 @@ async function main(): Promise<void> {
   await login();
   console.log(`Matrix run ${runId}: ${scenarios.length} scenario(s), repeat=${repeat}, interval=${intervalMs}ms`);
 
+  const stopArg = String(args["stop-on-s1"] ?? "auto").toLowerCase();
+  if (!["auto", "always", "never"].includes(stopArg)) {
+    console.error(`Invalid --stop-on-s1 "${stopArg}" (expected auto|always|never).`);
+    process.exit(1);
+  }
+  const stopOnS1For = (mode: string) => (stopArg === "always" ? true : stopArg === "never" ? false : mode === "deploy");
   let consecutiveS1 = 0;
+  let consecutiveRunErrors = 0;
   let firstRun = true;
   try {
     for (const scenario of scenarios) {
@@ -597,18 +606,31 @@ async function main(): Promise<void> {
       if (!firstRun && intervalMs > 0) await wait(intervalMs);
       firstRun = false;
       const executedMode = (forcedMode ?? scenario.mode) as "plan" | "deploy";
-      const outcome = await runScenario(scenario, executedMode, repeat, runDir, {
-        assureEmpty: Boolean(args["assure-empty"]),
-        modelArg: String(args.model ?? ""),
-      });
+      let outcome: Awaited<ReturnType<typeof runScenario>>;
+      try {
+        outcome = await runScenario(scenario, executedMode, repeat, runDir, {
+          assureEmpty: Boolean(args["assure-empty"]),
+          modelArg: String(args.model ?? ""),
+        });
+      } catch (e) {
+        if (e instanceof TierStop) throw e;
+        consecutiveRunErrors += 1;
+        console.log(`[run-error ${consecutiveRunErrors}/5] ${scenario.id}: ${e instanceof Error ? e.message : String(e)}`);
+        if (consecutiveRunErrors >= 5) {
+          console.log("[stop] 5 consecutive scenario run errors. Writing partial report.");
+          break;
+        }
+        continue;
+      }
+      consecutiveRunErrors = 0;
       if (outcome.quotaBlocked) {
         console.log(`[quota] ${scenario.id} hit a usage limit with no successful fallback. Stopping; resume later with --resume --run-id ${runId}.`);
         break;
       }
-      if (outcome.s1Count > 0) {
+      if (stopOnS1For(executedMode) && outcome.s1Count > 0) {
         consecutiveS1 += 1;
         if (consecutiveS1 >= 3) {
-          console.log("[stop] 3 consecutive scenarios with S1 findings. Writing partial report.");
+          console.log("[stop] 3 consecutive scenarios with S1 findings (deploy stop rule). Writing partial report.");
           break;
         }
       } else {

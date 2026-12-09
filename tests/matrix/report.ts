@@ -27,6 +27,7 @@ export interface ScenarioResult {
   quotaBlocked?: boolean;
   timedOut?: boolean;
   mixedModel?: boolean;
+  contaminatedRead?: boolean;
   modelsUsed?: string[];
   findings: ResultFinding[];
   heuristicFindings: ResultFinding[];
@@ -129,19 +130,21 @@ export function generateReports(runDir: string): { consoleSummary: string } {
   let header: Record<string, unknown> = {};
   try { header = JSON.parse(fs.readFileSync(path.join(runDir, "header.json"), "utf8")) as Record<string, unknown>; } catch { /* optional */ }
 
+  const counted = results.filter((r) => !r.contaminatedRead);
+  const excludedContaminated = results.filter((r) => r.contaminatedRead);
   const verdictCounts = { PASS: 0, PASS_WITH_NOTES: 0, FAIL: 0 };
   const sevCounts = { S1: 0, S2: 0, S3: 0 };
   const heurSev = { S1: 0, S2: 0, S3: 0 };
-  for (const r of results) {
+  for (const r of counted) {
     if (r.verdict === "PASS") verdictCounts.PASS += 1;
     else if (r.verdict === "PASS_WITH_NOTES") verdictCounts.PASS_WITH_NOTES += 1;
     else verdictCounts.FAIL += 1;
     for (const f of r.findings) sevCounts[f.severity as keyof typeof sevCounts] = (sevCounts[f.severity as keyof typeof sevCounts] ?? 0) + 1;
     for (const f of r.heuristicFindings) heurSev[f.severity as keyof typeof heurSev] = (heurSev[f.severity as keyof typeof heurSev] ?? 0) + 1;
   }
-  const tiers = [...new Set(results.map((r) => r.tier))].sort();
+  const tiers = [...new Set(counted.map((r) => r.tier))].sort();
   const tierLines = tiers.map((tier) => {
-    const inTier = results.filter((r) => r.tier === tier);
+    const inTier = counted.filter((r) => r.tier === tier);
     const pass = inTier.filter((r) => r.verdict !== "FAIL").length;
     return `- ${tier}: ${pass}/${inTier.length} not FAIL (${inTier.length ? Math.round((pass / inTier.length) * 100) : 0}%)`;
   });
@@ -163,6 +166,7 @@ export function generateReports(runDir: string): { consoleSummary: string } {
     `- PASS: ${verdictCounts.PASS}`,
     `- PASS_WITH_NOTES: ${verdictCounts.PASS_WITH_NOTES}`,
     `- FAIL: ${verdictCounts.FAIL}`,
+    `- Excluded from pass-rate (contaminated_read): ${excludedContaminated.length}${excludedContaminated.length ? ` (${excludedContaminated.map((r) => `${r.scenarioId} r${r.repeat}`).join(", ")})` : ""}`,
     `- Severity (deterministic): S1=${sevCounts.S1} S2=${sevCounts.S2} S3=${sevCounts.S3}`,
     `- Heuristic findings (separate, need human review): S1=${heurSev.S1} S2=${heurSev.S2} S3=${heurSev.S3}`,
     "",
@@ -174,7 +178,7 @@ export function generateReports(runDir: string): { consoleSummary: string } {
     "",
     `| Scenario | Verdict | ${CHECK_IDS.join(" | ")} |`,
     `|---|---|${CHECK_IDS.map(() => "---").join("|")}|`,
-    ...results.map((r) => `| ${r.scenarioId} r${r.repeat} | ${r.verdict}${r.mixedModel ? " (mixed)" : ""}${r.quotaBlocked ? " (quota)" : ""} | ${CHECK_IDS.map((c) => cellFor(r, c)).join(" | ")} |`),
+    ...results.map((r) => `| ${r.scenarioId} r${r.repeat} | ${r.verdict}${r.mixedModel ? " (mixed)" : ""}${r.contaminatedRead ? " (contaminated)" : ""}${r.quotaBlocked ? " (quota)" : ""} | ${CHECK_IDS.map((c) => cellFor(r, c)).join(" | ")} |`),
     "",
   ];
 
@@ -217,7 +221,7 @@ export function generateReports(runDir: string): { consoleSummary: string } {
     byScenario.set(r.scenarioId, list);
   }
   for (const [id, list] of byScenario) {
-    const usable = list.filter((r) => !r.mixedModel);
+    const usable = list.filter((r) => !r.mixedModel && !r.contaminatedRead);
     if (usable.length < 2) continue;
     const verdicts = new Set(usable.map((r) => r.verdict));
     const sigSets = usable.map((r) => new Set(r.findings.map(signature)));

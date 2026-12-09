@@ -30,9 +30,9 @@ function loadFixtures(): Fixture[] {
 
 describe("Tier 0 fixtures: the oracle flags every deliberate mutation", () => {
   const fixtures = loadFixtures();
-  it("ships exactly F01..F17", () => {
+  it("ships exactly F01..F18", () => {
     expect(fixtures.map((f) => f.id)).toEqual(
-      Array.from({ length: 17 }, (_, i) => `F${String(i + 1).padStart(2, "0")}`),
+      Array.from({ length: 18 }, (_, i) => `F${String(i + 1).padStart(2, "0")}`),
     );
   });
   for (const fixture of fixtures) {
@@ -55,6 +55,9 @@ describe("Tier 0 fixtures: the oracle flags every deliberate mutation", () => {
       }
       if (fixture.id === "F14") {
         expect(result.heuristicFindings).toEqual([]);
+      }
+      if (fixture.id === "F18") {
+        expect(result.contaminatedRead).toBe(true);
       }
     });
   }
