@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { LAB_ID } from "@/lib/lab/schema";
-import { readLab, writeLab, ensureDataDirs, labDir, importArtifact } from "@/lib/lab/store";
+import { readLab, writeLab, ensureDataDirs, importArtifact } from "@/lib/lab/store";
 import { getService, sendPrompt, listMessages } from "@/lib/opencode/client";
 import {
   createSessionTryingModels,
@@ -13,7 +13,7 @@ import {
 import { collectTools, findTool, isBridgeConnected, lastAssistantText } from "@/lib/agent/extract";
 import { en } from "@/lib/i18n/en";
 import { ARTIFACTS_DIR } from "@/lib/env";
-import { fail, ok } from "@/lib/http";
+import { fail, ok, requireSession } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +28,9 @@ function wait(ms: number): Promise<void> {
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function POST(_request: Request, { params }: Params) {
+export async function POST(request: Request, { params }: Params) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
   if (!LAB_ID.test(id)) return fail(400, "Invalid lab id.");
 
@@ -60,7 +62,8 @@ export async function POST(_request: Request, { params }: Params) {
     const filename = `${id}.pkt`;
     const directory = path.join(ARTIFACTS_DIR, "labs", id);
     await fs.mkdir(directory, { recursive: true });
-    const exportPrompt = `EXPORT REAL PACKET TRACER PROJECT\nLAB: ${id}\n1. Call pt_bridge_status. Stop if the bridge is not CONNECTED.\n2. Call pt_save_project with filename "${filename}", directory "${directory}", overwrite false.\n3. Report only the real tool result and the absolute saved path. Do not claim success unless pt_save_project succeeds.`;
+    const targetExists = await fs.stat(path.join(directory, filename)).then((s) => s.isFile()).catch(() => false);
+    const exportPrompt = `EXPORT REAL PACKET TRACER PROJECT\nLAB: ${id}\n1. Call pt_bridge_status. Stop if the bridge is not CONNECTED.\n2. Call pt_save_project with filename "${filename}", directory "${directory}", overwrite ${targetExists}.\n3. Report only the real tool result and the absolute saved path. Do not claim success unless pt_save_project succeeds.`;
 
     // Send the export prompt, switching models when the current one is out
     // of usage. False = every fallback is exhausted.
@@ -131,7 +134,7 @@ export async function POST(_request: Request, { params }: Params) {
       );
     }
 
-    const pathMatch = save.text.match(/[A-Za-z]:\\[^\r\n"<>|]+\.pkt/i);
+    const pathMatch = save.text.match(/[A-Za-z]:[\\/][^\r\n"<>|]+\.pkt/i);
     const absolutePath = pathMatch?.[0] ?? path.join(directory, filename);
     const stat = await fs.stat(absolutePath).catch(() => null);
     if (!stat?.isFile() || stat.size === 0) {

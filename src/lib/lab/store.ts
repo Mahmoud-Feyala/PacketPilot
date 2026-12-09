@@ -18,6 +18,30 @@ export function labDir(id: string): string {
   return path.join(LABS_DIR, assertLabId(id));
 }
 
+/**
+ * Write a file atomically: content lands in a temp sibling first and is then
+ * renamed over the target, so a crash mid-write never leaves a torn lab.json
+ * (which readLab would then silently treat as "no such lab").
+ */
+export async function writeFileAtomic(
+  target: string,
+  data: string,
+): Promise<void> {
+  const dir = path.dirname(target);
+  await fs.mkdir(dir, { recursive: true });
+  const tmp = path.join(
+    dir,
+    `.${path.basename(target)}.tmp-${randomBytes(4).toString("hex")}`,
+  );
+  try {
+    await fs.writeFile(tmp, data, "utf8");
+    await fs.rename(tmp, target);
+  } catch (error) {
+    await fs.rm(tmp, { force: true }).catch(() => undefined);
+    throw error;
+  }
+}
+
 export async function ensureDataDirs(): Promise<void> {
   await Promise.all([
     fs.mkdir(LABS_DIR, { recursive: true }),
@@ -30,7 +54,29 @@ export async function readLab(id: string): Promise<Lab | null> {
   try {
     const raw = await fs.readFile(path.join(labDir(id), "lab.json"), "utf8");
     const parsed = LabSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
+    if (!parsed.success) return null;
+    const lab = parsed.data;
+    // Self-heal: a deploy whose .pkt was saved by the bridge but never
+    // imported (path-format miss in the tool text) still has the file under
+    // the artifacts roots — adopt it so the project card offers the download.
+    if (!lab.artifacts.some((item) => /\.pkt$/i.test(item.file))) {
+      const file = `${id}.pkt`;
+      let foundPath: string | null = null;
+      for (const candidate of [path.join(ARTIFACTS_DIR, "labs", id, file), path.join(ARTIFACTS_DIR, `labs_${id}`, file)]) {
+        const stat = await fs.stat(candidate).catch(() => null);
+        if (stat?.isFile() && stat.size > 0) { foundPath = candidate; break; }
+      }
+      if (foundPath) {
+        const targetDir = path.join(labDir(id), "artifacts");
+        await fs.mkdir(targetDir, { recursive: true }).catch(() => undefined);
+        await fs.copyFile(foundPath, path.join(targetDir, file)).catch(() => undefined);
+        const copied = await fs.stat(path.join(targetDir, file)).catch(() => null);
+        if (copied?.isFile() && copied.size > 0) {
+          lab.artifacts.push({ name: file, file, bytes: copied.size, at: Math.round(copied.mtimeMs) });
+        }
+      }
+    }
+    return lab;
   } catch {
     return null;
   }
@@ -40,10 +86,9 @@ export async function writeLab(lab: Lab): Promise<void> {
   const dir = labDir(lab.id);
   await fs.mkdir(dir, { recursive: true });
   const next = { ...lab, updatedAt: Date.now() };
-  await fs.writeFile(
+  await writeFileAtomic(
     path.join(dir, "lab.json"),
     JSON.stringify(next, null, 2),
-    "utf8",
   );
 }
 
@@ -116,10 +161,9 @@ export async function readEvents(id: string): Promise<UiEvent[]> {
 }
 
 export async function savePlanFile(id: string, plan: unknown): Promise<void> {
-  await fs.writeFile(
+  await writeFileAtomic(
     path.join(labDir(id), "plan.json"),
     JSON.stringify(plan, null, 2),
-    "utf8",
   );
 }
 
@@ -129,7 +173,7 @@ export async function saveReportArtifact(id: string, markdown: string): Promise<
   const dir = path.join(labDir(safeId), "artifacts");
   await fs.mkdir(dir, { recursive: true });
   const file = "report.md";
-  await fs.writeFile(path.join(dir, file), markdown, "utf8");
+  await writeFileAtomic(path.join(dir, file), markdown);
   return {
     name: "Lab report (Markdown)",
     file,
@@ -167,7 +211,17 @@ export async function importArtifact(
   await fs.mkdir(targetDir, { recursive: true });
   const name = path.basename(source);
   const target = path.join(targetDir, name);
-  await fs.copyFile(source, target);
+  const tmp = path.join(
+    targetDir,
+    `.${name}.tmp-${randomBytes(4).toString("hex")}`,
+  );
+  try {
+    await fs.copyFile(source, tmp);
+    await fs.rename(tmp, target);
+  } catch (error) {
+    await fs.rm(tmp, { force: true }).catch(() => undefined);
+    throw error;
+  }
   return { name, file: name, bytes: stat.size, at: Date.now(), purpose, device };
 }
 

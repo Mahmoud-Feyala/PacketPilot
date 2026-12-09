@@ -1,4 +1,6 @@
-import { AGENT_ID, PRIMARY_MODEL, RUN_TIMEOUT_MS } from "../env";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { AGENT_ID, ARTIFACTS_DIR, PRIMARY_MODEL, RUN_TIMEOUT_MS } from "../env";
 import {
   appendEvent,
   importArtifact,
@@ -285,6 +287,9 @@ export async function startRun(labId: string, mode: RunMode): Promise<Lab> {
   if (runs.has(labId)) throw new Error("This lab is already running.");
 
   await getService();
+  // The bridge cannot create directories; create the lab artifact folder so
+  // pt_save_project can save into the requested path instead of falling back.
+  await fs.mkdir(path.join(ARTIFACTS_DIR, "labs", labId), { recursive: true }).catch(() => undefined);
   const promptText = buildRunPrompt({ labId, mode, request: lab.prompt });
   const router = new ModelFallbackRouter();
   let sessionID: string;

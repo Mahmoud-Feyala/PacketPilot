@@ -305,7 +305,7 @@ export function extractSavedProjectPath(tools: ToolRecord[]): string | null {
   if (!tool || tool.status !== "completed") return null;
   const result = artifactResult(tool.text);
   if (result?.path && /\.pkt$/i.test(result.path)) return result.path;
-  return tool.text.match(/[A-Za-z]:\\[^\r\n"<>|]+?\.pkt/i)?.[0] ?? null;
+  return tool.text.match(/[A-Za-z]:[\\/][^\r\n"<>|]+?\.pkt/i)?.[0] ?? null;
 }
 
 export function extractConfigurations(
