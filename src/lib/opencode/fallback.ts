@@ -60,6 +60,11 @@ const USAGE_LIMIT_PATTERNS: RegExp[] = [
   /\bhas been deprecated\b[^.\n]*\binstead\b/i,
   /\bmodel\b[^.\n]*\b(no longer available|no longer supported|retired)\b/i,
   /\bmodel not found\b/i,
+  // The catalog still lists the model as active, but the upstream provider
+  // cannot serve it right now (e.g. "Upstream request failed: Model is
+  // unavailable.") — another candidate is the only way forward.
+  /\bmodel\b[^.\n]*\bunavailable\b/i,
+  /upstream request failed/i,
 ];
 
 /**

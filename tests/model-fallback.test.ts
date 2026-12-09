@@ -44,6 +44,15 @@ describe("isUsageLimitError", () => {
     expect(isUsageLimitError(new Error("Model not found: opencode/gone-free"))).toBe(true);
   });
 
+  it("detects upstream unavailability so the run switches instead of failing", () => {
+    expect(isUsageLimitError("Upstream request failed: Model is unavailable.")).toBe(true);
+    expect(
+      isUsageLimitError({ error: { message: "Upstream request failed: Model is unavailable." } }),
+    ).toBe(true);
+    // A non-model unavailability (device/tool side) must not trigger a switch.
+    expect(isUsageLimitError("Device is unavailable in Packet Tracer.")).toBe(false);
+  });
+
   it("does not flag unrelated failures", () => {
     expect(isUsageLimitError("Tool pt_bridge_status failed.")).toBe(false);
     expect(isUsageLimitError("Rate limit exceeded, retry in 2s")).toBe(false);
