@@ -26,7 +26,7 @@ traceable to a real tool result.
 > PacketPilot is not affiliated with Cisco. Cisco and Packet Tracer are
 > trademarks of Cisco Systems, Inc.
 
-![PacketPilot workspace overview — a deployed and verified lab](public/images/workspace-overview.png)
+![PacketPilot workspace — new lab screen (dark mode)](docs/evidence/screenshots/step-3e/new-lab-dark-1920.png)
 
 ## Contents
 
@@ -68,21 +68,21 @@ traceable to a real tool result.
   <tr>
     <td width="50%">
       <strong>Topology</strong><br>
-      <img src="public/images/workspace-topology.png" alt="PacketPilot topology canvas with router, switches and PCs, labels, traffic and mini-map">
+      <img src="docs/evidence/screenshots/step-3e/topology-dark-1920.png" alt="PacketPilot topology canvas with router, switches and PCs (dark mode)">
     </td>
     <td width="50%">
       <strong>Configuration</strong><br>
-      <img src="public/images/workspace-configuration.png" alt="PacketPilot configuration tab with deployment summary and per-device running configs">
+      <img src="docs/evidence/screenshots/step-3e/configuration-dark-1920.png" alt="PacketPilot configuration tab with per-device running configs (dark mode)">
     </td>
   </tr>
   <tr>
     <td width="50%">
       <strong>Report</strong><br>
-      <img src="public/images/workspace-report.png" alt="PacketPilot report for a saved lab">
+      <img src="docs/evidence/screenshots/step-3e/report-dark-1920.png" alt="PacketPilot report for a saved lab (dark mode)">
     </td>
     <td width="50%">
       <strong>Tests & validation</strong><br>
-      <img src="public/images/workspace-tests-validation.png" alt="PacketPilot tests and validation view">
+      <img src="docs/evidence/screenshots/step-3e/tests-dark-1920.png" alt="PacketPilot tests and requirement coverage (dark mode)">
     </td>
   </tr>
   <tr>
