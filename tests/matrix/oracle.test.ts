@@ -121,6 +121,14 @@ describe("cidr helpers", () => {
 });
 
 describe("readback normalization", () => {
+  it("parses the real pt_export_topology text format", () => {
+    const text = readFileSync(path.join(fixturesDir, "readback-text.txt"), "utf8");
+    const normalized = normalizeReadbackText(text);
+    expect(normalized?.devices.map((d) => d.name)).toEqual(["PC1", "PC2"]);
+    expect(normalized?.devices[0].model).toBe("PC-PT");
+    expect(normalized?.devices[0].ports["FastEthernet0"]).toBe("10.0.0.1/24");
+    expect(normalized?.links).toEqual([{ a: "PC1", portA: "FastEthernet0", b: "PC2", portB: "FastEthernet0", cable: "cross" }]);
+  });
   it("normalizes a query-topology shaped payload from raw text", () => {
     const text = `result: {"devices":[{"name":"R1","model":"2911","interfaces":{"GigabitEthernet0/0":"192.168.1.1/24"}}],"links":[{"device_a":"R1","port_a":"GigabitEthernet0/0","device_b":"SW1","port_b":"GigabitEthernet0/1","cable":"straight"}]}`;
     const normalized = normalizeReadbackText(text);

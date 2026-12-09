@@ -128,7 +128,50 @@ export function normalizeReadback(raw: unknown): NormalizedReadback | null {
   return { devices, links };
 }
 
+function normalizeIpValue(value: string): string {
+  const trimmed = value.trim();
+  const slash = trimmed.indexOf("/");
+  if (slash < 0) return trimmed;
+  const rhs = trimmed.slice(slash + 1);
+  if (!rhs.includes(".")) return trimmed;
+  let bits = 0;
+  for (const octet of rhs.split(".")) {
+    const n = Number(octet);
+    if (!Number.isFinite(n)) return trimmed;
+    bits += n.toString(2).split("1").length - 1;
+  }
+  return `${trimmed.slice(0, slash)}/${bits}`;
+}
+
+/** Parse pt_export_topology's plain-text format (measured on a real capture). */
+export function parseReadbackText(text: string): NormalizedReadback | null {
+  const devices: ReadbackDevice[] = [];
+  const links: ReadbackLink[] = [];
+  let current: ReadbackDevice | null = null;
+  let inLinks = false;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine;
+    if (/^---\s*Links\s*---/i.test(line.trim())) { inLinks = true; continue; }
+    if (inLinks) {
+      const m = /^\s*(\S+):(\S+)\s+<--\[([^\]]*)\]-->\s*(\S+):(\S+)\s*$/.exec(line);
+      if (m) links.push({ a: m[1], portA: m[2], b: m[4], portB: m[5], cable: m[3].toLowerCase() });
+      continue;
+    }
+    const dev = /^ {2}?(\S+)\s+\[([^\]]+)\]\s+@/.exec(line) ?? /^\s*(\S+)\s+\[([^\]]+)\]\s+@/.exec(line);
+    if (dev) {
+      current = { name: dev[1], model: dev[2].trim(), ports: {} };
+      devices.push(current);
+      continue;
+    }
+    const port = /^\s+(\S+)\s+IP=([0-9.]+(?:\/[0-9.]+)?)/.exec(line);
+    if (port && current) current.ports[port[1]] = normalizeIpValue(port[2]);
+  }
+  if (devices.length === 0) return null;
+  return { devices, links };
+}
+
 export function normalizeReadbackText(text: string): NormalizedReadback | null {
   const parsed = extractJson(text);
-  return parsed ? normalizeReadback(parsed) : null;
+  const fromJson = parsed ? normalizeReadback(parsed) : null;
+  return fromJson ?? parseReadbackText(text);
 }

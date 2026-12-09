@@ -1,0 +1,9 @@
+=== Topology Export: 2 devices, 1 links ===
+
+  PC1 [PC-PT] @ (357, 282)
+    FastEthernet0 IP=10.0.0.1/255.255.255.0 [linked]
+  PC2 [PC-PT] @ (597, 282)
+    FastEthernet0 IP=10.0.0.2/255.255.255.0 [linked]
+
+--- Links ---
+  PC1:FastEthernet0  <--[cross]-->  PC2:FastEthernet0
