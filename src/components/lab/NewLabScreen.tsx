@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FlaskConical, Network, Sparkles } from "lucide-react";
+import { FlaskConical, Sparkles } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { useRuntimeConfig } from "@/lib/config/use-config";
 import type { Lab, RunMode } from "@/lib/lab/schema";
@@ -81,7 +81,8 @@ export function NewLabScreen() {
   return (
     <div className="ws-new">
       <span className="ws-new-badge" aria-hidden="true">
-        <Network size={24} strokeWidth={1.8} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size local logo */}
+        <img src="/brand/mark.svg" alt="" className="brand-logo-img" width={52} height={52} />
       </span>
       <h1>{en.workspace.newLab.title}</h1>
       <p className="ws-new-sub">{en.workspace.newLab.subtitle}</p>

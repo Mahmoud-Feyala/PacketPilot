@@ -232,6 +232,45 @@ describe("assessLab on the recorded small-office lab", () => {
     expect(markdown).toContain("| PC1 | SRV1 (192.168.0.8) | Reply | Passed |");
   });
 
+  it("credits a requested ping whose only recorded try got 3 of 4 replies", () => {
+    const lab = realLab();
+    lab.plan!.validations = [
+      { check_type: "ping", from_device: "PC1", to_target: "SRV1", expected: "Reply" },
+    ];
+    // Saved under the old strict rule: ok:false on a ping that did get replies.
+    lab.checks.pings = [
+      { ok: false, text: "PC1 → 192.168.0.8: PARTIAL CONNECTIVITY (packet loss)\nPackets: Sent = 4, Received = 3, Lost = 1 (25% loss),", at: 1 },
+    ];
+    lab.checks.connectivity = { ok: false, text: lab.checks.pings[0].text, at: 1 };
+    const requested = pingMatrix(lab).find((row) => row.target.startsWith("SRV1"));
+    expect(requested?.result).toBe("Passed");
+    expect(requested?.detail).toBe("3 of 4 replies, 25% loss");
+    const assessment = assessLab(lab);
+    expect(assessment.coverage.find((entry) => entry.id === "requirement-6")?.state).toBe("met");
+    expect(assessment.health).toBe("partial");
+    const markdown = buildReport(lab);
+    expect(markdown).toContain("Result: **Passed**.");
+    expect(markdown).toContain("| PC1 | SRV1 (192.168.0.8) | Reply | Passed | 3 of 4 replies, 25% loss |");
+  });
+
+  it("keeps a requested ping Passed when a 3-of-4 first try is retried to 4 of 4", () => {
+    const lab = realLab();
+    lab.plan!.validations = [
+      { check_type: "ping", from_device: "PC1", to_target: "SRV1", expected: "Reply" },
+    ];
+    lab.checks.pings = [
+      { ok: false, text: "PC1 → 192.168.0.8: PARTIAL CONNECTIVITY (packet loss)\nPackets: Sent = 4, Received = 3, Lost = 1 (25% loss),", at: 1 },
+      { ok: true, text: "PC1 → 192.168.0.8: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),", at: 2 },
+    ];
+    lab.checks.connectivity = {
+      ok: true,
+      text: lab.checks.pings.map((ping) => ping.text).join("\n"),
+      at: 2,
+    };
+    const requested = pingMatrix(lab).find((row) => row.target.startsWith("SRV1"));
+    expect(requested?.result).toBe("Passed");
+  });
+
   it("keeps the requested ping Not run and shows the executed one separately", () => {
     const pings = pingMatrix(lab);
     const requested = pings.find((row) => row.target === "PC4");

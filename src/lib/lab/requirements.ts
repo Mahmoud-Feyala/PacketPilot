@@ -13,6 +13,7 @@ import type { Check, Lab } from "./schema";
 import type { CoverageState, LabHealth } from "./status";
 import { LAB_HEALTH_LABEL, coverageSummary, labStatus } from "./status";
 import { cleanTitle } from "./format";
+import { pingPassed } from "./ping";
 import { intToIpv4 } from "../plan/ip";
 
 export type DeviceKind = "router" | "switch" | "server" | "pc" | "laptop" | "accesspoint" | "printer";
@@ -242,7 +243,10 @@ function parseExecutedPingsFromCheck(check: Check): ExecutedPing[] {
     const detail = packets
       ? `${packets[1] === "0" ? "0" : packets[2]} of ${packets[1]} replies${loss ? `, ${loss[1]}% loss` : ""}`
       : block.trim().split(/\r?\n/).find((part) => part.trim()) ?? "";
-    return { from: match[1], target, detail, ok: check.ok };
+    // Re-derive the verdict from the packet counts when they are recorded:
+    // a lab saved under the old strict rule has ok:false on a 3-of-4 ping,
+    // but 3 replies still prove the path (see lab/ping).
+    return { from: match[1], target, detail, ok: pingPassed(block) ?? check.ok };
   });
 }
 
@@ -261,17 +265,9 @@ function parseExecutedPings(lab: Lab): ExecutedPing[] {
   return checks.flatMap(parseExecutedPingsFromCheck);
 }
 
-/**
- * Ping rows come from the plan's requested checks, plus the ping that was
- * actually recorded. A requested check with no recorded result is "Not run",
- * never "Passed".
- */
-export function pingMatrix(lab: Lab): PingRow[] {
-  const rows: PingRow[] = [];
-  const executed = parseExecutedPings(lab);
-  const used = new Set<number>();
+/** Ping validations the saved plan asked for, in plan order. */
+function requestedPingChecks(lab: Lab): Array<{ from: string; target: string; expected: string }> {
   const planValidations = Array.isArray(lab.plan?.validations) ? lab.plan!.validations : [];
-
   const requested: Array<{ from: string; target: string; expected: string }> = [];
   for (const raw of planValidations) {
     const validation = raw as Record<string, unknown>;
@@ -281,6 +277,51 @@ export function pingMatrix(lab: Lab): PingRow[] {
     if (!from || !target) continue;
     requested.push({ from, target, expected: String(validation.expected ?? "Reply") });
   }
+  return requested;
+}
+
+/**
+ * The connectivity verdict re-derived from the recorded ping texts, so a
+ * lab saved while 3-of-4 pings were still marked failed reads as passed
+ * today. This only ever upgrades a stored failure whose recorded texts do
+ * show replies: a stored pass stands as recorded (a requested ping that
+ * never ran already surfaces as its own "Not run" row and deviation), and
+ * when no ping text can be re-read the stored aggregate stands unchanged.
+ */
+export function derivedConnectivityOk(lab: Lab): boolean | undefined {
+  const executed = parseExecutedPings(lab);
+  if (executed.length === 0) return lab.checks.connectivity?.ok;
+  if (lab.checks.connectivity?.ok === true) return true;
+  const plan = lab.plan;
+  const requested = requestedPingChecks(lab);
+  if (requested.length > 0 && plan) {
+    return requested.every((request) =>
+      executed.some(
+        (ping) =>
+          ping.ok &&
+          ping.from === request.from &&
+          executedTargetMatches(ping.target, request.target, plan),
+      ),
+    );
+  }
+  const provenByTarget = new Map<string, boolean>();
+  for (const ping of executed) {
+    const key = `${ping.from}->${ping.target}`;
+    provenByTarget.set(key, (provenByTarget.get(key) ?? false) || ping.ok);
+  }
+  return [...provenByTarget.values()].every(Boolean);
+}
+
+/**
+ * Ping rows come from the plan's requested checks, plus the ping that was
+ * actually recorded. A requested check with no recorded result is "Not run",
+ * never "Passed".
+ */
+export function pingMatrix(lab: Lab): PingRow[] {
+  const rows: PingRow[] = [];
+  const executed = parseExecutedPings(lab);
+  const used = new Set<number>();
+  const requested = requestedPingChecks(lab);
 
   for (const check of requested) {
     let result: PingRow["result"] = "Not run";
@@ -289,13 +330,16 @@ export function pingMatrix(lab: Lab): PingRow[] {
     const sameSource = executed.findIndex(
       (ping, index) => !used.has(index) && ping.from === check.from,
     );
-    const matchIndex = executed.findIndex(
-      (ping, index) =>
-        !used.has(index) &&
-        ping.from === check.from &&
-        lab.plan !== null &&
-        executedTargetMatches(ping.target, check.target, lab.plan),
-    );
+    const matchesTarget = (ping: ExecutedPing, index: number) =>
+      !used.has(index) &&
+      ping.from === check.from &&
+      lab.plan !== null &&
+      executedTargetMatches(ping.target, check.target, lab.plan);
+    // Prefer a passing attempt: a failed first try (0 replies while STP was
+    // still converging) retried to success proves the ping; fall back to the
+    // failed attempt so the row reads "Failed" rather than "Not run".
+    let matchIndex = executed.findIndex((ping, index) => ping.ok && matchesTarget(ping, index));
+    if (matchIndex < 0) matchIndex = executed.findIndex(matchesTarget);
     if (matchIndex >= 0) {
       const ping = executed[matchIndex];
       used.add(matchIndex);
@@ -405,7 +449,7 @@ function numberedEntries(lab: Lab, prompt: string, wireless: CoverageEntry | nul
     let state: CoverageState = "unknown";
     let evidence = "No recorded check maps to this requirement.";
     if (/ping|test the network/i.test(text)) {
-      state = lab.checks.connectivity ? (lab.checks.connectivity.ok ? "met" : "not_met") : "unknown";
+      state = lab.checks.connectivity ? (derivedConnectivityOk(lab) ? "met" : "not_met") : "unknown";
       evidence = lab.checks.connectivity
         ? lab.checks.connectivity.text.split(/\r?\n/)[0]
         : "No ping was recorded.";
@@ -474,7 +518,7 @@ function summaryFromChecks(lab: Lab): string[] {
       { sent: 0, received: 0 },
     );
     lines.push(
-      ping.ok
+      derivedConnectivityOk(lab)
         ? `Ping: ${totals.sent > 0 ? `${totals.received} of ${totals.sent} replies` : "passed"}.`
         : "Ping: failed.",
     );
@@ -547,7 +591,17 @@ export function assessLab(lab: Lab): LabAssessment {
   ];
 
   const states = coverage.map((entry) => entry.state);
-  const health = labStatus({ status: lab.status, checks: lab.checks, requirements: states });
+  const connectivityOk = derivedConnectivityOk(lab);
+  const health = labStatus({
+    status: lab.status,
+    checks: {
+      ...lab.checks,
+      ...(lab.checks.connectivity && connectivityOk !== undefined
+        ? { connectivity: { ...lab.checks.connectivity, ok: connectivityOk } }
+        : {}),
+    },
+    requirements: states,
+  });
   const counts = coverageSummary(states);
   const pings = pingMatrix(lab);
   const stats = labStats(lab);

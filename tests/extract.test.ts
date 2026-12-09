@@ -90,7 +90,7 @@ describe("buildChecks", () => {
     expect(checks.validation?.ok).toBe(false);
   });
 
-  it("marks connectivity as failed on packet loss", () => {
+  it("marks connectivity as failed when every packet was lost", () => {
     const { checks } = buildChecks([
       tool({
         name: "packet-tracer_pt_verify_connectivity",
@@ -227,6 +227,64 @@ describe("buildChecks with a plan's requested pings", () => {
       planWithTwoPings,
     );
     expect(checks.connectivity?.ok).toBe(false);
+  });
+
+  it("counts a PARTIAL ping with replies (3 of 4) as success — first-packet loss is normal", () => {
+    const { checks } = buildChecks([
+      tool({
+        name: "packet-tracer_pt_verify_connectivity",
+        text: "PC1 → 192.168.0.4: PARTIAL CONNECTIVITY (packet loss)\nPackets: Sent = 4, Received = 3, Lost = 1 (25% loss),",
+      }),
+    ]);
+    expect(checks.pings?.[0].ok).toBe(true);
+    expect(checks.connectivity?.ok).toBe(true);
+  });
+
+  it("fails a ping only when zero packets came back", () => {
+    const { checks } = buildChecks([
+      tool({
+        name: "packet-tracer_pt_verify_connectivity",
+        text: "PC1 → 192.168.0.4: CONNECTIVITY FAILED\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+      }),
+    ]);
+    expect(checks.pings?.[0].ok).toBe(false);
+    expect(checks.connectivity?.ok).toBe(false);
+  });
+
+  it("counts an IOS ping with some replies (80%) as success, 0% as failure", () => {
+    const partial = buildChecks([
+      tool({
+        name: "packet-tracer_pt_verify_connectivity",
+        text: "R1 → 192.168.0.4: Success rate is 80 percent (4/5), round-trip min/avg/max = 1/2/4 ms",
+      }),
+    ]);
+    expect(partial.checks.pings?.[0].ok).toBe(true);
+    const none = buildChecks([
+      tool({
+        name: "packet-tracer_pt_verify_connectivity",
+        text: "R1 → 192.168.0.4: Success rate is 0 percent (0/5)",
+      }),
+    ]);
+    expect(none.checks.pings?.[0].ok).toBe(false);
+    expect(none.checks.connectivity?.ok).toBe(false);
+  });
+
+  it("counts a partial first try once the same requested ping passes on retry", () => {
+    const { checks } = buildChecks(
+      [
+        tool({
+          name: "packet-tracer_pt_verify_connectivity",
+          text: "PC1 → 192.168.0.4: PARTIAL CONNECTIVITY (packet loss)\nPackets: Sent = 4, Received = 3, Lost = 1 (25% loss),",
+        }),
+        pingToSrv1,
+      ],
+      PlanSchema.parse({
+        ...planWithTwoPings,
+        validations: [{ check_type: "ping", from_device: "PC1", to_target: "SRV1", expected: "Reply" }],
+      }),
+    );
+    expect(checks.pings).toHaveLength(2);
+    expect(checks.connectivity?.ok).toBe(true);
   });
 
   it("keeps the legacy single-ping behaviour without a plan", () => {

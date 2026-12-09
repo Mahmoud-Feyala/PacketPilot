@@ -9,6 +9,7 @@ import { formatBytes, formatDay } from "@/lib/lab/format";
 import { COVERAGE_LABEL, LAB_HEALTH_LABEL, type LabHealth } from "@/lib/lab/status";
 import {
   assessLab,
+  derivedConnectivityOk,
   filterConfiguration,
   preferredConfigurations,
 } from "@/lib/lab/requirements";
@@ -208,6 +209,7 @@ export function ReportDialog({
   };
 
   const assessment = lab ? assessLab(lab) : null;
+  const connectivityPassed = lab ? derivedConnectivityOk(lab) === true : false;
   const devices = lab?.plan?.devices.filter(isNetworkDevice) ?? [];
   const addressing = lab?.plan ? ipTable(lab.plan) : [];
   const configurations = lab ? preferredConfigurations(lab) : [];
@@ -460,7 +462,7 @@ export function ReportDialog({
                         </table>
                       </div>
                     ) : <p className="report-evidence-missing">{en.report.noConnectivityEvidence}</p>}
-                    {lab.checks.connectivity?.ok && connectivityScreenshot ? (
+                    {connectivityPassed && connectivityScreenshot ? (
                       <figure className="report-step-image">
                         {/* eslint-disable-next-line @next/next/no-img-element -- local artifact screenshot; dimensions are unknown */}
                         <img src={artifactSrc(lab.id, connectivityScreenshot.file)} alt={en.report.pingEvidence} />

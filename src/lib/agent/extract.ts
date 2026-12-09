@@ -1,6 +1,7 @@
 import type { Check, DeviceConfiguration } from "../lab/schema";
 import { parsePlan, PlanSchema, type Plan } from "../plan/schema";
 import { executedTargetMatches } from "../plan/ip";
+import { pingPassed } from "../lab/ping";
 import { en } from "../i18n/en";
 
 export type ToolRecord = {
@@ -394,11 +395,9 @@ export function parsePingHeader(text: string): { from: string; target: string } 
 }
 
 function pingToolOk(tool: ToolRecord): boolean {
-  return (
-    tool.status === "completed" &&
-    /CONNECTIVITY OK|0% loss|Received = \d+/i.test(tool.text) &&
-    !/FAILED|unreachable|timed out/i.test(tool.text)
-  );
+  // Any reply proves the path (see lab/ping): a 3-of-4 ping that lost its
+  // first packet to ARP during a fresh deploy is a pass, not a failure.
+  return tool.status === "completed" && pingPassed(tool.text) === true;
 }
 
 export function buildChecks(
@@ -483,12 +482,17 @@ export function buildChecks(
       at: now,
     }));
     checks.pings = pings;
-    let ok = pings.every((ping) => ping.ok);
-    if (ok && plan) {
-      const requested = requestedPings(plan);
+    const headers = pings.map((ping) => parsePingHeader(ping.text));
+    const requested = plan ? requestedPings(plan) : [];
+    let ok: boolean;
+    if (requested.length > 0 && plan) {
+      // Every requested ping needs a passing executed attempt to its own
+      // target. A failed first try (STP still converging) followed by a
+      // passing retry of the same ping counts as proven; pings to other
+      // devices never substitute for a requested one.
       ok = requested.every((request) =>
-        pings.some((ping) => {
-          const header = parsePingHeader(ping.text);
+        pings.some((ping, index) => {
+          const header = headers[index];
           return (
             ping.ok &&
             header !== null &&
@@ -497,6 +501,17 @@ export function buildChecks(
           );
         }),
       );
+    } else {
+      // No requested pings in the plan: every distinct executed ping must
+      // have at least one passing attempt (a failed first try retried to
+      // success after fast-forward still proves that ping).
+      const provenByTarget = new Map<string, boolean>();
+      pings.forEach((ping, index) => {
+        const header = headers[index];
+        const key = header ? `${header.from}->${header.target}` : `ping-${index}`;
+        provenByTarget.set(key, (provenByTarget.get(key) ?? false) || ping.ok);
+      });
+      ok = [...provenByTarget.values()].every(Boolean);
     }
     checks.connectivity = {
       ok,

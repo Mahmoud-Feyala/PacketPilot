@@ -180,8 +180,10 @@ function ReplyDots({ sent, received }: { sent: number; received: number }) {
 
 function pingSentence(result: string, from: string, to: string): string {
   const t = en.workspace.tests;
-  if (result === "Passed") return t.passedSentence.replace("{from}", from).replace("{to}", to);
-  if (result === "Failed") return t.failedSentence.replace("{from}", from).replace("{to}", to);
+  // replaceAll: failedSentence mentions {to} twice, a single replace would
+  // leave the second placeholder literal in the card.
+  if (result === "Passed") return t.passedSentence.replaceAll("{from}", from).replaceAll("{to}", to);
+  if (result === "Failed") return t.failedSentence.replaceAll("{from}", from).replaceAll("{to}", to);
   return t.notRunSentence;
 }
 

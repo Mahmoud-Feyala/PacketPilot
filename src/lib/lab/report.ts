@@ -6,6 +6,7 @@ import { COVERAGE_LABEL } from "./status";
 import {
   assessLab,
   canonicalProject,
+  derivedConnectivityOk,
   preferredConfigurations,
   type CoverageEntry,
 } from "./requirements";
@@ -190,7 +191,8 @@ export function buildReport(lab: Lab): string {
   lines.push(`### ${step}. Verify connectivity`);
   lines.push("");
   const connectivity = lab.checks.connectivity;
-  lines.push(`Result: **${connectivity ? (connectivity.ok ? "Passed" : "Failed") : "Not run"}**.`);
+  const connectivityPassed = connectivity !== undefined && derivedConnectivityOk(lab) === true;
+  lines.push(`Result: **${connectivity ? (connectivityPassed ? "Passed" : "Failed") : "Not run"}**.`);
   lines.push("");
   if (assessment.pings.length > 0) {
     lines.push("| From | To | Expected | Result | Evidence |");
@@ -205,17 +207,17 @@ export function buildReport(lab: Lab): string {
     lines.push("_No ping was requested by the plan and none was recorded._");
     lines.push("");
   }
-  if (connectivity?.ok && connectivityScreenshot) {
+  if (connectivityPassed && connectivityScreenshot) {
     lines.push(`![Successful ping test](./artifacts/${encodeURIComponent(connectivityScreenshot.file)})`);
     lines.push("");
-  } else if (connectivity?.ok) {
+  } else if (connectivityPassed) {
     lines.push("_The ping passed, but no command-prompt screenshot was captured._");
     lines.push("");
   }
   const rawConnectivity = (connectivity?.text ?? "")
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => /CONNECTIVITY OK|Packets:\s*Sent\s*=/i.test(line))
+    .filter((line) => /CONNECTIVITY OK|PARTIAL CONNECTIVITY|Packets:\s*Sent\s*=/i.test(line))
     .join(" · ");
   if (rawConnectivity) {
     lines.push(`Recorded result: ${rawConnectivity}`);
