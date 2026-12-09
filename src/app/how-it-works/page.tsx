@@ -12,6 +12,15 @@ export const metadata: Metadata = {
     "See how to plan, review, deploy, verify, and export a Packet Tracer lab with the local PacketPilot workbench.",
 };
 
+const galleryImages = [
+  "/images/workspace-overview.png",
+  "/images/workspace-topology.png",
+  "/images/workspace-configuration.png",
+  "/images/workspace-tests.png",
+  "/images/workspace-tests-validation.png",
+  "/images/workspace-report.png",
+];
+
 export default function HowItWorksPage() {
   const copy = en.marketing.workflow;
 
@@ -53,6 +62,43 @@ export default function HowItWorksPage() {
               <div><h3>{title}</h3><p>{detail}</p></div>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="info-section" data-scroll-reveal>
+        <div className="section-heading">
+          <span className="eyebrow">{copy.evidenceLabel}</span>
+          <h2>{copy.evidenceTitle}</h2>
+        </div>
+        <p className="info-section-intro">{copy.evidenceText}</p>
+      </section>
+
+      <section className="info-section" data-scroll-reveal>
+        <div className="section-heading">
+          <span className="eyebrow">{copy.galleryLabel}</span>
+          <h2>{copy.galleryTitle}</h2>
+        </div>
+        <p className="info-section-intro">{copy.galleryText}</p>
+        <div className="workspace-gallery">
+          {copy.gallery.map(([title, text], index) => {
+            const src = galleryImages[index];
+            if (!src) return null;
+            return (
+              <figure key={title}>
+                <Image
+                  src={src}
+                  alt={`${title}. ${text}`}
+                  width={1600}
+                  height={1000}
+                  sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                />
+                <figcaption>
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
       </section>
 

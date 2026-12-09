@@ -6,17 +6,25 @@ import { useLab } from "../lab-context";
 import { TopologyCanvas } from "@/components/topology/TopologyCanvas";
 import { TopologyLegend } from "./TopologyLegend";
 import { DeviceInspector } from "./DeviceInspector";
+import { cableTypes } from "@/lib/topology/inspect";
 
 export function TopologyTab() {
   const { lab } = useLab();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showLabels, setShowLabels] = useState(true);
+  const [filterCable, setFilterCable] = useState<string | null>(null);
 
   // A device that disappears from the plan (a new run) cannot stay selected.
   useEffect(() => {
     if (!lab?.plan || !selectedId) return;
     if (!lab.plan.devices.some((device) => device.name === selectedId)) setSelectedId(null);
   }, [lab?.plan, selectedId]);
+
+  // A cable filter from a previous plan must not dim the whole new canvas.
+  useEffect(() => {
+    if (!lab?.plan || !filterCable) return;
+    if (!cableTypes(lab.plan).includes(filterCable)) setFilterCable(null);
+  }, [lab?.plan, filterCable]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -53,14 +61,20 @@ export function TopologyTab() {
           onSelect={setSelectedId}
           showLabels={showLabels}
           onToggleLabels={() => setShowLabels((value) => !value)}
+          filterCable={filterCable}
         />
         <div className="ws-topology-foot">
-          <TopologyLegend plan={plan} />
+          <TopologyLegend plan={plan} active={filterCable} onToggle={setFilterCable} />
           <span className="ws-topology-hint">{en.workspace.topology.selectHint}</span>
         </div>
       </div>
       {selected ? (
-        <DeviceInspector plan={plan} device={selected} onClose={() => setSelectedId(null)} />
+        <DeviceInspector
+          plan={plan}
+          device={selected}
+          onClose={() => setSelectedId(null)}
+          onSelectDevice={setSelectedId}
+        />
       ) : null}
     </div>
   );

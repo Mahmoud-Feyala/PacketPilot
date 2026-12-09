@@ -2,6 +2,7 @@ import { subscribeLab } from "@/lib/agent/runtime";
 import { readEvents } from "@/lib/lab/store";
 import { LAB_ID } from "@/lib/lab/schema";
 import type { UiEvent } from "@/lib/lab/schema";
+import { requireSession } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,6 +10,8 @@ export const dynamic = "force-dynamic";
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(request: Request, { params }: Params) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
   if (!LAB_ID.test(id)) {
     return new Response("Invalid lab id.", { status: 400 });

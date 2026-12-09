@@ -7,12 +7,12 @@
  * summary is reused, so the report cannot repeat a claim that no tool made.
  */
 import { capabilityReason } from "../capabilities";
-import { duplicateAddresses, ipTable, parseCidr } from "../plan/ip";
+import { duplicateAddresses, executedTargetMatches, ipTable, parseCidr } from "../plan/ip";
 import { isNetworkDevice, type Plan } from "../plan/schema";
 import type { Check, Lab } from "./schema";
 import type { CoverageState, LabHealth } from "./status";
 import { LAB_HEALTH_LABEL, coverageSummary, labStatus } from "./status";
-import { cleanTitle, formatBytes } from "./format";
+import { cleanTitle } from "./format";
 import { intToIpv4 } from "../plan/ip";
 
 export type DeviceKind = "router" | "switch" | "server" | "pc" | "laptop" | "accesspoint" | "printer";
@@ -226,18 +226,39 @@ export function labStats(lab: Lab): LabStats {
   };
 }
 
-function parseExecutedPing(check: Check | undefined): { from: string; target: string; detail: string } | null {
-  if (!check?.text) return null;
-  const line = check.text.split(/\r?\n/).map((part) => part.trim()).find((part) => /→|->/.test(part));
-  if (!line) return null;
-  const match = /([A-Za-z0-9_.-]+)\s*(?:→|->)\s*([A-Za-z0-9_.:/-]+)/.exec(line);
-  if (!match) return null;
-  const target = match[2].replace(/[:;,.]+$/, "");
-  const packets = /Sent\s*=\s*(\d+),\s*Received\s*=\s*(\d+)/i.exec(check.text);
-  const detail = packets
-    ? `${packets[1] === "0" ? "0" : packets[2]} of ${packets[1]} replies${/(\d+)%\s*loss/i.test(check.text) ? `, ${/(\d+)%\s*loss/i.exec(check.text)![1]}% loss` : ""}`
-    : line;
-  return { from: match[1], target, detail };
+type ExecutedPing = { from: string; target: string; detail: string; ok: boolean };
+
+function parseExecutedPingsFromCheck(check: Check): ExecutedPing[] {
+  if (!check.text) return [];
+  const headers = [...check.text.matchAll(/([A-Za-z0-9_.-]+)\s*(?:→|->)\s*([A-Za-z0-9_.:/-]+)/g)];
+  return headers.map((match, index) => {
+    const block = check.text.slice(
+      match.index ?? 0,
+      headers[index + 1]?.index ?? check.text.length,
+    );
+    const target = match[2].replace(/[:;,.]+$/, "");
+    const packets = /Sent\s*=\s*(\d+),\s*Received\s*=\s*(\d+)/i.exec(block);
+    const loss = /(\d+)%\s*loss/i.exec(block);
+    const detail = packets
+      ? `${packets[1] === "0" ? "0" : packets[2]} of ${packets[1]} replies${loss ? `, ${loss[1]}% loss` : ""}`
+      : block.trim().split(/\r?\n/).find((part) => part.trim()) ?? "";
+    return { from: match[1], target, detail, ok: check.ok };
+  });
+}
+
+/**
+ * Every ping that was actually executed: the structured per-ping checks when
+ * recorded, otherwise the (possibly multi-ping) connectivity text of older
+ * labs. A header-shaped line inside prose is not expected here — these texts
+ * come from pt_verify_connectivity, whose first line is the ping header.
+ */
+function parseExecutedPings(lab: Lab): ExecutedPing[] {
+  const checks = lab.checks.pings?.length
+    ? lab.checks.pings
+    : lab.checks.connectivity
+      ? [lab.checks.connectivity]
+      : [];
+  return checks.flatMap(parseExecutedPingsFromCheck);
 }
 
 /**
@@ -247,7 +268,8 @@ function parseExecutedPing(check: Check | undefined): { from: string; target: st
  */
 export function pingMatrix(lab: Lab): PingRow[] {
   const rows: PingRow[] = [];
-  const executed = parseExecutedPing(lab.checks.connectivity);
+  const executed = parseExecutedPings(lab);
+  const used = new Set<number>();
   const planValidations = Array.isArray(lab.plan?.validations) ? lab.plan!.validations : [];
 
   const requested: Array<{ from: string; target: string; expected: string }> = [];
@@ -260,46 +282,40 @@ export function pingMatrix(lab: Lab): PingRow[] {
     requested.push({ from, target, expected: String(validation.expected ?? "Reply") });
   }
 
-  const addressToDevice = new Map<string, string>();
-  if (lab.plan) {
-    for (const row of ipTable(lab.plan)) {
-      const parsed = parseCidr(row.address);
-      if (parsed && !addressToDevice.has(parsed.address)) addressToDevice.set(parsed.address, row.device);
-    }
-  }
-
-  const matchedExecuted: typeof executed = null;
-  let executedUsed = false;
   for (const check of requested) {
     let result: PingRow["result"] = "Not run";
     let detail = "No recorded ping result for this check.";
     let target = check.target;
-    if (executed && executed.from === check.from) {
-      const targetAddress = addressToDevice.get(executed.target) ?? executed.target;
-      const targetIsAddressOfRequested =
-        executed.target === check.target ||
-        addressToDevice.get(executed.target) === check.target ||
-        targetAddress === check.target;
-      if (targetIsAddressOfRequested) {
-        result = lab.checks.connectivity?.ok ? "Passed" : "Failed";
-        detail = executed.detail;
-        target = `${check.target} (${executed.target})`;
-        executedUsed = true;
-      } else {
-        detail = `Recorded ping went to ${executed.target}, not ${check.target}.`;
-      }
+    const sameSource = executed.findIndex(
+      (ping, index) => !used.has(index) && ping.from === check.from,
+    );
+    const matchIndex = executed.findIndex(
+      (ping, index) =>
+        !used.has(index) &&
+        ping.from === check.from &&
+        lab.plan !== null &&
+        executedTargetMatches(ping.target, check.target, lab.plan),
+    );
+    if (matchIndex >= 0) {
+      const ping = executed[matchIndex];
+      used.add(matchIndex);
+      result = ping.ok ? "Passed" : "Failed";
+      detail = ping.detail;
+      target = `${check.target} (${ping.target})`;
+    } else if (sameSource >= 0) {
+      detail = `Recorded ping went to ${executed[sameSource].target}, not ${check.target}.`;
     }
     rows.push({ from: check.from, target, expected: check.expected, result, detail });
   }
-  void matchedExecuted;
 
-  if (executed && !executedUsed) {
+  for (const [index, ping] of executed.entries()) {
+    if (used.has(index)) continue;
     rows.push({
-      from: executed.from,
-      target: executed.target,
+      from: ping.from,
+      target: ping.target,
       expected: "Reply",
-      result: lab.checks.connectivity?.ok ? "Passed" : "Failed",
-      detail: executed.detail,
+      result: ping.ok ? "Passed" : "Failed",
+      detail: ping.detail,
     });
   }
 
@@ -450,10 +466,16 @@ function summaryFromChecks(lab: Lab): string[] {
   }
   const ping = lab.checks.connectivity;
   if (ping) {
-    const sent = /Sent\s*=\s*(\d+),\s*Received\s*=\s*(\d+)/i.exec(ping.text);
+    const totals = [...ping.text.matchAll(/Sent\s*=\s*(\d+),\s*Received\s*=\s*(\d+)/gi)].reduce(
+      (sum, match) => ({
+        sent: sum.sent + Number(match[1]),
+        received: sum.received + Number(match[2]),
+      }),
+      { sent: 0, received: 0 },
+    );
     lines.push(
       ping.ok
-        ? `Ping: ${sent ? `${sent[2]} of ${sent[1]} replies` : "passed"}.`
+        ? `Ping: ${totals.sent > 0 ? `${totals.received} of ${totals.sent} replies` : "passed"}.`
         : "Ping: failed.",
     );
   }

@@ -5,6 +5,7 @@ import { ChevronDown, Download, FileCode2, FileText, Printer } from "lucide-reac
 import { en } from "@/lib/i18n/en";
 import type { Lab } from "@/lib/lab/schema";
 import { configPackage, downloadText } from "@/lib/workspace/files";
+import { printLabReport } from "@/lib/workspace/print";
 import { toast } from "@/lib/workspace/toast";
 
 export function ExportMenu({
@@ -81,7 +82,15 @@ export function ExportMenu({
   const openPdf = () => {
     if (!lab) return;
     setOpen(false);
-    window.open(`/app/labs/${lab.id}/report?print=1`, "_blank", "noopener,noreferrer");
+    setBusy("pdf");
+    // Print the standalone report document in a hidden frame, exactly like the
+    // Report tab's "Save PDF". Opening `?print=1` in a new tab never printed
+    // anything: no route read that flag, so the menu silently just reopened
+    // the workspace report tab.
+    printLabReport(lab.id, en.report.savePdf, () => {
+      window.setTimeout(() => setBusy(null), 1200);
+    });
+    toast(en.report.pdfHint);
   };
 
   const pktAvailable = Boolean(lab && !lab.demo && lab.status === "deployed" && lab.checks.deploy?.ok);
@@ -97,7 +106,7 @@ export function ExportMenu({
         disabled={disabled}
         onClick={() => setOpen((value) => !value)}
       >
-        <Download size={14} />
+        <Download size={16} className="ws-export-icon" aria-hidden="true" />
         <span className="ws-export-label">{en.workspace.export.menu}</span>
         <ChevronDown size={12} />
       </button>
@@ -111,10 +120,11 @@ export function ExportMenu({
             disabled={!pktAvailable || busy === "pkt"}
             title={pktAvailable ? undefined : en.workspace.export.pktHint}
           >
-            <FileCode2 size={14} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size local file icon */}
+            <img src="/icons/pkt-file.png" alt="" width={16} height={16} className="ws-export-pkt-icon" />
             {en.workspace.export.pkt}
           </button>
-          <button type="button" role="menuitem" onClick={openPdf} disabled={!lab}>
+          <button type="button" role="menuitem" onClick={openPdf} disabled={!lab || busy === "pdf"}>
             <Printer size={14} />
             {en.workspace.export.pdf}
           </button>

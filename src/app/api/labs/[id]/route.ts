@@ -1,14 +1,16 @@
 import { z } from "zod";
 import { deleteLab, readEvents, readLab, writeLab } from "@/lib/lab/store";
 import { LAB_ID } from "@/lib/lab/schema";
-import { errorMessage, fail, ok, parseJson } from "@/lib/http";
+import { errorMessage, fail, ok, parseJson, requireSession } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(_request: Request, { params }: Params) {
+export async function GET(request: Request, { params }: Params) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
   if (!LAB_ID.test(id)) return fail(400, "Invalid lab id.");
   const lab = await readLab(id);
@@ -22,6 +24,8 @@ const PatchLab = z.object({
 });
 
 export async function PATCH(request: Request, { params }: Params) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
   if (!LAB_ID.test(id)) return fail(400, "Invalid lab id.");
   const parsed = await parseJson(request, PatchLab);
@@ -37,7 +41,9 @@ export async function PATCH(request: Request, { params }: Params) {
 }
 
 /** Remove a lab and everything stored under its directory. */
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(request: Request, { params }: Params) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
   if (!LAB_ID.test(id)) return fail(400, "Invalid lab id.");
   try {

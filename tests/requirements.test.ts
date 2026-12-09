@@ -207,6 +207,31 @@ describe("assessLab on the recorded small-office lab", () => {
     expect(byId.get("inventory-router")?.state).toBe("met");
   });
 
+  it("credits every requested ping when all of them were executed", () => {
+    const lab = realLab();
+    lab.plan!.validations = [
+      { check_type: "ping", from_device: "PC1", to_target: "SRV1", expected: "Reply" },
+      { check_type: "ping", from_device: "PC1", to_target: "PC3", expected: "Reply" },
+    ];
+    lab.checks.pings = [
+      { ok: true, text: "PC1 → 192.168.0.8: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),", at: 1 },
+      { ok: true, text: "PC1 → 192.168.0.4: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),", at: 1 },
+    ];
+    lab.checks.connectivity = {
+      ok: true,
+      text: lab.checks.pings.map((ping) => ping.text).join("\n"),
+      at: 1,
+    };
+    const pings = pingMatrix(lab);
+    expect(pings).toEqual([
+      { from: "PC1", target: "SRV1 (192.168.0.8)", expected: "Reply", result: "Passed", detail: "4 of 4 replies, 0% loss" },
+      { from: "PC1", target: "PC3 (192.168.0.4)", expected: "Reply", result: "Passed", detail: "4 of 4 replies, 0% loss" },
+    ]);
+    const markdown = buildReport(lab);
+    expect(markdown).not.toContain("Not run");
+    expect(markdown).toContain("| PC1 | SRV1 (192.168.0.8) | Reply | Passed |");
+  });
+
   it("keeps the requested ping Not run and shows the executed one separately", () => {
     const pings = pingMatrix(lab);
     const requested = pings.find((row) => row.target === "PC4");

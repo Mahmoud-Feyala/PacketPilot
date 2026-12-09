@@ -16,7 +16,8 @@ export function RunSummary({ lab }: { lab: Lab }) {
   const parsed = parseRunSummary(lab.summary);
   const stats = labStats(lab);
   const pings = pingMatrix(lab);
-  const checks = Object.values(lab.checks).filter(Boolean);
+  const { pings: _pings, ...scalarChecks } = lab.checks;
+  const checks = Object.values(scalarChecks).filter(Boolean);
   const passed = checks.filter((check) => check?.ok).length;
 
   if (!parsed.headline && checks.length === 0) return null;

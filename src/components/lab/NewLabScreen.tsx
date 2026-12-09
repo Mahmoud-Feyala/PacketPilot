@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FlaskConical, Sparkles } from "lucide-react";
+import { FlaskConical, Network, Sparkles } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { useRuntimeConfig } from "@/lib/config/use-config";
 import type { Lab, RunMode } from "@/lib/lab/schema";
 import { labHref } from "@/lib/workspace/routes";
+import { redirectToLoginIfUnauthorized } from "@/lib/workspace/session";
 
 export function NewLabScreen() {
   const router = useRouter();
@@ -33,6 +34,7 @@ export function NewLabScreen() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: prompt.trim(), mode }),
       });
+      if (await redirectToLoginIfUnauthorized(created)) return;
       const data = await created.json().catch(() => ({}));
       if (!created.ok) throw new Error(data.error ?? en.errors.invalidInput);
       const lab = data.lab as Lab;
@@ -42,6 +44,7 @@ export function NewLabScreen() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode }),
       });
+      if (await redirectToLoginIfUnauthorized(started)) return;
       if (!started.ok) {
         const reason = await started.json().catch(() => ({}));
         router.push(labHref(lab.id));
@@ -64,6 +67,7 @@ export function NewLabScreen() {
     setError(null);
     try {
       const response = await fetch("/api/demo", { method: "POST" });
+      if (await redirectToLoginIfUnauthorized(response)) return;
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error ?? en.errors.generic);
       router.push(labHref((data.lab as Lab).id));
@@ -76,6 +80,9 @@ export function NewLabScreen() {
 
   return (
     <div className="ws-new">
+      <span className="ws-new-badge" aria-hidden="true">
+        <Network size={24} strokeWidth={1.8} />
+      </span>
       <h1>{en.workspace.newLab.title}</h1>
       <p className="ws-new-sub">{en.workspace.newLab.subtitle}</p>
 

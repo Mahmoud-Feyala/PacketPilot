@@ -59,6 +59,8 @@ export const LabSchema = z.object({
       validation: CheckSchema.optional(),
       deploy: CheckSchema.optional(),
       connectivity: CheckSchema.optional(),
+      /** Every executed pt_verify_connectivity ping, in run order. */
+      pings: z.array(CheckSchema).optional(),
       health: CheckSchema.optional(),
     })
     .default({}),

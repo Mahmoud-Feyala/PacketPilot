@@ -44,6 +44,27 @@ export function cleanTitle(input: string): string {
 }
 
 /**
+ * Collapse runs of the same non-empty line pasted several times in a row
+ * (e.g. a heading copied from a PDF: "Assignment 1" three times). Display
+ * only — the stored prompt is never rewritten.
+ */
+export function dedupeConsecutiveLines(input: string): string {
+  const kept: string[] = [];
+  let lastNonEmpty = "";
+  for (const line of (input ?? "").replace(/\r\n/g, "\n").split("\n")) {
+    const key = line.trim();
+    if (key && key === lastNonEmpty) {
+      // Drop the repeat and the blank lines that separated it from the first.
+      while (kept.length > 0 && kept[kept.length - 1].trim() === "") kept.pop();
+      continue;
+    }
+    kept.push(line);
+    if (key) lastNonEmpty = key;
+  }
+  return kept.join("\n").trim();
+}
+
+/**
  * Never show an absolute machine path. Keeps a project-relative `data/...`
  * path intact and reduces anything else to its final segment.
  */

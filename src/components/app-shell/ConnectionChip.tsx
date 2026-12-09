@@ -94,11 +94,15 @@ export function ConnectionChip() {
     <div className="ws-popover-wrap" ref={wrap}>
       <button
         type="button"
-        className="ws-chip"
+        className="ws-chip ws-conn-chip"
         data-health={problem ? "failed" : "idle"}
+        data-conn={problem ? "down" : bridge.status === "ok" ? "ok" : "idle"}
         aria-expanded={open}
+        aria-label={`${en.workspace.connection.packetTracer}: ${label}`}
+        title={`${en.workspace.connection.packetTracer}: ${label}`}
         onClick={() => setOpen((value) => !value)}
       >
+        <Plug size={12} aria-hidden />
         <span className="ws-dot" data-state={problem ? "err" : "ok"} />
         <span className="ws-connection-label">{label}</span>
         <ChevronDown size={12} />

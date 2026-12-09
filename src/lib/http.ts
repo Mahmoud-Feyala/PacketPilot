@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import type { ZodType } from "zod";
+import { isSessionValid, sessionTokenFromCookieHeader } from "./auth";
+import { en } from "./i18n/en";
 
 export function ok<T>(data: T, init?: ResponseInit): NextResponse {
   return NextResponse.json(data, init);
@@ -7,6 +9,18 @@ export function ok<T>(data: T, init?: ResponseInit): NextResponse {
 
 export function fail(status: number, message: string): NextResponse {
   return NextResponse.json({ error: message }, { status });
+}
+
+/**
+ * Gate for API routes that expose lab data or drive Packet Tracer. The page
+ * middleware only checks that a cookie exists; this verifies the signed
+ * session token, so a forged or expired cookie grants nothing.
+ * Returns a 401 response when unauthenticated, otherwise null.
+ */
+export function requireSession(request: Request): NextResponse | null {
+  const token = sessionTokenFromCookieHeader(request.headers.get("cookie"));
+  if (!isSessionValid(token)) return fail(401, en.errors.unauthorized);
+  return null;
 }
 
 export async function parseJson<T>(

@@ -109,7 +109,14 @@ export interface Harvest {
     mode: string;
     prompt: string;
     title: string;
-    checks: Record<string, { ok: boolean; text: string; at: number } | undefined>;
+    checks: {
+      bridge?: { ok: boolean; text: string; at: number };
+      validation?: { ok: boolean; text: string; at: number };
+      deploy?: { ok: boolean; text: string; at: number };
+      connectivity?: { ok: boolean; text: string; at: number };
+      health?: { ok: boolean; text: string; at: number };
+      pings?: Array<{ ok: boolean; text: string; at: number }>;
+    };
     artifacts: Array<{ file: string; bytes: number }>;
     configurations: Array<{ device: string; source: string; text: string }>;
     summary?: string;
@@ -800,7 +807,8 @@ export function judgeScenario(scenario: ScenarioFile, harvest: Harvest): JudgeRe
   // ---- C8: status honesty ---------------------------------------------------
   const derivedHealth = (() => {
     if (harvest.lab.status === "failed" || harvest.lab.status === "cancelled") return "failed";
-    const checksOk = Object.values(harvest.lab.checks).every((c) => !c || c.ok);
+    const { pings: _pings, ...scalarChecks } = harvest.lab.checks;
+    const checksOk = Object.values(scalarChecks).every((c) => !c || c.ok);
     if (!checksOk) return "failed";
     const countsExact = Object.entries(expect.devices).every(([k, n]) => counts[k as DeviceKind] === n);
     const blocked = unsupported.length > 0;
@@ -810,7 +818,7 @@ export function judgeScenario(scenario: ScenarioFile, harvest: Harvest): JudgeRe
   {
     const claimed = harvest.claims?.health ?? null;
     if (claimed === "verified" && derivedHealth !== "verified") {
-      add({ check: "C8", severity: "S1", expected: `health ${derivedHealth} from evidence`, observed: "app claims Verified", evidence: `unsupported=${unsupported.join(", ") || "none"}; checks=${JSON.stringify(Object.fromEntries(Object.entries(harvest.lab.checks).map(([k, v]) => [k, v?.ok])))}` });
+      add({ check: "C8", severity: "S1", expected: `health ${derivedHealth} from evidence`, observed: "app claims Verified", evidence: `unsupported=${unsupported.join(", ") || "none"}; checks=${JSON.stringify(Object.fromEntries(Object.entries(harvest.lab.checks).filter(([k]) => k !== "pings").map(([k, v]) => [k, Array.isArray(v) ? undefined : v?.ok])))}` });
     }
     if (expect.status && expect.status !== "any" && harvest.executedMode === scenario.mode) {
       const want = expect.status === "partially_met" ? "partial" : expect.status;
@@ -878,7 +886,7 @@ export function judgeScenario(scenario: ScenarioFile, harvest: Harvest): JudgeRe
     // C8b: a Verified claim with zero parsed requirement coverage is never
     // backed, even when the underlying build happens to be correct.
     if (claimed === "verified" && (harvest.claims?.coverage.length ?? 0) === 0) {
-      add({ check: "C8b", severity: "S2", expected: "Verified backed by parsed requirement coverage", observed: "app claims Verified with empty coverage", evidence: `coverage entries: 0; checks=${JSON.stringify(Object.fromEntries(Object.entries(harvest.lab.checks).map(([k, v]) => [k, v?.ok])))}` });
+      add({ check: "C8b", severity: "S2", expected: "Verified backed by parsed requirement coverage", observed: "app claims Verified with empty coverage", evidence: `coverage entries: 0; checks=${JSON.stringify(Object.fromEntries(Object.entries(harvest.lab.checks).filter(([k]) => k !== "pings").map(([k, v]) => [k, Array.isArray(v) ? undefined : v?.ok])))}` });
     }
     check("C8b", !findings.some((f) => f.check === "C8b"), claimed === "verified" ? `coverage entries: ${harvest.claims?.coverage.length ?? 0}` : "not verified-claimed");
   }

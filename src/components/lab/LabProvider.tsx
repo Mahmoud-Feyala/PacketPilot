@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { Lab, RunMode, UiEvent } from "@/lib/lab/schema";
 import { en } from "@/lib/i18n/en";
+import { redirectToLoginIfUnauthorized } from "@/lib/workspace/session";
 import { toast } from "@/lib/workspace/toast";
 import { LabContext, type LabContextValue } from "./lab-context";
 
@@ -42,6 +43,7 @@ export function LabProvider({ id, children }: { id: string; children: ReactNode 
         setLab(null);
         return;
       }
+      if (await redirectToLoginIfUnauthorized(response)) return;
       if (!response.ok) throw new Error(en.workspace.states.loadFailed);
       const data = (await response.json()) as { lab: Lab; events: UiEvent[] };
       if (idRef.current !== id) return;
@@ -119,6 +121,7 @@ export function LabProvider({ id, children }: { id: string; children: ReactNode 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(prompt ? { mode, prompt } : { mode }),
         });
+        if (await redirectToLoginIfUnauthorized(response)) return;
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error ?? en.errors.generic);
         if (data.lab) setLab(data.lab as Lab);

@@ -12,7 +12,7 @@ import { currentStage, runStages } from "@/lib/lab/stages";
 import { preferredConfigurations } from "@/lib/lab/requirements";
 import { latestRunCalls, latestRunEvents } from "@/lib/workspace/tools";
 import { splitRequest } from "@/lib/workspace/change";
-import { cleanTitle } from "@/lib/lab/format";
+import { cleanTitle, dedupeConsecutiveLines } from "@/lib/lab/format";
 
 export function ChatFeed({
   lab,
@@ -38,6 +38,13 @@ export function ChatFeed({
     events: runEvents,
   });
   const stage = currentStage(stages);
+  // The bubble already shows the full request; repeating its cleaned title
+  // above it ("Assignment 1" twice) only adds noise. A pasted heading repeated
+  // verbatim is also collapsed for display.
+  const displayOriginal = dedupeConsecutiveLines(original);
+  const bubbleTitle = cleanTitle(displayOriginal || lab.title);
+  const titleCore = bubbleTitle.replace(/…$/, "").toLowerCase();
+  const showBubbleTitle = !displayOriginal.toLowerCase().includes(titleCore);
   const { scroller, atBottom, jumpToLatest } = useChatScroll([
     events.length,
     running,
@@ -52,8 +59,8 @@ export function ChatFeed({
         <article className="ws-turn ws-turn-user">
           <span className="ws-turn-label">{en.workspace.chat.you}</span>
           <div className="ws-bubble ws-bubble-user">
-            <p className="ws-bubble-title">{cleanTitle(original || lab.title)}</p>
-            <p className="ws-bubble-text">{original}</p>
+            {showBubbleTitle ? <p className="ws-bubble-title">{bubbleTitle}</p> : null}
+            <p className="ws-bubble-text">{displayOriginal}</p>
           </div>
         </article>
 

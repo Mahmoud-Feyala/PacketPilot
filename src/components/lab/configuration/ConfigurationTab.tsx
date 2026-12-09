@@ -7,6 +7,7 @@ import type { DeviceConfiguration } from "@/lib/lab/schema";
 import { useLab } from "../lab-context";
 import { configurationText, downloadText } from "@/lib/workspace/files";
 import { lineDiff } from "@/lib/workspace/diff";
+import { countConfigLines, highlightIos } from "@/lib/workspace/highlight";
 import { toast } from "@/lib/workspace/toast";
 
 type ViewId = "reference" | "readback" | "diff";
@@ -16,6 +17,18 @@ type Group = {
   reference?: DeviceConfiguration;
   readback?: DeviceConfiguration;
 };
+
+function TermBar({ name, meta }: { name: string; meta: string }) {
+  return (
+    <div className="ws-term-bar">
+      <span className="ws-term-dot" data-tone="red" aria-hidden />
+      <span className="ws-term-dot" data-tone="amber" aria-hidden />
+      <span className="ws-term-dot" data-tone="green" aria-hidden />
+      <span className="ws-term-name">{name}</span>
+      <span className="ws-term-meta">{meta}</span>
+    </div>
+  );
+}
 
 /**
  * Three labels, never "Applied": the reference the agent generated, the
@@ -94,7 +107,7 @@ export function ConfigurationTab() {
                 setExpanded(false);
               }}
             >
-              <span>{group.device}</span>
+              <span className="ws-config-device">{group.device}</span>
               <span className="ws-config-badges">
                 {group.reference ? <span className="ws-config-badge">{en.report.reference}</span> : null}
                 {group.readback ? <span className="ws-config-badge" data-source="running">{en.report.readBack}</span> : null}
@@ -144,24 +157,45 @@ export function ConfigurationTab() {
                   ? en.workspace.configuration.matches
                   : en.workspace.configuration.differs.replace("{count}", String(diff.added + diff.removed))}
               </p>
-              <pre className="ws-code ws-diff">
-                {diff.rows.map((row, index) => (
-                  <span key={index} data-kind={row.kind}>
-                    {row.kind === "add" ? "+ " : row.kind === "remove" ? "- " : "  "}
-                    {row.text}
-                    {"\n"}
-                  </span>
-                ))}
-              </pre>
+              <div className="ws-term">
+                <TermBar name={`${current.device} · diff`} meta={`+${diff.added} −${diff.removed}`} />
+                <pre className="ws-code ws-diff">
+                  {diff.rows.map((row, index) => (
+                    <span key={index} data-kind={row.kind}>
+                      {row.kind === "add" ? "+ " : row.kind === "remove" ? "- " : "  "}
+                      {row.text}
+                      {"\n"}
+                    </span>
+                  ))}
+                </pre>
+              </div>
             </>
           ) : (
             <>
               {active === "readback" && !current.readback ? (
                 <p className="ws-config-diff-summary">{en.workspace.configuration.noReadBack}</p>
               ) : null}
-              <pre className="ws-code" data-expanded={expanded ? "true" : "false"}>
-                {text}
-              </pre>
+              <div className="ws-term">
+                <TermBar
+                  name={`${current.device}:${active === "readback" ? "running-config" : "reference"}`}
+                  meta={en.workspace.configuration.lines.replace(
+                    "{count}",
+                    String(countConfigLines(text)),
+                  )}
+                />
+                <pre className="ws-code" data-expanded={expanded ? "true" : "false"}>
+                  {highlightIos(text).map((tokens, index) => (
+                    <span className="ws-code-line" key={index}>
+                      {tokens.map((token, tokenIndex) => (
+                        <span className={`ws-token ws-token-${token.kind}`} key={tokenIndex}>
+                          {token.text}
+                        </span>
+                      ))}
+                      {"\n"}
+                    </span>
+                  ))}
+                </pre>
+              </div>
               <button
                 type="button"
                 className="ws-btn"

@@ -11,8 +11,19 @@ export type LabHealth = "verified" | "partial" | "failed";
 export type LabStatusInput = {
   /** Lab status from storage; a failed or cancelled run can never be verified. */
   status?: string;
-  /** Recorded checks keyed by id, as stored in lab.json. */
-  checks?: Record<string, { ok: boolean }> | undefined;
+  /**
+   * Recorded scalar checks, as stored in lab.json. (`pings` is a per-ping
+   * list whose aggregate is `connectivity`, so it is not a gate of its own.)
+   */
+  checks?:
+    | {
+        bridge?: { ok: boolean };
+        validation?: { ok: boolean };
+        deploy?: { ok: boolean };
+        connectivity?: { ok: boolean };
+        health?: { ok: boolean };
+      }
+    | undefined;
   /** Coverage states for the parsed requirements, if any were extracted. */
   requirements?: CoverageState[] | undefined;
 };
@@ -33,7 +44,13 @@ export const COVERAGE_LABEL: Record<CoverageState, string> = {
 export function labStatus({ status, checks = {}, requirements }: LabStatusInput): LabHealth {
   if (status === "failed" || status === "cancelled") return "failed";
 
-  const results = Object.values(checks);
+  const results = [
+    checks.bridge,
+    checks.validation,
+    checks.deploy,
+    checks.connectivity,
+    checks.health,
+  ].filter((check): check is { ok: boolean } => check !== undefined);
   if (results.some((check) => !check?.ok)) return "failed";
 
   if (requirements && requirements.length > 0) {

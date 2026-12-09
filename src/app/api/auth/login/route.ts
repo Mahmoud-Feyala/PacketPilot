@@ -1,6 +1,17 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { authConfig, createSession } from "@/lib/auth";
+import {
+  authConfig,
+  clearLoginFailures,
+  createSession,
+  credentialsMatch,
+  isLoginThrottled,
+  LOGIN_MAX_FAILURES,
+  loginAttemptKey,
+  recordLoginFailure,
+  SESSION_COOKIE,
+  SESSION_TTL_MS,
+} from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -22,17 +33,28 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   }
-  if (parsed.data.username !== credentials.username || parsed.data.password !== credentials.password) {
-    return NextResponse.json({ error: "The username or password is incorrect." }, { status: 401 });
+
+  const attemptKey = loginAttemptKey(parsed.data.username, request);
+  if (isLoginThrottled(attemptKey)) {
+    return NextResponse.json(
+      { error: `Too many failed attempts. Try again in a few minutes (limit ${LOGIN_MAX_FAILURES} per 15 minutes).` },
+      { status: 429 },
+    );
   }
 
+  if (!credentialsMatch(parsed.data.username, parsed.data.password)) {
+    recordLoginFailure(attemptKey);
+    return NextResponse.json({ error: "The username or password is incorrect." }, { status: 401 });
+  }
+  clearLoginFailures(attemptKey);
+
   const response = NextResponse.json({ ok: true });
-  response.cookies.set("netai_session", createSession(), {
+  response.cookies.set(SESSION_COOKIE, createSession(), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 12,
+    maxAge: SESSION_TTL_MS / 1000,
   });
   return response;
 }

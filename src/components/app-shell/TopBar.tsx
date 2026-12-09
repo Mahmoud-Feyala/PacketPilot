@@ -48,8 +48,11 @@ function StatusChip({ lab }: { lab: Lab }) {
   }
   const health: LabHealth = assessLab(lab).health;
   return (
-    <span className="ws-chip ws-status-chip" data-health={health}>
-      <span className="ws-dot" data-state={health === "verified" ? "ok" : health === "failed" ? "err" : "warn"} />
+    <span className="ws-chip ws-status-chip" data-health={health} title={LAB_HEALTH_LABEL[health]}>
+      <span
+        className="ws-dot"
+        data-state={health === "verified" ? "ok" : health === "failed" ? "err" : "warn"}
+      />
       <span>{LAB_HEALTH_LABEL[health]}</span>
     </span>
   );

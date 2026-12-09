@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download, Printer } from "lucide-react";
+import { Download, Images, Printer } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { useLab } from "../lab-context";
 import { toast } from "@/lib/workspace/toast";
@@ -32,10 +32,15 @@ export function ReportTab() {
     }
   };
 
+  // Generate once per lab visit; re-running would rewrite report.md on every
+  // render. The ref also absorbs React StrictMode's double effect invocation
+  // in dev: two concurrent POSTs race the store's atomic rename and one of
+  // them fails with EPERM on Windows.
+  const startedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!lab) return;
+    if (!lab || startedFor.current === lab.id) return;
+    startedFor.current = lab.id;
     void generate();
-    // Generate once per lab visit; re-running would rewrite report.md on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lab?.id]);
 
@@ -114,14 +119,20 @@ export function ReportTab() {
               {printing ? en.report.preparingPdf : en.report.savePdf}
             </button>
             <button type="button" className="ws-btn" data-size="sm" onClick={download} disabled={!markdown}>
-              <Download size={13} />
+              <Download size={14} className="ws-export-icon" aria-hidden="true" />
               {en.report.download}
             </button>
           </div>
 
           <article className="ws-report-doc">
             <header className="ws-report-head">
-              <span>PacketPilot</span>
+              <span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size local logo */}
+              <img src="/brand/glyph-white.svg" alt="" className="ws-report-brand-img ws-report-brand-on-dark" width={18} height={18} />
+              {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size local logo */}
+              <img src="/brand/glyph-black.svg" alt="" className="ws-report-brand-img ws-report-brand-on-light" width={18} height={18} />
+              PacketPilot
+            </span>
               <span>{lab?.id ?? ""}</span>
             </header>
             {markdown ? (
@@ -131,6 +142,7 @@ export function ReportTab() {
               />
             ) : (
               <div className="ws-empty">
+                <Images size={56} className="ws-empty-img" aria-hidden="true" />
                 <strong>{busy ? en.report.generating : en.workspace.states.noReport}</strong>
               </div>
             )}

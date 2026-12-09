@@ -22,6 +22,21 @@ export function printLabReport(
   frame.style.cssText =
     "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;";
   if (onLoad) frame.addEventListener("load", onLoad, { once: true });
+  // Drop the frame once the user closes the print dialog instead of keeping
+  // the whole report document alive in the page until the next print.
+  frame.addEventListener(
+    "load",
+    () => {
+      try {
+        frame.contentWindow?.addEventListener("afterprint", () => frame.remove(), {
+          once: true,
+        });
+      } catch {
+        // Blocked/cross-origin frame: nothing to clean up beyond the frame.
+      }
+    },
+    { once: true },
+  );
   frame.src = `/api/labs/${labId}/report/print?t=${Date.now()}`;
   document.body.appendChild(frame);
   return frame;

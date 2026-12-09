@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cleanTitle,
+  dedupeConsecutiveLines,
   formatBytes,
   formatDate,
   formatDay,
@@ -98,5 +99,18 @@ describe("shortInterface", () => {  it("shortens the common Cisco interface name
   it("leaves unknown names untouched", () => {
     expect(shortInterface("Vlan10")).toBe("Vlan10");
     expect(shortInterface("")).toBe("");
+  });
+});
+
+describe("dedupeConsecutiveLines", () => {
+  it("collapses a heading pasted three times in a row", () => {
+    const input = "Assignment 1\n\nAssignment 1\n\nAssignment 1\nObjective: two LANs";
+    expect(dedupeConsecutiveLines(input)).toBe("Assignment 1\nObjective: two LANs");
+  });
+
+  it("keeps repeated lines that are not consecutive and normal prompts untouched", () => {
+    expect(dedupeConsecutiveLines("run\n\nwalk\n\nrun")).toBe("run\n\nwalk\n\nrun");
+    expect(dedupeConsecutiveLines("one router\ntwo switches")).toBe("one router\ntwo switches");
+    expect(dedupeConsecutiveLines("")).toBe("");
   });
 });

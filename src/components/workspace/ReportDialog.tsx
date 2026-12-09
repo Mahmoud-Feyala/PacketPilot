@@ -12,7 +12,7 @@ import {
   filterConfiguration,
   preferredConfigurations,
 } from "@/lib/lab/requirements";
-import { buildGraph } from "@/lib/topology/graph";
+import { buildGraph, LAN_ZONE_COLORS } from "@/lib/topology/graph";
 import { isNetworkDevice, planCounts, type Plan } from "@/lib/plan/schema";
 import { ipTable } from "@/lib/plan/ip";
 import type { Lab } from "@/lib/lab/schema";
@@ -77,18 +77,49 @@ function TopologyFigure({ plan }: { plan: Plan }) {
       >
         <defs>
           <pattern id="report-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <circle cx="1" cy="1" r="1" fill="#cbd3dc" />
+            <circle cx="1" cy="1" r="1" fill="#e4e4e7" />
           </pattern>
         </defs>
-        <rect width={width} height={height} rx="12" fill="#f7f8fa" />
+        <rect width={width} height={height} rx="12" fill="#fafafa" />
         <rect width={width} height={height} rx="12" fill="url(#report-grid)" />
+        {graph.zones.map((zone) => {
+          const color = LAN_ZONE_COLORS[zone.index % LAN_ZONE_COLORS.length];
+          const cx = pad + (zone.x - minX) * scale + nodeWidth / 2;
+          const cy = pad + (zone.y - minY) * scale + nodeHeight / 2;
+          const rx = (zone.width * scale) / 2;
+          const ry = (zone.height * scale) / 2;
+          return (
+            <g key={zone.id}>
+              <ellipse
+                cx={cx}
+                cy={cy}
+                rx={rx}
+                ry={ry}
+                fill={color.fill}
+                fillOpacity="0.12"
+                stroke={color.stroke}
+                strokeWidth="1.5"
+              />
+              <text
+                x={cx}
+                y={cy - ry + 16}
+                textAnchor="middle"
+                fontSize="11"
+                fontWeight="600"
+                fill={color.stroke}
+              >
+                {`${en.workspace.topology.lan} ${zone.index + 1} · ${zone.label}`}
+              </text>
+            </g>
+          );
+        })}
         {plan.links.map((link, index) => {
           const a = positions.get(link.device_a);
           const b = positions.get(link.device_b);
           if (!a || !b) return null;
           return (
             <g key={`${link.device_a}-${link.device_b}-${index}`}>
-              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#8f9aaa" strokeWidth="2" />
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#a1a1aa" strokeWidth="2" />
               <text
                 x={(a.x + b.x) / 2}
                 y={(a.y + b.y) / 2 - 7}
@@ -107,14 +138,14 @@ function TopologyFigure({ plan }: { plan: Plan }) {
           const y = point.y - nodeHeight / 2;
           const tint =
             device.category === "router"
-              ? "#c57916"
+              ? "#09090b"
               : device.category === "switch"
-                ? "#287a68"
-                : "#42658d";
+                ? "#3f3f46"
+                : "#71717a";
           const address = Object.values(device.interfaces ?? {})[0] ?? device.role;
           return (
             <g key={device.name}>
-              <rect x={x} y={y} width={nodeWidth} height={nodeHeight} rx="9" fill="#fff" stroke="#d8dee7" />
+              <rect x={x} y={y} width={nodeWidth} height={nodeHeight} rx="9" fill="#ffffff" stroke="#e4e4e7" />
               <rect x={x} y={y} width="5" height={nodeHeight} rx="2.5" fill={tint} />
               <text x={x + 17} y={y + 27} className="report-svg-device">{device.name}</text>
               <text x={x + 17} y={y + 47} className="report-svg-model">{device.model}</text>
@@ -372,6 +403,7 @@ export function ReportDialog({
                     </div>
                     {topologyScreenshot ? (
                       <figure className="report-step-image">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- local artifact screenshot; dimensions are unknown */}
                         <img src={artifactSrc(lab.id, topologyScreenshot.file)} alt={en.report.topologyEvidence} />
                         <figcaption>{en.report.topologyEvidence}</figcaption>
                       </figure>
@@ -400,6 +432,7 @@ export function ReportDialog({
                         {configuration.source === "running" ? (
                           screenshot ? (
                             <figure className="report-step-image">
+                              {/* eslint-disable-next-line @next/next/no-img-element -- local artifact screenshot; dimensions are unknown */}
                               <img src={artifactSrc(lab.id, screenshot.file)} alt={`${configuration.device} running configuration`} />
                               <figcaption>{configuration.device} · {en.report.appliedConfiguration}</figcaption>
                             </figure>
@@ -429,6 +462,7 @@ export function ReportDialog({
                     ) : <p className="report-evidence-missing">{en.report.noConnectivityEvidence}</p>}
                     {lab.checks.connectivity?.ok && connectivityScreenshot ? (
                       <figure className="report-step-image">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- local artifact screenshot; dimensions are unknown */}
                         <img src={artifactSrc(lab.id, connectivityScreenshot.file)} alt={en.report.pingEvidence} />
                         <figcaption>{en.report.pingEvidence}</figcaption>
                       </figure>

@@ -22,7 +22,8 @@ Local web workbench that drives Cisco Packet Tracer through OpenCode and the
 
 - `npm run dev` — http://127.0.0.1:3737
 - `npm test` — Vitest
-- `npm run build` — production build
+- `npm run check` — ESLint + typecheck + tests
+- `npm run build` — production build (never while `dev` is running; they share `.next`)
 
 ## Evidence
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { en } from "@/lib/i18n/en";
 import { useLab } from "../lab-context";
 import { appendRequestChange } from "@/lib/workspace/change";
 import { ChatFeed } from "../chat/ChatFeed";

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
+  Images,
   LogOut,
   MoreHorizontal,
   Network,
@@ -285,7 +286,10 @@ export function Sidebar({
   return (
     <aside className="ws-sidebar" aria-label={en.workspace.nav.labs}>
       <div className="ws-brand">
-        <span className="ws-brand-mark"><Network size={16} /></span>
+        <span className="ws-brand-mark">
+          {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size local logo */}
+          <img src="/brand/mark.svg" alt="" className="brand-logo-img" width={28} height={28} />
+        </span>
         <span className="ws-brand-name">{PRODUCT_NAME}</span>
         <span className="ws-spacer" />
         <button
@@ -323,9 +327,12 @@ export function Sidebar({
         </div>
 
         {filtered.length === 0 ? (
-          <p className="ws-sidebar-label" style={{ margin: "4px 8px", color: "var(--muted)", fontSize: 12 }}>
-            {loading ? en.workspace.states.loading : query ? en.workspace.nav.noMatches : en.workspace.nav.noLabsHint}
-          </p>
+          <>
+            <Images size={36} className="ws-sidebar-empty-img" aria-hidden="true" />
+            <p className="ws-sidebar-label" style={{ margin: "4px 8px", color: "var(--muted)", fontSize: 12 }}>
+              {loading ? en.workspace.states.loading : query ? en.workspace.nav.noMatches : en.workspace.nav.noLabsHint}
+            </p>
+          </>
         ) : (
           <ul className="ws-lab-list">
             {filtered.map((lab) => {

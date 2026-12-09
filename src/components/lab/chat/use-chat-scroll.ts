@@ -29,6 +29,7 @@ export function useChatScroll(dependencies: ReadonlyArray<unknown>) {
     const node = scroller.current;
     if (!node) return;
     node.scrollTop = node.scrollHeight;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- caller-supplied values are the dependency list by design
   }, [atBottom, ...dependencies]);
 
   const jumpToLatest = useCallback(() => {

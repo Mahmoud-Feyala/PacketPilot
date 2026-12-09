@@ -19,14 +19,15 @@ export type PrintDocumentInput = {
   generated?: string;
 };
 
-/** The same mark the sidebar uses, drawn inline so the PDF needs no assets. */
-const MARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="2" width="6" height="6" rx="1.5"/><rect x="3" y="16" width="6" height="6" rx="1.5"/><rect x="15" y="16" width="6" height="6" rx="1.5"/><path d="M18 8v4a2 2 0 0 1-2 2H8"/><path d="M8 14v2"/></svg>`;
+/** The one-color brand lockup for paper, served from the app origin like the
+ *  artifact screenshots, so the sheet carries the real wordmark. */
+const LOCKUP_SRC = "/brand/lockup-mono-black.svg";
 
 const STYLES = `
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #fff; }
   body {
-    color: #1a2330;
+    color: #18181b;
     font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     font-size: 10.5pt;
     line-height: 1.55;
@@ -34,8 +35,8 @@ const STYLES = `
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  /* The report borrows the workspace identity, lightly: the same mark, the
-     same accent, a thin rule. Nothing that competes with the content. */
+  /* The report borrows the workspace identity, lightly: the mono lockup and
+     a thin rule. Nothing that competes with the content. */
   .doc-band {
     display: flex;
     align-items: center;
@@ -48,29 +49,20 @@ const STYLES = `
     align-items: center;
     gap: 6pt;
   }
-  .doc-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18pt;
-    height: 18pt;
-    border-radius: 5pt;
-    background: #e6f4f5;
-    color: #0b7d89;
-  }
-  .doc-mark svg { width: 10.5pt; height: 10.5pt; }
-  .doc-name {
-    color: #101826;
-    font-size: 11pt;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+  .doc-lockup {
+    width: auto;
+    height: 14pt;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    object-fit: contain;
   }
   .doc-meta {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 1pt;
-    color: #6b7887;
+    color: #71717a;
     font-size: 7.5pt;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -79,9 +71,9 @@ const STYLES = `
     height: 2pt;
     margin-bottom: 16pt;
     border-radius: 2pt;
-    background: linear-gradient(90deg, #0b7d89 0%, #0fa3b1 38%, #8fd9e0 72%, #eef7f8 100%);
+    background: linear-gradient(90deg, #09090b 0%, #27272a 38%, #a1a1aa 72%, #f4f4f5 100%);
   }
-  h1, h2, h3, h4 { color: #101826; line-height: 1.25; }
+  h1, h2, h3, h4 { color: #18181b; line-height: 1.25; }
   h1 { margin: 0 0 12pt; font-size: 20pt; letter-spacing: -0.015em; }
   h2 {
     display: flex;
@@ -89,7 +81,7 @@ const STYLES = `
     gap: 5pt;
     margin: 18pt 0 7pt;
     padding-bottom: 3pt;
-    border-bottom: 1px solid #e2e7ee;
+    border-bottom: 1px solid #e4e4e7;
     font-size: 13pt;
     page-break-after: avoid;
   }
@@ -98,7 +90,7 @@ const STYLES = `
     width: 3pt;
     height: 0.78em;
     border-radius: 2pt;
-    background: #0fa3b1;
+    background: #27272a;
   }
   h3 { margin: 12pt 0 5pt; font-size: 11pt; page-break-after: avoid; }
   h4 { margin: 10pt 0 4pt; font-size: 10pt; page-break-after: avoid; }
@@ -108,8 +100,8 @@ const STYLES = `
   code {
     padding: 0.5pt 3pt;
     border-radius: 3px;
-    background: #f1f4f8;
-    color: #101826;
+    background: #f4f4f5;
+    color: #18181b;
     font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
     font-size: 9pt;
     overflow-wrap: anywhere;
@@ -117,9 +109,9 @@ const STYLES = `
   pre {
     margin: 0 0 11pt;
     padding: 7pt 9pt;
-    border: 1px solid #e0e6ee;
+    border: 1px solid #e4e4e7;
     border-radius: 3px;
-    background: #f7f9fb;
+    background: #fafafa;
     font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
     font-size: 8.5pt;
     line-height: 1.45;
@@ -138,14 +130,14 @@ const STYLES = `
   }
   th, td {
     padding: 3.5pt 5pt;
-    border: 1px solid #ccd5e0;
+    border: 1px solid #d4d4d8;
     text-align: left;
     vertical-align: top;
   }
   th {
-    background: #eef7f8;
-    border-color: #cfe3e6;
-    color: #101826;
+    background: #f4f4f5;
+    border-color: #e4e4e7;
+    color: #18181b;
     font-weight: 600;
   }
   tr { page-break-inside: avoid; }
@@ -153,21 +145,21 @@ const STYLES = `
   blockquote {
     margin: 0 0 11pt;
     padding: 7pt 10pt;
-    border-left: 3px solid #0fa3b1;
-    background: #f3f9fa;
-    color: #33414f;
+    border-left: 3px solid #27272a;
+    background: #f4f4f5;
+    color: #3f3f46;
   }
   blockquote p { margin: 0; }
   figure { margin: 0 0 12pt; page-break-inside: avoid; }
   img {
     max-width: 100%;
     max-height: 110mm;
-    border: 1px solid #dfe5ec;
+    border: 1px solid #e4e4e7;
     border-radius: 3px;
     object-fit: contain;
   }
-  hr { margin: 14pt 0; border: 0; border-top: 1px solid #e2e7ee; }
-  a { color: #0b7d89; text-decoration: none; }
+  hr { margin: 14pt 0; border: 0; border-top: 1px solid #e4e4e7; }
+  a { color: #09090b; text-decoration: none; }
   @page { size: A4; margin: 14mm 13mm 16mm; }
   @media print {
     body { padding: 0; }
@@ -190,8 +182,7 @@ export function buildPrintDocument(input: PrintDocumentInput): string {
 <body>
 <header class="doc-band">
   <span class="doc-brand">
-    <span class="doc-mark">${MARK}</span>
-    <span class="doc-name">PacketPilot</span>
+    <img class="doc-lockup" src="${LOCKUP_SRC}" alt="PacketPilot" />
   </span>
   <span class="doc-meta">
     <span>${escapeHtml(input.labId)}</span>

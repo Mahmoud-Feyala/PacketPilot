@@ -79,6 +79,7 @@ npm run start
   not represent a live Packet Tracer session.
 - `/about` explains the local OpenCode and Packet Tracer tool boundary.
 - `/how-it-works` describes the plan, review, deployment, and save flow.
+- `/features` walks through the step-by-step build, capabilities, and FAQs.
 - `/login` signs you in; `/app` is the protected chat workspace and
   `/app/settings` shows the local integration status.
 
@@ -173,9 +174,16 @@ Artifacts are copied only from inside
 npm run dev      # dev server on 127.0.0.1:3737
 npm run build    # production build
 npm run start    # production server
+npm run lint     # ESLint (flat config, eslint.config.mjs)
+npm run typecheck # TypeScript, no emit
+npm run check    # lint + typecheck + unit tests in one pass
 npm test         # unit tests (Vitest)
 node scripts/dev/make-demo.mjs   # rebuild the demo fixture from docs/evidence
 ```
+
+Do not run `npm run build` while `npm run dev` is running: both share the
+`.next` folder, and the production build leaves the dev server serving
+mismatched chunks until it is restarted.
 
 ## Layout
 

@@ -90,12 +90,21 @@ Follow these steps in order. Call one tool at a time. Do not skip a step.
 7. Deploy mode: call packet-tracer_pt_live_deploy with the same plan under
    plan_json.
 
-8. Deploy mode: call packet-tracer_pt_verify_connectivity with
-   from_device = the first PC name and to_ip = the exact plan address (without
-   the /prefix) of a PC on the other network, chosen by the plan — not by a
-   lease. If the tool reports a different address than the plan gives the
-   device you asked for, stop and report the mismatch instead of testing
-   whatever address answered. Then call packet-tracer_pt_health_check.
+8. Deploy mode: run EVERY ping the validated plan asks for. For each entry
+   with check_type "ping" in the plan's validations list, call
+   packet-tracer_pt_verify_connectivity once with from_device = that entry's
+   from_device and to_ip = the exact plan address (without the /prefix) of
+   the entry's to_target device — find the device by name in the plan and
+   take its first IPv4 interface address; if to_target is already an IP
+   address, use it as-is. Never skip a requested ping, never stop after the
+   first success, and never substitute a different device or address. If a
+   ping fails, call packet-tracer_pt_fast_forward once and retry that same
+   ping once. If the plan has no ping validations, run at least one ping:
+   the first PC to the plan's server when one exists, otherwise to a PC on
+   another network, otherwise to its gateway. If the tool reports a
+   different address than the plan gives the device you asked for, that
+   ping does not count for that device — report the mismatch instead of
+   testing whatever address answered. Then call packet-tracer_pt_health_check.
 
 9. After a verified deployment, for every router and switch in the plan, call
    packet-tracer_pt_cli with device set to that exact device name and
@@ -103,10 +112,11 @@ Follow these steps in order. Call one tool at a time. Do not skip a step.
    "labs/${input.labId}". These read-only results are the applied device
    configurations; do not describe generated configs as applied.
 
-10. If connectivity verification passed, call packet-tracer_pt_host_command
-    on the first PC with command = "ping <the same destination IP>",
-    capture = true, and output_dir = "labs/${input.labId}". Use the exact
-    destination verified in step 8.
+10. If connectivity verification passed, for EVERY ping run in step 8 call
+    packet-tracer_pt_host_command on that ping's from_device with
+    command = "ping <its destination plan IP>", capture = true, and
+    output_dir = "labs/${input.labId}". Use the exact destinations verified
+    in step 8 — host evidence is per requested ping, not just the first.
 
 11. Call packet-tracer_pt_screenshot with filename "${input.labId}-topology"
    and output_dir "labs/${input.labId}".

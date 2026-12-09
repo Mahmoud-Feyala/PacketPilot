@@ -1,5 +1,6 @@
 import type { Check, DeviceConfiguration } from "../lab/schema";
 import { parsePlan, PlanSchema, type Plan } from "../plan/schema";
+import { executedTargetMatches } from "../plan/ip";
 import { en } from "../i18n/en";
 
 export type ToolRecord = {
@@ -363,12 +364,53 @@ export function extractConfigurations(
   return [...latest.values()];
 }
 
-export function buildChecks(tools: ToolRecord[]): {
+export type RequestedPing = { from: string; target: string; expected: string };
+
+/** Ping validations the plan asked for, in plan order. */
+export function requestedPings(plan: Plan | null | undefined): RequestedPing[] {
+  if (!plan || !Array.isArray(plan.validations)) return [];
+  const requested: RequestedPing[] = [];
+  for (const raw of plan.validations) {
+    const validation = raw as Record<string, unknown>;
+    if (validation?.check_type !== "ping") continue;
+    const from = String(validation.from_device ?? "").trim();
+    const target = String(validation.to_target ?? "").trim();
+    if (!from || !target) continue;
+    requested.push({ from, target, expected: String(validation.expected ?? "Reply") });
+  }
+  return requested;
+}
+
+/** "PC1 → 192.168.0.4: CONNECTIVITY OK" -> { from: "PC1", target: "192.168.0.4" }. */
+export function parsePingHeader(text: string): { from: string; target: string } | null {
+  const line = (text ?? "")
+    .split(/\r?\n/)
+    .map((part) => part.trim())
+    .find((part) => /→|->/.test(part));
+  if (!line) return null;
+  const match = /([A-Za-z0-9_.-]+)\s*(?:→|->)\s*([A-Za-z0-9_.:/-]+)/.exec(line);
+  if (!match) return null;
+  return { from: match[1], target: match[2].replace(/[:;,.]+$/, "") };
+}
+
+function pingToolOk(tool: ToolRecord): boolean {
+  return (
+    tool.status === "completed" &&
+    /CONNECTIVITY OK|0% loss|Received = \d+/i.test(tool.text) &&
+    !/FAILED|unreachable|timed out/i.test(tool.text)
+  );
+}
+
+export function buildChecks(
+  tools: ToolRecord[],
+  plan?: Plan | null,
+): {
   checks: {
     bridge?: Check;
     validation?: Check;
     deploy?: Check;
     connectivity?: Check;
+    pings?: Check[];
     health?: Check;
   };
   screenshots: Array<{
@@ -428,14 +470,37 @@ export function buildChecks(tools: ToolRecord[]): {
     };
   }
 
-  const connectivity = findTool(tools, "pt_verify_connectivity");
-  if (connectivity) {
+  // Every executed ping is kept, not just the last one: a plan can ask for
+  // several (e.g. PC1 -> SRV1 and PC1 -> PC3). Connectivity only passes when
+  // every executed ping passed AND, when the plan is known, every requested
+  // ping has a matching executed result — an unrun requested ping can never
+  // be reported as verified.
+  const pingTools = tools.filter((tool) => tool.name.endsWith("pt_verify_connectivity"));
+  if (pingTools.length > 0) {
+    const pings: Check[] = pingTools.map((tool) => ({
+      ok: pingToolOk(tool),
+      text: tool.text,
+      at: now,
+    }));
+    checks.pings = pings;
+    let ok = pings.every((ping) => ping.ok);
+    if (ok && plan) {
+      const requested = requestedPings(plan);
+      ok = requested.every((request) =>
+        pings.some((ping) => {
+          const header = parsePingHeader(ping.text);
+          return (
+            ping.ok &&
+            header !== null &&
+            header.from === request.from &&
+            executedTargetMatches(header.target, request.target, plan)
+          );
+        }),
+      );
+    }
     checks.connectivity = {
-      ok:
-        connectivity.status === "completed" &&
-        /CONNECTIVITY OK|0% loss|Received = \d+/i.test(connectivity.text) &&
-        !/FAILED|unreachable|timed out/i.test(connectivity.text),
-      text: connectivity.text,
+      ok,
+      text: pingTools.map((tool) => tool.text.trim()).filter(Boolean).join("\n"),
       at: now,
     };
   }

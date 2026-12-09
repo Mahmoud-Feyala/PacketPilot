@@ -173,6 +173,69 @@ describe("buildChecks", () => {
   });
 });
 
+describe("buildChecks with a plan's requested pings", () => {
+  const planWithTwoPings = PlanSchema.parse({
+    ...plan,
+    devices: [
+      plan.devices[0],
+      { name: "PC1", model: "PC-PT", category: "pc", interfaces: { FastEthernet0: "192.168.0.2/24" }, gateway: "192.168.0.1" },
+      { name: "SRV1", model: "Server-PT", category: "server", interfaces: { FastEthernet0: "192.168.0.4/24" }, gateway: "192.168.0.1" },
+      { name: "PC3", model: "PC-PT", category: "pc", interfaces: { FastEthernet0: "192.168.1.2/24" }, gateway: "192.168.1.1" },
+    ],
+    validations: [
+      { check_type: "ping", from_device: "PC1", to_target: "SRV1", expected: "Reply" },
+      { check_type: "ping", from_device: "PC1", to_target: "PC3", expected: "Reply" },
+    ],
+  });
+
+  const pingToSrv1 = tool({
+    name: "packet-tracer_pt_verify_connectivity",
+    text: "PC1 → 192.168.0.4: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+  });
+  const pingToPc3 = tool({
+    name: "packet-tracer_pt_verify_connectivity",
+    text: "PC1 → 192.168.1.2: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+  });
+
+  it("keeps every executed ping and passes when all requested ones ran", () => {
+    const { checks } = buildChecks([pingToSrv1, pingToPc3], planWithTwoPings);
+    expect(checks.pings).toHaveLength(2);
+    expect(checks.pings?.every((ping) => ping.ok)).toBe(true);
+    expect(checks.connectivity?.ok).toBe(true);
+    expect(checks.connectivity?.text).toContain("192.168.0.4");
+    expect(checks.connectivity?.text).toContain("192.168.1.2");
+  });
+
+  it("fails connectivity when a requested ping never ran (PC1 -> SRV1)", () => {
+    const { checks } = buildChecks([pingToPc3], planWithTwoPings);
+    expect(checks.pings).toHaveLength(1);
+    expect(checks.connectivity?.ok).toBe(false);
+  });
+
+  it("fails connectivity when the executed ping went to the wrong device", () => {
+    const { checks } = buildChecks(
+      [
+        tool({
+          name: "packet-tracer_pt_verify_connectivity",
+          text: "PC1 → 192.168.1.2: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+        }),
+        tool({
+          name: "packet-tracer_pt_verify_connectivity",
+          text: "PC1 → 192.168.1.2: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+        }),
+      ],
+      planWithTwoPings,
+    );
+    expect(checks.connectivity?.ok).toBe(false);
+  });
+
+  it("keeps the legacy single-ping behaviour without a plan", () => {
+    const { checks } = buildChecks([pingToPc3]);
+    expect(checks.connectivity?.ok).toBe(true);
+    expect(checks.pings).toHaveLength(1);
+  });
+});
+
 describe("extractConfigurations", () => {
   const configPlan = PlanSchema.parse({
     ...plan,

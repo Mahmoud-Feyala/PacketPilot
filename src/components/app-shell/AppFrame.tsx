@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import type { Lab } from "@/lib/lab/schema";
 import { en } from "@/lib/i18n/en";
+import { redirectToLoginIfUnauthorized } from "@/lib/workspace/session";
 import { TOAST_EVENT, type ToastDetail } from "@/lib/workspace/toast";
 import { shortcutFor } from "@/lib/workspace/shortcuts";
 import { Sidebar } from "./Sidebar";
@@ -21,6 +22,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     try {
       const response = await fetch("/api/labs", { cache: "no-store" });
+      if (await redirectToLoginIfUnauthorized(response)) return;
       if (!response.ok) return;
       const data = (await response.json()) as { labs?: Lab[] };
       setLabs(data.labs ?? []);

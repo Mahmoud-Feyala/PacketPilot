@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createLab, listLabs } from "@/lib/lab/store";
 import { RunModeSchema } from "@/lib/lab/schema";
-import { errorMessage, fail, ok, parseJson } from "@/lib/http";
+import { errorMessage, fail, ok, parseJson, requireSession } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +12,9 @@ const CreateLab = z.object({
   mode: RunModeSchema.default("plan"),
 });
 
-export async function GET() {
+export async function GET(request: Request) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   try {
     return ok({ labs: await listLabs() });
   } catch (error) {
@@ -21,6 +23,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   const parsed = await parseJson(request, CreateLab);
   if (!parsed.ok) return parsed.response;
 

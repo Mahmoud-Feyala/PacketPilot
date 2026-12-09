@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, FileCode2, Loader2 } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 import { en } from "@/lib/i18n/en";
 import { canonicalProject } from "@/lib/lab/requirements";
 import { formatBytes } from "@/lib/lab/format";
@@ -43,7 +43,8 @@ export function ProjectCard() {
   return (
     <div className="ws-project">
       <span className="ws-project-icon">
-        <FileCode2 size={18} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size local file icon */}
+        <img src="/icons/pkt-file.png" alt="" width={32} height={32} />
       </span>
       <div className="ws-project-text">
         <strong>{project?.file ?? `${lab.id}.pkt`}</strong>

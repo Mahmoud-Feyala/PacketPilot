@@ -1,7 +1,7 @@
 import type { Lab } from "./schema";
 import { isNetworkDevice } from "../plan/schema";
 import { ipTable } from "../plan/ip";
-import { formatBytes, formatDate, relativePath, shortInterface } from "./format";
+import { dedupeConsecutiveLines, formatBytes, formatDate, relativePath, shortInterface } from "./format";
 import { COVERAGE_LABEL } from "./status";
 import {
   assessLab,
@@ -57,7 +57,7 @@ export function buildReport(lab: Lab): string {
   lines.push("");
   lines.push("## Request");
   lines.push("");
-  lines.push(lab.prompt.trim() || "_No request recorded._");
+  lines.push(dedupeConsecutiveLines(lab.prompt) || "_No request recorded._");
   lines.push("");
   lines.push("## Executive summary");
   lines.push("");

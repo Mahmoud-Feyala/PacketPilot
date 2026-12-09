@@ -68,10 +68,6 @@ function selectors(css: string): string[] {
   return found;
 }
 
-function topLevelSelectors(css: string): string[] {
-  return topLevelRules(css).flatMap((rule) => rule.selector.split(",").map((part) => part.trim()));
-}
-
 type Rule = { selector: string; body: string };
 
 /** Top-level rule blocks, with their declarations, for duplicate detection. */
@@ -189,6 +185,87 @@ describe("topology classes are defined", () => {
       (token) => !new RegExp(`\\.${token}(?![\\w-])`).test(WORKSPACE),
     );
     expect(missing).toEqual([]);
+  });
+});
+
+describe("tests and configuration classes are defined", () => {
+  // Same trap as the topology tab: the Configuration tab shipped
+  // .ws-config-badge(s) with no rules at all, so "Reference" and "Read back"
+  // rendered glued together, and the Tests tab used head/lead classes that
+  // never existed. Every static ws-* class these components use must exist.
+  const files = [
+    "src/components/lab/tests/TestsTab.tsx",
+    "src/components/lab/configuration/ConfigurationTab.tsx",
+    "src/components/app-shell/TopBar.tsx",
+    "src/components/app-shell/ConnectionChip.tsx",
+  ];
+
+  it("defines every ws-* class used by the tests/configuration/topbar components", () => {
+    const used = new Set<string>();
+    for (const file of files) {
+      const text = readFileSync(join(ROOT, file), "utf8");
+      for (const match of text.matchAll(/className="([^"]+)"/g)) {
+        for (const token of match[1].split(/\s+/)) {
+          if (token.startsWith("ws-")) used.add(token);
+        }
+      }
+    }
+    expect(used.size).toBeGreaterThan(0);
+
+    const missing = [...used].filter(
+      (token) => !new RegExp(`\\.${token}(?![\\w-])`).test(WORKSPACE),
+    );
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("one terminal theme everywhere", () => {
+  // The palette lives in tokens.css (brand tokens, docs/brand.md) plus the
+  // :root / [data-theme="light"] app extensions in globals.css. Landing,
+  // auth, settings and the printable report must consume those tokens,
+  // never the old blue-gray/cyan hexes — a hardcoded colour here is how
+  // the surfaces drifted apart before. The brand teal (#0fa3b1) that was
+  // retired with the old cyan is now the official accent (tokens.css).
+  const RETIRED = [
+    "#090b0f", "#0c1015", "#0e1216", "#10141a", "#11161b", "#252b34", "#272d36",
+    "#303744", "#edf1f7", "#929dac", "#a4acb5", "#0b7d89", "#101826",
+    "#e2e7ee", "#d66d32",
+    // The retired terminal-green theme (dark and paper variants).
+    "#060a08", "#2fe6a7", "#3ddc84", "#0a7d5c", "#0e9a70", "#35b586",
+  ];
+  const PRINT = readFileSync(join(ROOT, "src/lib/lab/print-document.ts"), "utf8");
+
+  it("keeps hex colours in globals.css inside the token blocks", () => {
+    const marker = "/* PacketPilot public and authentication surfaces */";
+    const at = GLOBALS.indexOf(marker);
+    expect(at).toBeGreaterThan(0);
+    expect(GLOBALS.slice(at)).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+  });
+
+  it("keeps the landing and settings sheets hex-free (mask #000 aside)", () => {
+    for (const sheet of [LANDING, SETTINGS]) {
+      const hexes = (sheet.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).filter((h) => h !== "#000");
+      expect(hexes).toEqual([]);
+    }
+  });
+
+  it("shows none of the retired blue-gray/cyan palette in any sheet or the print doc", () => {
+    const TOKENS = readFileSync(join(APP, "tokens.css"), "utf8");
+    for (const sheet of [TOKENS, GLOBALS, LANDING, SETTINGS, WORKSPACE, PRINT]) {
+      const lower = sheet.toLowerCase();
+      for (const hex of RETIRED) expect(lower).not.toContain(hex);
+      expect(lower).not.toContain("47, 230, 167");
+      expect(lower).not.toContain("47,230,167");
+    }
+  });
+
+  it("prints with the paper-mono palette, not the old terminal green", () => {
+    const allowed = new Set([
+      "#fff", "#ffffff", "#fafafa", "#18181b", "#3f3f46", "#71717a", "#09090b",
+      "#27272a", "#a1a1aa", "#e4e4e7", "#f4f4f5", "#d4d4d8",
+    ]);
+    const hexes = new Set((PRINT.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).map((h) => h.toLowerCase()));
+    expect([...hexes].filter((h) => !allowed.has(h))).toEqual([]);
   });
 });
 

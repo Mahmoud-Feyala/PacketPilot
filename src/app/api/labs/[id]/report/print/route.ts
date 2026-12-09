@@ -3,6 +3,7 @@ import { buildPrintDocument } from "@/lib/lab/print-document";
 import { cleanTitle, formatDate } from "@/lib/lab/format";
 import { readLab } from "@/lib/lab/store";
 import { LAB_ID } from "@/lib/lab/schema";
+import { requireSession } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,7 +14,9 @@ type Params = { params: Promise<{ id: string }> };
  * The exact document the "Save PDF" button prints. It is loaded in a hidden
  * iframe so the print dialog sees a report-only page, never the app shell.
  */
-export async function GET(_request: Request, { params }: Params) {
+export async function GET(request: Request, { params }: Params) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
   if (!LAB_ID.test(id)) {
     return new Response("Invalid lab id.", { status: 400 });

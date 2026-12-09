@@ -1,10 +1,12 @@
 import { createDemoLab } from "@/lib/demo/seed";
-import { errorMessage, fail, ok } from "@/lib/http";
+import { errorMessage, fail, ok, requireSession } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(request: Request) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   try {
     const lab = await createDemoLab();
     return ok({ lab }, { status: 201 });

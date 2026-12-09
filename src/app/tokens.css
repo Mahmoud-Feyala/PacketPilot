@@ -1,0 +1,63 @@
+/* PacketPilot brand tokens — PacketPilot-brand-kit/tokens/tokens.css.
+   Palette, type and radii from docs/brand.md. Imported once by globals.css;
+   do not hardcode the hex values below in components. */
+:root, [data-theme="dark"] {
+  --bg: #0B0D10;
+  --surface: #11151A;
+  --surface-2: #161B22;
+  --border: #1B2027;
+  --text: #F1F4F7;
+  --text-muted: #9AAABB;
+  --accent: #0FA3B1;
+  --accent-hover: #12B5C4;
+  --accent-text: #22B8C6;      /* teal used as text/links on dark */
+  --accent-ink: #04151A;       /* text on accent backgrounds */
+  --accent-ring: rgba(15, 163, 177, 0.45);
+  --accent-soft: rgba(15, 163, 177, 0.14);
+  --success: #2E9E6B;
+  --warn: #E0A526;             /* warnings only */
+  --danger: #D2514B;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+[data-theme="light"] {
+  --bg: #FFFFFF;
+  --surface: #F1F4F7;
+  --surface-2: #E8ECF0;
+  --border: #DCE2E8;
+  --text: #0B0D10;
+  --text-muted: #5B6B7B;
+  --accent: #0FA3B1;
+  --accent-hover: #0C8A96;
+  --accent-text: #0A7F8A;
+  --accent-ink: #04151A;
+  --accent-ring: rgba(15, 163, 177, 0.45);
+  --accent-soft: rgba(15, 163, 177, 0.12);
+  --success: #23805A;
+  --warn: #B07A00;
+  --danger: #B93D37;
+}
+
+/* App aliases: the workspace sheets consume the short names below. They are
+   derived from the brand tokens above so a palette change here propagates
+   without touching every sheet. */
+:root, [data-theme="dark"], [data-theme="light"] {
+  --muted: var(--text-muted);
+  --ok: var(--success);
+  --err: var(--danger);
+  --ok-soft: rgba(46, 158, 107, 0.12);
+  --warn-soft: rgba(224, 165, 38, 0.12);
+  --err-soft: rgba(210, 81, 75, 0.12);
+  --font: var(--font-sans);
+  --mono: var(--font-mono);
+  --radius: var(--radius-md);
+  --text-2: color-mix(in srgb, var(--text) 78%, var(--text-muted));
+}
+[data-theme="light"] {
+  --ok-soft: rgba(35, 128, 90, 0.1);
+  --warn-soft: rgba(176, 122, 0, 0.1);
+  --err-soft: rgba(185, 61, 55, 0.1);
+}

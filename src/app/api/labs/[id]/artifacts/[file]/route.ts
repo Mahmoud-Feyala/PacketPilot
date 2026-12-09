@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { resolveArtifactPath } from "@/lib/lab/store";
 import { LAB_ID } from "@/lib/lab/schema";
-import { fail } from "@/lib/http";
+import { fail, requireSession } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +20,9 @@ const TYPES: Record<string, string> = {
   ".pkt": "application/x-packet-tracer",
 };
 
-export async function GET(_request: Request, { params }: Params) {
+export async function GET(request: Request, { params }: Params) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   const { id, file } = await params;
   if (!LAB_ID.test(id)) return fail(400, "Invalid lab id.");
   const decoded = decodeURIComponent(file);

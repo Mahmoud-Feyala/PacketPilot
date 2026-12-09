@@ -46,6 +46,32 @@ export function isGatewayInSubnet(ip: string, gateway: string): boolean {
   return ((gw & parsed.mask) >>> 0) === parsed.network;
 }
 
+/**
+ * Does an executed ping target prove the requested one? The executed target
+ * may be the device name itself, an IPv4 address, or the plan address of the
+ * requested device — anything else (another device's address) does not count.
+ */
+export function executedTargetMatches(
+  executedTarget: string,
+  requestedTarget: string,
+  plan: Plan,
+): boolean {
+  if (executedTarget === requestedTarget) return true;
+  for (const device of plan.devices.filter(isNetworkDevice)) {
+    const addresses = Object.values(device.interfaces ?? {})
+      .map(parseCidr)
+      .filter((parsed) => parsed !== null)
+      .map((parsed) => parsed.address);
+    if (device.name === requestedTarget && addresses.includes(executedTarget)) {
+      return true;
+    }
+    if (device.name === executedTarget && addresses.includes(requestedTarget)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export type IpRow = {
   device: string;
   model: string;

@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
-import { destroySession } from "@/lib/auth";
+import {
+  destroySession,
+  SESSION_COOKIE,
+  sessionTokenFromCookieHeader,
+} from "@/lib/auth";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const token = request.headers.get("cookie")
-    ?.split(";")
-    .map((item) => item.trim())
-    .find((item) => item.startsWith("netai_session="))
-    ?.split("=")[1];
-  destroySession(token);
+  destroySession(sessionTokenFromCookieHeader(request.headers.get("cookie")));
   const response = NextResponse.json({ ok: true });
-  response.cookies.set("netai_session", "", { httpOnly: true, path: "/", maxAge: 0 });
+  response.cookies.set(SESSION_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
   return response;
 }

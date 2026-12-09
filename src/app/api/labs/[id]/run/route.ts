@@ -2,7 +2,7 @@ import { z } from "zod";
 import { startRun } from "@/lib/agent/runtime";
 import { readLab, writeLab } from "@/lib/lab/store";
 import { LAB_ID, RunModeSchema } from "@/lib/lab/schema";
-import { errorMessage, fail, ok, parseJson } from "@/lib/http";
+import { errorMessage, fail, ok, parseJson, requireSession } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,6 +16,8 @@ const RunRequest = z.object({
 type Params = { params: Promise<{ id: string }> };
 
 export async function POST(request: Request, { params }: Params) {
+  const unauthorized = requireSession(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
   if (!LAB_ID.test(id)) return fail(400, "Invalid lab id.");
 

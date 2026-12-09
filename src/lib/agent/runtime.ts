@@ -479,12 +479,13 @@ async function finalize(labId: string, state: RunState, reason: string): Promise
   const tools = collectTools(messages);
   const plan = extractPlan(tools);
   let configurations = extractConfigurations(tools, plan);
-  const { checks: rawChecks, screenshots } = buildChecks(tools);
+  const { checks: rawChecks, screenshots } = buildChecks(tools, plan);
   const checks = { ...rawChecks };
   // A failed deploy means the connectivity/health output belongs to whatever
   // was already on the canvas, not to this plan. Do not present it as proof.
   if (checks.deploy && !checks.deploy.ok) {
     delete checks.connectivity;
+    delete checks.pings;
     delete checks.health;
   }
   if (!isDeploymentVerified(checks)) {

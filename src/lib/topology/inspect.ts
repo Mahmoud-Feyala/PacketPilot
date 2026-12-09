@@ -44,6 +44,17 @@ export function cableTypes(plan: Plan): string[] {
   return seen;
 }
 
+/** Device names directly linked to `name` (its neighbourhood on the canvas). */
+export function adjacentDeviceIds(plan: Plan, name: string): Set<string> {
+  const adjacent = new Set<string>();
+  for (const link of plan.links) {
+    if (link.device_a === name) adjacent.add(link.device_b);
+    if (link.device_b === name) adjacent.add(link.device_a);
+  }
+  adjacent.delete(name);
+  return adjacent;
+}
+
 /** Every link that touches `name`, from this device's point of view. */
 export function devicePeers(plan: Plan, name: string): DevicePeer[] {
   const peers: DevicePeer[] = [];

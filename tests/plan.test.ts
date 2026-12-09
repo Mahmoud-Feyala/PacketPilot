@@ -130,6 +130,19 @@ describe("planCounts", () => {
       expect(prompt).toContain("Turn DHCP on only when the REQUEST");
     });
 
+    it("runs every ping the plan validations ask for, not just one", () => {
+      const prompt = buildRunPrompt({
+        labId: "lab_1234abcd",
+        mode: "deploy",
+        request: "Build a network with a server.",
+      });
+
+      expect(prompt).toContain("EVERY ping the validated plan asks for");
+      expect(prompt).toContain("Never skip a requested ping");
+      expect(prompt).toContain("never stop after the");
+      expect(prompt).toContain("check_type \"ping\"");
+    });
+
     it("does not request a project save in plan-only mode", () => {
       const prompt = buildRunPrompt({
         labId: "lab_1234abcd",

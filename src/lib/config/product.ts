@@ -6,7 +6,10 @@
  */
 export const PRODUCT_NAME = "PacketPilot";
 
-export const PRODUCT_TAGLINE = "A local workspace for Cisco Packet Tracer labs";
+export const PRODUCT_TAGLINE = "From network brief to Packet Tracer lab.";
+
+/** Small-print descriptor under the name (brand sheet). */
+export const PRODUCT_DESCRIPTOR = "A local workspace for Cisco Packet Tracer labs.";
 
 export const PRODUCT_DESCRIPTION =
   "Describe a network, review a structured Packet Tracer plan, and deploy it through your local OpenCode connection.";

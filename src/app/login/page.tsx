@@ -1,8 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Network } from "lucide-react";
 import { PRODUCT_NAME } from "@/lib/config/product";
 
 export default function LoginPage() {
@@ -41,10 +42,10 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <a className="brand" href="/" aria-label={`${PRODUCT_NAME} home`}>
-          <span className="brand-mark"><Network size={18} /></span>
-          <span>{PRODUCT_NAME}</span>
-        </a>
+        <Link className="auth-lockup-link" href="/" aria-label={`${PRODUCT_NAME} home`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size local logo */}
+          <img src="/brand/lockup-stacked-on-dark.svg" alt="" width={184} height={132} />
+        </Link>
         <div className="auth-copy">
           <span className="eyebrow">Local workspace</span>
           <h1>Sign in to your workspace</h1>
@@ -66,6 +67,16 @@ export default function LoginPage() {
         </form>
       </section>
       <aside className="auth-visual" aria-label={`${PRODUCT_NAME} preview`}>
+        <Image
+          src="/images/network-board.jpg"
+          alt=""
+          fill
+          sizes="(min-width: 981px) 55vw, 100vw"
+          className="auth-visual-photo"
+        />
+        <span className="auth-visual-scrim" aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size local logo */}
+        <img src="/brand/lockup-mono-white.svg" alt="" className="auth-visual-lockup" width={102} height={24} />
         <div className="auth-orbit"><span /><span /><span /></div>
         <div className="auth-visual-card">
           <span className="eyebrow">Local workspace</span>

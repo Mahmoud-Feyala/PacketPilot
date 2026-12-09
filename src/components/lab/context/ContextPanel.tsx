@@ -5,7 +5,6 @@ import { useState } from "react";
 import {
   ArrowRight,
   Download,
-  FileCode2,
   FileText,
   Network,
   PanelRightClose,
@@ -145,7 +144,12 @@ export function ContextPanel({
                 {lab.artifacts.map((artifact) => (
                   <li key={artifact.file}>
                     <span className="ws-context-file-icon">
-                      {/\.pkt$/i.test(artifact.file) ? <FileCode2 size={15} /> : <FileText size={15} />}
+                      {/\.pkt$/i.test(artifact.file) ? (
+                        /* eslint-disable-next-line @next/next/no-img-element -- fixed-size local file icon */
+                        <img src="/icons/pkt-file.png" alt="" width={20} height={20} />
+                      ) : (
+                        <FileText size={15} />
+                      )}
                     </span>
                     <div>
                       <strong>{artifact.file}</strong>
