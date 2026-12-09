@@ -52,12 +52,22 @@ const USAGE_LIMIT_PATTERNS: RegExp[] = [
   /subscribe to opencode go/i,
   /quota (exceeded|exhausted)/i,
   /insufficient (credits?|balance|funds)/i,
+  // The model itself is gone (retired/deprecated server-side, or removed
+  // from the catalog): switching to the next candidate is the only fix.
+  // e.g. "Model tinsel-alpha-free has been deprecated. Use
+  // muse-ember-1.1-free instead."
+  /\bmodel\b[^.\n]*\bdeprecated\b/i,
+  /\bhas been deprecated\b[^.\n]*\binstead\b/i,
+  /\bmodel\b[^.\n]*\b(no longer available|no longer supported|retired)\b/i,
+  /\bmodel not found\b/i,
 ];
 
 /**
  * True when an error means "this model cannot be used right now, try another
- * one" — as opposed to a transient or tool failure that a model switch would
- * not fix. Accepts thrown errors, API error objects, and plain message text.
+ * one" — a usage limit, or a model that was deprecated/removed server-side
+ * after the catalog listed it — as opposed to a transient or tool failure
+ * that a model switch would not fix. Accepts thrown errors, API error
+ * objects, and plain message text.
  */
 export function isUsageLimitError(input: unknown): boolean {
   if (input === null || input === undefined) return false;

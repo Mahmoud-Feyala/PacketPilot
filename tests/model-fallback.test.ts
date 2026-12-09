@@ -34,6 +34,16 @@ describe("isUsageLimitError", () => {
     expect(isUsageLimitError({ message: "Insufficient balance" })).toBe(true);
   });
 
+  it("detects a deprecated or removed model so the run switches instead of failing", () => {
+    expect(
+      isUsageLimitError(
+        "Model tinsel-alpha-free has been deprecated. Use muse-ember-1.1-free instead.",
+      ),
+    ).toBe(true);
+    expect(isUsageLimitError("model foo-bar is no longer available")).toBe(true);
+    expect(isUsageLimitError(new Error("Model not found: opencode/gone-free"))).toBe(true);
+  });
+
   it("does not flag unrelated failures", () => {
     expect(isUsageLimitError("Tool pt_bridge_status failed.")).toBe(false);
     expect(isUsageLimitError("Rate limit exceeded, retry in 2s")).toBe(false);
